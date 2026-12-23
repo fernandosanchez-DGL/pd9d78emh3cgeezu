@@ -115,7 +115,7 @@ const HB = { w: 92, h: 88, cx: 40, gy: 84 };
 function hero(id, pose, f, aim) {
   return spr(`h${id}${pose}${f}${aim}`, HB.w, HB.h, p => {
     const cx = HB.cx, gy = HB.gy, cr = pose === 'crouch', an = ANG[aim], run = pose === 'run', ph = f / 8 * Math.PI * 2;
-    const bob = run ? Math.abs(Math.sin(ph)) * 2 - 1 : pose === 'idle' ? (f % 2) : 0;
+    const bob = run ? 1 - Math.abs(Math.sin(ph)) * 2 : pose === 'idle' ? (f % 2) : 0;
     const lean = run ? 2 : 0;
     const hip = [cx - (cr ? 2 : 0), gy - (cr ? 10 : 17) + bob * .5], sh = [cx + lean, hip[1] - 13 + bob * .4], hd = [cx + 2 + lean, sh[1] - 10];
     const tunica = id === 'gomini' || id === 'bruja';
@@ -128,7 +128,7 @@ function hero(id, pose, f, aim) {
     // piernas
     const pierna = (q, at) => {
       let fx, fy, kx, ky;
-      if (run) { fx = cx + Math.cos(q) * 10; fy = gy - 2 - Math.max(0, Math.sin(q)) * 8; kx = (hip[0] + fx) / 2 + 3; ky = (hip[1] + fy) / 2 - Math.max(0, Math.sin(q)) * 2; }
+      if (run) { const al = Math.max(0, -Math.sin(q)); /* se levanta solo al ir hacia adelante; apoyado, va hacia atrás */ fx = cx + 1 + Math.cos(q) * 10 - al * 2; fy = gy - 2 - al * 8; kx = (hip[0] + fx) / 2 + 3 + al * 4; ky = (hip[1] + fy) / 2 - al * 2; }
       else if (pose === 'jump') { fx = cx + (at ? -8 : 6); fy = gy - (at ? 4 : 8); kx = cx + (at ? -2 : 8); ky = hip[1] + 6; }
       else if (cr) { fx = cx + (at ? -9 : 6); fy = gy - 2; kx = cx + (at ? -4 : 9); ky = gy - (at ? 4 : 11); }
       else { fx = cx + (at ? -5 : 4); fy = gy - 2; kx = cx + (at ? -4 : 5); ky = hip[1] + 8; }

@@ -137,7 +137,7 @@ function actJ(p) {
   if (c.fu && p.cd <= 0 && !p.act) { dispara(p); p.rec = 4; } if (c.n.es) especial(p); p.rec--; p.baja--;
   p.x = lim(p.x + p.vx, M.cam + 12, M.cam + W - 14); if (!p.act) p.vy = Math.min(7, p.vy + .32); else p.vy = 0;
   const y1 = p.y + p.vy, f = piso(p.x, p.y, y1, p.vy, p.baja > 0); if (f !== null) { if (!p.suelo && p.vy > 3) chispa(p.x, f, '#ffd0f0', 4, 1.2); p.y = f; p.vy = 0; p.suelo = true; if (haySuelo(p.x - 14) && haySuelo(p.x + 14) && f === GY) p.segx = p.x; } else { p.y = y1; p.suelo = false; }
-  p.fr += Math.abs(p.vx) * .17; if (p.y > H + 40) { p.y = 40; p.x = Math.max(p.segx, M.cam + 20); p.vy = 0; p.inv = Math.min(p.inv, 0); lastima(p, 1); }
+  p.fr += Math.abs(p.vx) * .2; if (p.y > H + 40) { p.y = 40; p.x = Math.max(p.segx, M.cam + 20); p.vy = 0; p.inv = Math.min(p.inv, 0); lastima(p, 1); }
   for (const o of M.ob) if (o.k !== 'caja' && !o.ido && Math.abs(o.x - p.x) < 17 && o.y - 12 > p.y - 46 && o.y - 14 < p.y) {
     o.ido = 1; if (o.k === 'taco') { p.hp = Math.min(p.H.hp, p.hp + 2); SND.fx('vida'); letra(o.x, o.y - 24, '+2 ♥', '#ff7ad8'); suma(100); } else if (o.k === 'esp') { p.esp = Math.min(5, p.esp + 1); SND.fx('vida'); letra(o.x, o.y - 24, 'ESPECIAL +1', PAL.lima); } else if (o.k === 'estrella') { suma(500, o.x, o.y - 24); SND.fx('toma'); }
     else { p.mun = (p.arma === o.k ? p.mun : 0) + ARMAS[o.k].a; p.arma = o.k; SND.fx('toma'); letra(o.x, o.y - 24, ARMAS[o.k].n, PAL.cian); suma(100); } chispa(o.x, o.y - 12, [PAL.lima, '#ffffff'], 10);
@@ -355,7 +355,7 @@ function cruce() {
   const t = J.t; fondos(120); velo(VELO); for (let x = 0; x < W; x += 64) g.drawImage(SUELO[2], x, GY - 6);
   const gy = GY - 5, jy = Math.round(Math.sin(t / 30) * 4); g.drawImage(jefeGuardian(t < 190 ? 1 : 0), 356, 78 + jy); if (t > 62) portal(PX, 158, Math.min(1, (t - 62) / 40));
   J.fila.forEach((h, i) => {
-    const x0 = 150 - i * 34, s = sale(i), x = x0 + Math.max(0, t - s) * 2.2, d = x - PX; if (d > 26) return; const e = d > 0 ? Math.max(.05, 1 - d / 26) : 1, corre = t > s, im = hero(h, corre ? (d > -34 ? 'jump' : 'run') : 'idle', corre && d <= -34 ? (t / 4 | 0) % 8 : (t / 24 + i | 0) % 2, h === 'gomini' && t > 50 && t < 130 ? 'fu' : 'f');
+    const x0 = 150 - i * 34, s = sale(i), x = x0 + Math.max(0, t - s) * 2.2, d = x - PX; if (d > 26) return; const e = d > 0 ? Math.max(.05, 1 - d / 26) : 1, corre = t > s, im = hero(h, corre ? (d > -34 ? 'jump' : 'run') : 'idle', corre && d <= -34 ? (t * .44 | 0) % 8 : (t / 24 + i | 0) % 2, h === 'gomini' && t > 50 && t < 130 ? 'fu' : 'f');
     g.save(); g.translate(Math.min(x, PX), gy - Math.max(0, d + 34) * .7); g.scale(e, e); g.drawImage(im, -HB.cx, -HB.gy); g.restore();
   });
   if (t > 24 && t < 62) { txt(g, 'APROBADO', 240, 92, PAL.lima, { a: 'c', e: 4, g: PAL.lim }); }
