@@ -2,6 +2,27 @@
 const vis = document.getElementById('juego'), g = vis.getContext('2d'); vis.width = W; vis.height = H; g.imageSmoothingEnabled = false;
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], lim = (v, a, b) => Math.max(a, Math.min(b, v)), sgn = v => v < 0 ? -1 : 1;
 
+const TACTIL = matchMedia('(pointer: coarse)').matches;
+/* ---------- vista: horizontal 480×270 o vertical (celular) ---------- */
+const V = { w: W, h: H, x: 0, oy: 0, p: false, z: [] }, marco = document.getElementById('marco');
+let medV = 0, cw = 0, ch = 0; addEventListener('resize', () => { medV = 0; });
+const VMENU = { titulo: [270, 420], dif: [256, 400], sel: [244, 436], carta: [270, 380], cruce: [440, 300], pers: [340, 300], cred: [340, 300], fin: [340, 300] };
+function vista() {
+  if (medV-- <= 0) { medV = 30; cw = marco.clientWidth; ch = innerHeight; } const p = TACTIL && ch > cw * 1.15; let w = W, h = H; V.oy = 0;
+  if (p) {
+    const m = VMENU[J.est === 'final' ? J.fin[0].k : J.est];
+    if (m) { const q = Math.max(1.1, (ch - 64) / cw); w = Math.round(Math.max(m[0], m[1] / q)); h = Math.round(w * q); } else if (M && (M.jefe || M.avisa > 0)) { w = 400; h = 372; V.oy = 86; } else { w = 340; h = 316; V.oy = 46; }
+  }
+  if (p !== V.p || vis.width !== w || vis.height !== h) {
+    V.p = p; V.w = vis.width = w; V.h = vis.height = h; g.imageSmoothingEnabled = false; if (!p) V.x = 0;
+    document.body.dataset.v = p ? 'p' : 'h'; vis.style.aspectRatio = w + '/' + h; vis.style.width = p ? Math.min(cw, V.oy ? (ch - 176) * w / h : cw) + 'px' : ''; marco.style.setProperty('--ch', Math.round(Math.min(cw, V.oy ? (ch - 176) * w / h : cw) * h / w) + 'px');
+  }
+}
+function encuadra() { // en vertical se ve un tramo de 340 que sigue al jugador y al jefe
+  if (!V.p) return; const a = M.js.filter(q => !q.fuera), p = a[0]; if (!p) return; const x = p.x - M.cam, e = M.jefe; let t = x - V.w * (p.dir > 0 ? .3 : .7);
+  if (e && !e.ido) t = lim((x + e.x - M.cam) / 2 - V.w / 2, x - V.w + 34, x - 34); V.x += (lim(t, 0, W - V.w) - V.x) * .09;
+}
+
 /* ---------- controles ---------- */
 const TEC = {}, NUE = {};
 const MAPA = {
@@ -166,7 +187,7 @@ const tiro = (x, y, vx, vy, k, o) => { const v = k === 'onda' || (o && o.g) ? 1 
 const cerca = x => M.js.filter(p => !p.fuera).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0] || M.js[0];
 const apunta = (x, y, v, k, o) => { const p = cerca(x), a = Math.atan2(p.y - 20 - y, p.x - x); tiro(x, y, Math.cos(a) * v, Math.sin(a) * v, k, o); };
 function actE(e) {
-  const D = ENE[e.t], p = cerca(e.x), dx = p.x - e.x; e.t0++; e.a--; e.fl--; const dif = (1 + M.n * .12) * DF().mo, ver = enPant(e) && e.x < M.cam + W - 6;
+  const D = ENE[e.t], p = cerca(e.x), dx = p.x - e.x; e.t0++; e.a--; e.fl--; const dif = (1 + M.n * .12) * DF().mo, ver = enPant(e) && e.x < M.cam + W - 6 && (!V.p || (e.x > M.cam + V.x - 8 && e.x < M.cam + V.x + V.w + 8));
   if (D.v) { // voladores
     e.dir = sgn(dx); e.vx += (sgn(dx) * (Math.abs(dx) > 70 ? 1.1 : -.3) * dif - e.vx) * .03; e.x += e.vx; e.y += (lim(p.y - 78, 70, 150) + Math.sin(e.t0 / 22) * 18 - e.y) * .03; e.f = e.t0 / 5 | 0;
     if (ver && e.t0 % (e.t === 'pizza' ? 110 : 125) === 0) { SND.fx('disparo'); e.t === 'pizza' ? tiro(e.x, e.y, e.vx * .5, 1, 'pepe', { g: .09, r: 4 }) : apunta(e.x, e.y - 14, 2, 'hoja', { r: 4 }); }
@@ -295,7 +316,7 @@ function pintaJ(p) {
 }
 const VELO = .38; // cuánto se atenúa el fondo para que resalten los personajes (0 a 1)
 function mundo() {
-  const cam = Math.round(M.cam), sx = Math.round(rnd(-M.sac, M.sac) * .6), sy = Math.round(rnd(-M.sac, M.sac) * .6); g.save(); g.translate(REDUCE ? 0 : sx, REDUCE ? 0 : sy); fondos(M.cam); g.globalAlpha = VELO; rr(g, -10, -10, W + 20, H + 20, '#1b0633'); g.globalAlpha = 1;
+  const cam = Math.round(M.cam), sx = Math.round(rnd(-M.sac, M.sac) * .6), sy = Math.round(rnd(-M.sac, M.sac) * .6); encuadra(); const vx = Math.round(V.x); g.save(); g.translate((REDUCE ? 0 : sx) - vx, (REDUCE ? 0 : sy) + V.oy); fondos(M.cam); g.globalAlpha = VELO; rr(g, -10, -10, W + 20, H + 20, '#1b0633'); g.globalAlpha = 1;
   M.L.suelo.forEach(([, b], i) => { const n = M.L.suelo[i + 1]; if (!n || n[0] < cam - 10 || b > cam + W + 10) return; const x = b - cam, w = n[0] - b; rr(g, x, GY, w, 60, '#12032a'); for (let k = 0; k < 3; k++) { g.globalAlpha = .16 + k * .13; rr(g, x, H - 24 + k * 8, w, 24, PAL.mag); } g.globalAlpha = 1; for (let k = 0; k < 3; k++) { const y = GY + 8 + ((M.t / 3 + k * 14) % 36); g.fillStyle = PAL.lim; g.globalAlpha = .55; g.beginPath(); g.moveTo(x + w / 2 - 6, y); g.lineTo(x + w / 2 + 6, y); g.lineTo(x + w / 2, y + 5); g.fill(); } g.globalAlpha = 1; });
   for (const [a, b] of M.L.suelo) { if (b < cam - 10 || a > cam + W + 10) continue; const x0 = Math.max(a, cam - 8), x1 = Math.min(b, cam + W + 8); for (let x = Math.floor(x0 / 64) * 64; x < x1; x += 64) { const i = Math.max(0, x0 - x), w = Math.min(64, x1 - x) - i; if (w > 0) g.drawImage(SUELO[M.n], i, 0, w, 60, x + i - cam, GY, w, 60); } if (a > cam - 8) { rr(g, a - cam, GY, 3, 60, PAL.tinta); rr(g, a - cam, GY, 10, 3, PAL.lim); } if (b < cam + W + 8) { rr(g, b - cam - 3, GY, 3, 60, PAL.tinta); rr(g, b - cam - 10, GY, 10, 3, PAL.lim); } }
   for (const [x, y, w] of M.L.pl) if (x + w > cam && x < cam + W) plataforma(g, M.n, x - cam, y, w);
@@ -305,25 +326,52 @@ function mundo() {
   for (const e of M.en) { let im = bicho(e.t, e.f); if (e.fl > 0) im = blanco('b' + e.t + e.f, im); const V = ENE[e.t].v, y = Math.round(e.y - im.height + (V ? 6 : 1)) + (e.t === 'maquina' ? 3 : 0); g.save(); g.translate(Math.round(e.x - cam), y); g.scale(-e.dir, 1); g.drawImage(im, -im.width / 2, 0); g.restore(); }
   M.js.forEach(pintaJ); M.bl.forEach(pintaBala); M.be.forEach(pintaBala);
   for (const q of M.fx) { const x = q.x - cam; if (q.on) { const k = 1 - q.t / q.T; g.strokeStyle = q.c; g.lineWidth = Math.max(1, 5 * (1 - k)); g.beginPath(); g.arc(x, q.y, Math.max(1, q.r * k), 0, 7); g.stroke(); } else if (q.bola) { g.fillStyle = q.t < 5 ? '#6a2a8a' : q.t > q.T * .7 ? '#ffffff' : q.c; g.beginPath(); g.arc(Math.round(x), Math.round(q.y), Math.max(1, q.bola * Math.min(1, q.t / q.T * 1.5)), 0, 7); g.fill(); } else rr(g, x, q.y, q.s, q.s, q.c); }
-  M.tx.forEach(q => txt(g, q.s, lim(q.x - cam, 40, W - 40), q.y, q.c, { a: 'c' })); g.restore(); if (M.flash > 0 && !REDUCE) { g.globalAlpha = Math.min(.55, M.flash / 14); rr(g, 0, 0, W, H, '#ffffff'); g.globalAlpha = 1; }
+  M.tx.forEach(q => txt(g, q.s, lim(q.x - cam, vx + 40, vx + V.w - 40), q.y, q.c, { a: 'c' })); g.restore(); if (V.p) avisos(cam + vx); if (M.flash > 0 && !REDUCE) { g.globalAlpha = Math.min(.55, M.flash / 14); rr(g, 0, 0, V.w, V.h, '#ffffff'); g.globalAlpha = 1; }
+}
+function avisos(x0) { // flechas hacia enemigos que quedan fuera del encuadre vertical
+  const l = M.jefe && M.jefe.act ? [...M.en, { x: M.jefe.x, y: M.jefe.y - 30, w: 60, h: 0 }] : M.en, f = M.t % 24 < 16 ? PAL.mag : PAL.lim;
+  for (const e of l) { const d = e.x - x0, iz = d < -e.w / 2, de = d > V.w + e.w / 2; if (!(iz || de) || !enPant(e)) continue; const y = lim(e.y - e.h / 2, 30, 200) + V.oy, x = iz ? 5 : V.w - 5, s = iz ? 1 : -1; for (const [k, c] of [[2, PAL.tinta], [0, f]]) { g.fillStyle = c; g.beginPath(); g.moveTo(x - s * k, y); g.lineTo(x + s * (9 + k), y - 7 - k); g.lineTo(x + s * (9 + k), y + 7 + k); g.fill(); } }
 }
 function marcador() {
+  if (V.p) { rr(g, 0, 0, V.w, V.oy, PAL.tinta); rr(g, 0, V.oy - 2, V.w, 2, PAL.mag); }
   M.js.forEach((p, i) => {
-    const der = i === 1, x = der ? W - 146 : 6; rr(g, x, 6, 34, 34, PAL.tinta); rr(g, x + 1, 7, 32, 32, i ? '#156a8a' : '#8a1a7a'); if (RETR[p.id].complete) g.drawImage(RETR[p.id], x + 1, 7, 32, 32);
-    const mx = p.H.hp; for (let k = 0; k < mx; k++) txt(g, '♥', x + 39 + k * 8, 8, k < p.hp && !p.fuera ? '#ff4f8a' : '#5a3a7a'); txt(g, p.fuera && p.vidas <= 0 ? 'FUERA' : 'VIDAS ' + p.vidas, x + 39, 20, '#ffffff'); txt(g, p.arma ? ARMAS[p.arma].n + ' ' + p.mun : p.H.arma + ' ∞', x + 39, 31, p.arma ? PAL.cian : '#ffd0f0'); for (let k = 0; k < p.esp; k++) txt(g, '★', x + 2 + k * 8, 43, PAL.lima);
+    const der = i === 1, x = der ? V.w - 146 : 6; rr(g, x, 6, 34, 34, PAL.tinta); rr(g, x + 1, 7, 32, 32, i ? '#156a8a' : '#8a1a7a'); if (RETR[p.id].complete) g.drawImage(RETR[p.id], x + 1, 7, 32, 32);
+    const mx = p.H.hp; for (let k = 0; k < mx; k++) txt(g, '♥', x + 39 + k * 8, 8, k < p.hp && !p.fuera ? '#ff4f8a' : '#5a3a7a'); txt(g, p.fuera && p.vidas <= 0 ? 'FUERA' : 'VIDAS ' + p.vidas, x + 39, 20, '#ffffff'); txt(g, p.arma ? ARMAS[p.arma].n + ' ' + p.mun : p.H.arma + ' ∞', x + 39, 31, p.arma ? PAL.cian : '#ffd0f0'); for (let k = 0; k < p.esp; k++) txt(g, '★', V.p ? x + 90 + k * 8 : x + 2 + k * 8, V.p ? 20 : 43, PAL.lima);
   });
-  const c = J.duo ? W / 2 : W - 8, a = J.duo ? 'c' : 'd'; txt(g, String(J.pts).padStart(6, '0'), c, 9, PAL.lim, { a }); if (!J.duo) txt(g, 'RÉCORD ' + Math.max(J.rec, J.pts), W - 8, 21, '#d8b0f0', { a: 'd' });
-  if (M.sigue > 110 && !M.zona && !M.jefe && !M.avisa && M.t % 40 < 26) { txt(g, '¡PA\'LLÁ! >>', W - 12, 110, PAL.lima, { a: 'd', e: 2, g: PAL.lim }); }
-  if (M.avT > 0 && M.avT % 16 < 11) txt(g, '¡MUNCHIES!', W / 2, 74, PAL.mag, { a: 'c', e: 2, g: PAL.lim }); const D = JEFES[M.L.jefe];
-  if (M.avisa > 0) { rr(g, 0, 92, W, 52, '#1b0633'); for (let i = -1; i < 26; i++) { const x = i * 20 + (M.t % 20); g.fillStyle = PAL.lim; for (const y of [92, 138]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10, y); g.lineTo(x + 4, y + 6); g.lineTo(x - 6, y + 6); g.fill(); } } txt(g, 'AHÍ VIENE', W / 2, 102, '#ffffff', { a: 'c' }); txt(g, D.n, W / 2, 116, PAL.mag, { a: 'c', e: 2, g: PAL.nar }); }
-  if (M.jefe && M.jefe.hp > 0) { const e = M.jefe, w = 260, x = (W - w) / 2; txt(g, D.n, W / 2, 247, '#ffffff', { a: 'c' }); rr(g, x - 2, 257, w + 4, 9, PAL.tinta); rr(g, x, 259, w, 5, '#4a1a5a'); rr(g, x, 259, w * e.hp / e.max, 5, e.hp < e.max * .5 ? PAL.mag : PAL.lima); rr(g, x, 259, w * e.hp / e.max, 1, '#ffffff'); }
-  if (M.fin > 140) { txt(g, M.n < 2 ? '¡ZONA LIBRE!' : '¡TRÁMITE APROBADO!', W / 2, 96, PAL.lima, { a: 'c', e: 3, g: PAL.lim }); txt(g, M.n < 2 ? 'EL PORTAL SE VUELVE A ABRIR...' : 'SELLADO, FIRMADO Y CON COPIA', W / 2, 132, '#ffffff', { a: 'c' }); }
+  const c = J.duo ? V.w / 2 : V.w - 8, a = J.duo ? 'c' : 'd'; txt(g, String(J.pts).padStart(6, '0'), c, 9, PAL.lim, { a }); if (!J.duo) txt(g, 'RÉCORD ' + Math.max(J.rec, J.pts), V.w - 8, 21, '#d8b0f0', { a: 'd' });
+  g.save(); g.translate(0, V.oy);
+  if (M.sigue > 110 && !M.zona && !M.jefe && !M.avisa && M.t % 40 < 26) { txt(g, '¡PA\'LLÁ! >>', V.w - 12, 110, PAL.lima, { a: 'd', e: 2, g: PAL.lim }); }
+  if (M.avT > 0 && M.avT % 16 < 11) txt(g, '¡MUNCHIES!', V.w / 2, 74, PAL.mag, { a: 'c', e: 2, g: PAL.lim }); const D = JEFES[M.L.jefe];
+  if (M.avisa > 0) { rr(g, 0, 92, V.w, 52, '#1b0633'); for (let i = -1; i < 26; i++) { const x = i * 20 + (M.t % 20); g.fillStyle = PAL.lim; for (const y of [92, 138]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10, y); g.lineTo(x + 4, y + 6); g.lineTo(x - 6, y + 6); g.fill(); } } txt(g, 'AHÍ VIENE', V.w / 2, 102, '#ffffff', { a: 'c' }); txt(g, D.n, V.w / 2, 116, PAL.mag, { a: 'c', e: 2, g: PAL.nar }); }
+  if (M.jefe && M.jefe.hp > 0) { const e = M.jefe, w = 260, x = (V.w - w) / 2; if (V.p) g.translate(0, -V.oy - 192); txt(g, D.n, V.w / 2, 247, '#ffffff', { a: 'c' }); rr(g, x - 2, 257, w + 4, 9, PAL.tinta); rr(g, x, 259, w, 5, '#4a1a5a'); rr(g, x, 259, w * e.hp / e.max, 5, e.hp < e.max * .5 ? PAL.mag : PAL.lima); rr(g, x, 259, w * e.hp / e.max, 1, '#ffffff'); }
+  if (M.fin > 140) { txt(g, M.n < 2 ? '¡ZONA LIBRE!' : '¡TRÁMITE APROBADO!', V.w / 2, 96, PAL.lima, { a: 'c', e: 3, g: PAL.lim }); txt(g, M.n < 2 ? 'EL PORTAL SE VUELVE A ABRIR...' : 'SELLADO, FIRMADO Y CON COPIA', V.w / 2, 132, '#ffffff', { a: 'c' }); }
+  g.restore();
 }
 
 /* ---------- pantallas ---------- */
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches; let fT = null;
-const TACTIL = matchMedia('(pointer: coarse)').matches;
+const cieloP = oy => { g.drawImage(M.fondo[0][1], 0, 0, 1, 1, 0, 0, V.w, oy + 1); for (let i = 0; i < 40; i++) rr(g, i * 83 % V.w, i * 47 % (oy + 20), i % 6 ? 1 : 2, i % 6 ? 1 : 2, i % 4 ? '#ffffff' : PAL.cian); };
+const cuadros = () => { rr(g, 0, 0, V.w, V.h, '#2A0B4A'); for (let j = 0; j * 32 < V.h; j++) for (let i = 0; i < 17; i++) if ((i + j) % 2) rr(g, i * 32 - (REDUCE ? 0 : J.t / 3 % 64), j * 32, 32, 32, '#36105c'); };
+function tituloP() {
+  if (!fT) fT = FONDOS[0](); const s = M, oy = V.h - 296, c = V.w / 2; M = { fondo: fT, t: J.t }; g.save(); g.translate(0, oy); fondos(REDUCE ? 200 : J.t * .5); g.restore(); cieloP(oy); M = s;
+  for (let x = -(REDUCE ? 0 : J.t % 64); x < V.w; x += 64) g.drawImage(SUELO[0], x, oy + GY + 4);
+  HID.forEach((h, i) => { const im = hero(h, REDUCE ? 'idle' : 'run', REDUCE ? 0 : (J.t / 5 + i * 2 | 0) % 8, i === 2 ? 'fu' : 'f'); g.drawImage(im, Math.round(c - 99 + i * 62 - HB.cx), oy + GY + 5 - HB.gy); });
+  const y = Math.round(V.h * .13) + (REDUCE ? 0 : Math.round(Math.sin(J.t / 30) * 2)); txt(g, 'CALIFORNIA LEAF PRESENTA', c, y - 22, '#ffffff', { a: 'c' }); txt(g, 'OPERACIÓN', c, y, '#FF2BD6', { a: 'c', e: 4, g: '#ff9af0' }); txt(g, "PA'LLÁ", c, y + 40, '#7CFF3A', { a: 'c', e: 7, g: '#F6FF3D' });
+  const by = y + 118; rr(g, c - 74, by, 148, 30, PAL.tinta); rr(g, c - 72, by + 2, 144, 26, J.t % 50 < 36 ? PAL.mag : '#a8148c'); txt(g, 'TOCA PARA JUGAR', c, by + 11, '#ffffff', { a: 'c' });
+  rr(g, 0, V.h - 26, V.w, 26, PAL.tinta); txt(g, 'RÉCORD ' + J.rec, 6, V.h - 17, '#ffd0f0'); txt(g, 'MAYORES DE 18 AÑOS', V.w - 6, V.h - 17, '#ffd0f0', { a: 'd' });
+}
+function dificultadP() {
+  cuadros(); const c = V.w / 2, al = Math.min(124, Math.floor((V.h - 78) / 3)), y0 = Math.round((V.h - al * 3 - 60) / 2); txt(g, 'ELIGE DIFICULTAD', c, y0 + 8, PAL.mag, { a: 'c', e: 2, g: PAL.lim }); V.z = [];
+  DIFS.forEach((D, i) => { const x = 8, y = y0 + 36 + i * al, w = V.w - 16, h = al - 8, a = J.dif === i; V.z.push([x, y, w, h]); rr(g, x - 2, y - 2, w + 4, h + 4, a ? D.c : PAL.tinta); rr(g, x, y, w, h, PAL.tinta); rr(g, x + 2, y + 2, 78, h - 4, a ? '#6a1f8a' : '#3a1560'); const im = bicho(D.b, 0); g.drawImage(im, Math.round(x + 41 - im.width / 2), Math.round(y + h / 2 + 24 - im.height)); const tx = x + 88, ty = y + Math.round(h / 2) - 44; txt(g, D.n, tx, ty, D.c, { e: 2 }); D.d.forEach((l, k) => txt(g, l, tx, ty + 24 + k * 13, '#ffffff')); txt(g, 'VIDAS ' + D.vi + '  PUNTOS X' + D.pts, tx, ty + 70, PAL.cian); });
+  txt(g, 'TOCA UNA DIFICULTAD', c, y0 + 44 + al * 3, '#ffffff', { a: 'c' });
+}
+function cartaP() {
+  const c = V.w / 2, y = Math.round((V.h - 370) / 2); rr(g, 0, 0, V.w, V.h, PAL.tinta); g.save(); g.beginPath(); g.rect(0, y + 34, V.w, 150); g.clip(); g.translate(0, y - 30); fondos(J.t * .8); g.restore(); rr(g, 0, y + 32, V.w, 3, PAL.mag); rr(g, 0, y + 183, V.w, 3, PAL.lima);
+  txt(g, 'MISIÓN ' + (M.n + 1) + ' · ' + DF().n, c, y + 14, '#ffffff', { a: 'c' }); txt(g, M.L.n, c, y + 90, PAL.lim, { a: 'c', e: 3, g: '#ffffff' }); txt(g, M.L.sub, c, y + 126, '#ffffff', { a: 'c' });
+  rr(g, c - 41, y + 200, 82, 82, '#1f8a6a'); if (RETR.gomini.complete) g.drawImage(RETR.gomini, c - 40, y + 201); let n = J.t * .7 | 0; M.L.d.forEach((l, i) => { txt(g, l.slice(0, Math.max(0, n)), c, y + 296 + i * 16, i ? '#ffffff' : PAL.lima, { a: 'c' }); n -= l.length; }); if (J.t % 50 < 32) txt(g, 'TOCA PARA SEGUIR >', c, y + 354, PAL.mag, { a: 'c' });
+}
 function titulo() {
+  if (V.p) return tituloP();
   if (!fT) fT = FONDOS[0](); const s = M; M = { fondo: fT, t: J.t }; fondos(REDUCE ? 200 : J.t * .5); M = s; for (let x = -(J.t * 1 % 64); x < W; x += 64) g.drawImage(SUELO[0], x, GY + 4);
   HID.forEach((h, i) => { const x = 96 + i * 92; const im = hero(h, REDUCE ? 'idle' : 'run', REDUCE ? 0 : (J.t / 5 + i * 2 | 0) % 8, i === 2 ? 'fu' : 'f'); g.drawImage(im, x - HB.cx, GY + 5 - HB.gy); });
   const y = 26 + (REDUCE ? 0 : Math.round(Math.sin(J.t / 30) * 2)); txt(g, 'OPERACIÓN', W / 2, y, '#FF2BD6', { a: 'c', e: 4, g: '#ff9af0' }); txt(g, "PA'LLÁ", W / 2, y + 36, '#7CFF3A', { a: 'c', e: 7, g: '#F6FF3D' });
@@ -331,23 +379,25 @@ function titulo() {
   txt(g, 'CALIFORNIA LEAF PRESENTA', W / 2, 12, '#ffffff', { a: 'c' }); txt(g, 'RÉCORD ' + J.rec, 8, H - 13, '#ffd0f0'); txt(g, 'PARA MAYORES DE 18 AÑOS', W - 8, H - 13, '#ffd0f0', { a: 'd' });
 }
 function dificultad() {
+  if (V.p) return dificultadP(); V.z = [];
   rr(g, 0, 0, W, H, '#2A0B4A'); for (let j = 0; j < 10; j++) for (let i = 0; i < 17; i++) if ((i + j) % 2) rr(g, i * 32 - (REDUCE ? 0 : J.t / 3 % 64), j * 32, 32, 32, '#36105c'); txt(g, 'ELIGE DIFICULTAD', W / 2, 14, PAL.mag, { a: 'c', e: 2, g: PAL.lim });
   DIFS.forEach((D, i) => {
-    const x = 12 + i * 154, y = 44, a = J.dif === i; rr(g, x - 2, y - 2, 152, 186, a ? D.c : PAL.tinta); rr(g, x, y, 148, 182, PAL.tinta); rr(g, x + 2, y + 2, 144, 80, a ? '#6a1f8a' : '#3a1560');
+    const x = 12 + i * 154, y = 44, a = J.dif === i; V.z.push([x, y, 148, 182]); rr(g, x - 2, y - 2, 152, 186, a ? D.c : PAL.tinta); rr(g, x, y, 148, 182, PAL.tinta); rr(g, x + 2, y + 2, 144, 80, a ? '#6a1f8a' : '#3a1560');
     const im = bicho(D.b, a && !REDUCE ? (J.t / 7 | 0) % 4 : 0), e = i === 2 ? 1 : 1.5; g.globalAlpha = .4; rr(g, x + 50, y + 74, 48, 4, PAL.tinta); g.globalAlpha = 1; g.drawImage(im, Math.round(x + 74 - im.width * e / 2), Math.round(y + 78 - im.height * e), im.width * e, im.height * e);
     txt(g, D.n, x + 74, y + 92, a ? D.c : '#c8a8e8', { a: 'c', e: 2 }); D.d.forEach((l, k) => txt(g, l, x + 74, y + 118 + k * 13, a ? '#ffffff' : '#c8a8e8', { a: 'c' })); txt(g, 'VIDAS ' + D.vi + '   PUNTOS X' + D.pts, x + 74, y + 166, a ? PAL.cian : '#c8a8e8', { a: 'c' });
   }); txt(g, TACTIL ? 'TOCA UNA DIFICULTAD' : J.duo ? 'J1: A/D Y F    J2: FLECHAS Y I' : 'FLECHAS PARA MOVER · ENTER O J PARA ELEGIR', W / 2, 247, '#ffffff', { a: 'c' });
 }
 function seleccion() {
-  rr(g, 0, 0, W, H, '#2A0B4A'); for (let j = 0; j < 10; j++) for (let i = 0; i < 17; i++) if ((i + j) % 2) rr(g, i * 32 - (J.t / 3 % 64), j * 32, 32, 32, '#36105c'); txt(g, J.duo ? 'ELIJAN PERSONAJE' : 'ELIGE PERSONAJE', W / 2, 12, PAL.mag, { a: 'c', e: 2, g: PAL.lim });
+  cuadros(); V.z = []; const c = V.w / 2, sx = V.p ? Math.round(c - 116) : 12, sy = V.p ? Math.round((V.h - 428) / 2) + 26 : 40; txt(g, J.duo ? 'ELIJAN PERSONAJE' : 'ELIGE PERSONAJE', c, V.p ? sy - 24 : 12, PAL.mag, { a: 'c', e: 2, g: PAL.lim });
   HID.forEach((h, i) => {
-    const x = 12 + i * 116, D = HEROES[h], a = J.sel[0] === i, b = J.duo && J.sel[1] === i, y = 40, cb = a ? PAL.lima : b ? PAL.cian : '#6a2a9a'; rr(g, x - 2, y - 2, 112, 192, a || b ? cb : PAL.tinta); rr(g, x, y, 108, 188, PAL.tinta); rr(g, x + 2, y + 2, 104, 82, ['#c81e8a', '#2a7ad8', '#1f8a6a', '#c84a2a'][i]); for (let k = 0; k < 5; k++) rr(g, x + 2, y + 10 + k * 16, 104, 5, ['#a81a7a', '#2468b8', '#1a7458', '#a83c24'][i]);
+    const x = sx + (V.p ? (i % 2) * 122 : i * 116), D = HEROES[h], a = J.sel[0] === i, b = J.duo && J.sel[1] === i, y = sy + (V.p && i > 1 ? 198 : 0); V.z.push([x, y, 108, 188]); const cb = a ? PAL.lima : b ? PAL.cian : '#6a2a9a'; rr(g, x - 2, y - 2, 112, 192, a || b ? cb : PAL.tinta); rr(g, x, y, 108, 188, PAL.tinta); rr(g, x + 2, y + 2, 104, 82, ['#c81e8a', '#2a7ad8', '#1f8a6a', '#c84a2a'][i]); for (let k = 0; k < 5; k++) rr(g, x + 2, y + 10 + k * 16, 104, 5, ['#a81a7a', '#2468b8', '#1a7458', '#a83c24'][i]);
     if (RETR[h].complete) g.drawImage(RETR[h], x + 14, y + 4); txt(g, D.n, x + 54, y + 89, '#ffffff', { a: 'c' }); const im = hero(h, a || b ? 'run' : 'idle', a || b ? (J.t / 5 | 0) % 8 : 0, 'f'); g.drawImage(im, x - 14, y + 76);
     ['VEL', 'ATQ', 'RES'].forEach((t, k) => { txt(g, t, x + 58, y + 110 + k * 13, '#d8b0f0'); for (let q = 0; q < 5; q++) rr(g, x + 79 + q * 5, y + 111 + k * 13, 4, 5, q < D.st[k] ? [PAL.cian, PAL.nar, '#ff4f8a'][k] : '#3a1a5a'); }); txt(g, D.arma, x + 54, y + 164, PAL.lim, { a: 'c' }); txt(g, '★ ' + D.esp, x + 54, y + 176, PAL.lima, { a: 'c' });
     if (a) txt(g, J.listo[0] ? '¡LISTO!' : J.duo ? 'J1' : '', x + 6, y + 5, PAL.lima); if (b) txt(g, J.listo[1] ? '¡LISTO!' : 'J2', x + 102, y + 5, PAL.cian, { a: 'd' });
-  }); txt(g, TACTIL ? 'TOCA UN PERSONAJE PARA EMPEZAR' : J.duo ? 'J1: A/D Y F    J2: FLECHAS Y I' : 'FLECHAS PARA MOVER · ENTER O J PARA ELEGIR', W / 2, 247, '#ffffff', { a: 'c' });
+  }); txt(g, TACTIL ? 'TOCA UN PERSONAJE PARA EMPEZAR' : J.duo ? 'J1: A/D Y F    J2: FLECHAS Y I' : 'FLECHAS PARA MOVER · ENTER O J PARA ELEGIR', c, V.p ? sy + 392 : 247, '#ffffff', { a: 'c' });
 }
 function carta() {
+  if (V.p) return cartaP();
   rr(g, 0, 0, W, H, PAL.tinta); g.save(); g.beginPath(); g.rect(0, 40, W, 116); g.clip(); g.translate(0, -60); fondos(J.t * .8); g.restore(); rr(g, 0, 38, W, 3, PAL.mag); rr(g, 0, 155, W, 3, PAL.lima);
   txt(g, 'MISIÓN ' + (M.n + 1) + ' · ' + DF().n, W / 2, 14, '#ffffff', { a: 'c' }); txt(g, M.L.n, W / 2, 78, PAL.lim, { a: 'c', e: 4, g: '#ffffff' }); txt(g, M.L.sub, W / 2, 120, '#ffffff', { a: 'c' });
   rr(g, 24, 170, 82, 82, '#1f8a6a'); if (RETR.gomini.complete) g.drawImage(RETR.gomini, 25, 171); let n = J.t * .7 | 0; M.L.d.forEach((l, i) => { txt(g, l.slice(0, Math.max(0, n)), 120, 184 + i * 17, i ? '#ffffff' : PAL.lima); n -= l.length; }); if (J.t % 50 < 32) txt(g, TACTIL ? 'TOCA PARA SEGUIR >' : 'ENTER >', W - 12, 250, PAL.mag, { a: 'd' });
@@ -369,7 +419,7 @@ function iniFinal() {
 const sale = i => 190 + i * 62, PX = 292;
 function pasoCruce(t) { if (t === 70) SND.fx('esp'); J.fila.forEach((h, i) => { if (t === sale(i) + Math.ceil((PX - 150 + i * 34) / 2.2)) SND.fx('estrella'); }); if (t === 30) SND.fx('sello'); }
 function portal(x, y, k, e = 1) { for (let i = 5; i >= 0; i--) { g.fillStyle = [PAL.tinta, '#1a5a2a', '#3ab83a', PAL.lima, '#b0ff80', '#e0ffc0'][i]; g.beginPath(); g.ellipse(x, y, (8 + i * 8) * k * e, (14 + i * 11) * k * e, Math.sin(J.t / 20 + i) * .12, 0, 7); g.fill(); } }
-function globo(q, t, c) { rr(g, 0, 232, W, 38, PAL.tinta); rr(g, 0, 232, W, 2, c); txt(g, q, 16, 239, c); txt(g, t, 16, 254, '#ffffff'); }
+function globo(q, t, c) { const x = V.p ? 56 : 16; rr(g, 0, 232, W, 38, PAL.tinta); rr(g, 0, 232, W, 2, c); txt(g, q, x, 239, c); txt(g, t, x, 254, '#ffffff'); }
 const velo = a => { g.globalAlpha = a; rr(g, 0, 0, W, H, '#1b0633'); g.globalAlpha = 1; };
 function cruce() {
   const t = J.t; fondos(120); velo(VELO); for (let x = 0; x < W; x += 64) g.drawImage(SUELO[2], x, GY - 6);
@@ -401,24 +451,29 @@ function personal(h) {
   if (h === 'bruja') for (let i = 0; i < 3; i++) { const a = REDUCE ? i * 2.1 : t / 60 + i * 2.1, x = 290 + Math.cos(a) * 92, y = 76 + Math.sin(a) * 26; g.fillStyle = '#6a35d8'; g.beginPath(); g.arc(x, y, 21, 0, 7); g.fill(); g.fillStyle = ['#ffe27a', '#b0f6ff', '#ffb0ec'][i]; g.beginPath(); g.arc(x, y, 17, 0, 7); g.fill(); rr(g, x - 7, y - 6, 5, 4, '#ffffff'); rr(g, x + 3, y + 4, 4, 4, '#8a5cff'); }
   const im = hero(h, 'idle', REDUCE ? 0 : (t / 24 | 0) % 2, h === 'bruja' ? 'fu' : 'f'); g.globalAlpha = .4; rr(g, 104, gy - 1, 60, 5, '#1b0633'); g.globalAlpha = 1; g.drawImage(im, 132 - HB.cx * 2, gy - HB.gy * 2 + 2, im.width * 2, im.height * 2);
   if (h === 'pug') { const x = 268, y = gy - 11 - bota * 84; g.globalAlpha = .4; rr(g, x - 12, gy - 1, 24, 4, '#1b0633'); g.globalAlpha = 1; g.fillStyle = PAL.tinta; g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill(); g.fillStyle = '#d8ff3a'; g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); g.arc(x - 12, y, 10, -.8, .8); g.stroke(); g.beginPath(); g.arc(x + 12, y, 10, 2.3, 3.9); g.stroke(); }
-  rr(g, 0, 196, W, 74, PAL.tinta); rr(g, 0, 196, W, 2, PAL.mag); rr(g, 10, 201, 66, 66, '#8a1a7a'); if (RETR[h].complete) g.drawImage(RETR[h], 11, 202, 64, 64); txt(g, HEROES[h].n, 88, 204, PAL.lima);
-  let n = t * .8 | 0; DESEN[h].forEach((l, i) => { txt(g, l.slice(0, Math.max(0, n)), 88, 219 + i * 14, '#ffffff'); n -= l.length; }); if (t > 130 && t % 50 < 32) txt(g, '>', W - 12, 254, PAL.mag, { a: 'd' }); if (t < 24) velo(1 - t / 24);
+  const px = V.p ? 90 : 0;
+  rr(g, 0, 196, W, 74, PAL.tinta); rr(g, 0, 196, W, 2, PAL.mag); rr(g, px + 10, 201, 66, 66, '#8a1a7a'); if (RETR[h].complete) g.drawImage(RETR[h], px + 11, 202, 64, 64); txt(g, HEROES[h].n, px + 88, 204, PAL.lima);
+  let n = t * .8 | 0; DESEN[h].forEach((l, i) => { txt(g, l.slice(0, Math.max(0, n)), px + 88, 219 + i * 14, '#ffffff'); n -= l.length; }); if (t > 130 && t % 50 < 32) txt(g, '>', V.p ? px + 334 : W - 12, 254, PAL.mag, { a: 'd' }); if (t < 24) velo(1 - t / 24);
 }
 function creditos() {
-  fondos(200); velo(.8); let y = H - J.t * 1.0 - 0; const ve = (y0, h) => y0 < H && y0 + h > 0;
-  txt(g, 'EL ELENCO', W / 2, y + 10, PAL.lima, { a: 'c', e: 3, g: PAL.lim }); txt(g, 'NINGÚN BOCADILLO FUE MALTRATADO. BUENO, SÍ.', W / 2, y + 44, '#ffffff', { a: 'c' }); y += 84;
-  ELENCO.forEach(([t, n, d]) => { if (ve(y, 74)) { const im = bicho(t, (J.t / 8 | 0) % (t === 'papas' || t === 'soda' || t === 'maquina' ? 1 : 4)); g.drawImage(im, Math.round(120 - im.width / 2), Math.round(y + 54 - im.height)); txt(g, n, 180, y + 20, PAL.lim); txt(g, d, 180, y + 34, '#ffffff'); txt(g, 'X ' + (J.k[t] || 0), 420, y + 27, PAL.mag, { e: 2 }); } y += 62; }); y += 14;
-  JEFEL.forEach(([n, d, f]) => { if (ve(y, 176)) { const im = f(), k = Math.min(1, 140 / im.height), h = im.height * k; g.drawImage(im, Math.round(120 - im.width * k / 2), Math.round(y + 156 - h), Math.round(im.width * k), Math.round(h)); txt(g, n, 220, y + 84, PAL.mag); txt(g, d, 220, y + 100, '#ffffff'); } y += 176; });
-  txt(g, 'UN JUEGO DE CALIFORNIA LEAF', W / 2, y + 40, PAL.lima, { a: 'c', e: 2, g: PAL.lim }); txt(g, 'GRACIAS POR JUGAR', W / 2, y + 68, '#ffffff', { a: 'c' });
-  if (J.t < 160) txt(g, TACTIL ? 'TOCA PARA SALTAR' : 'ENTER PARA SALTAR', W - 8, 8, '#d8b0f0', { a: 'd' });
+  const k0 = V.p ? 0 : 70; if (V.p) rr(g, 0, 0, V.w, V.h, '#1b0633'); else
+  { fondos(200); velo(.8); } let y = V.h - J.t * 1.0 - 0; const ve = (y0, h) => y0 < V.h && y0 + h > 0;
+  txt(g, 'EL ELENCO', V.w / 2, y + 10, PAL.lima, { a: 'c', e: 3, g: PAL.lim }); txt(g, 'NINGÚN BOCADILLO FUE MALTRATADO. BUENO, SÍ.', V.w / 2, y + 44, '#ffffff', { a: 'c' }); y += 84;
+  ELENCO.forEach(([t, n, d]) => { if (ve(y, 74)) { const im = bicho(t, (J.t / 8 | 0) % (t === 'papas' || t === 'soda' || t === 'maquina' ? 1 : 4)); g.drawImage(im, Math.round(k0 + 50 - im.width / 2), Math.round(y + 54 - im.height)); txt(g, n, k0 + 110, y + 20, PAL.lim); txt(g, d, k0 + 110, y + 34, '#ffffff'); txt(g, 'X ' + (J.k[t] || 0), V.p ? 288 : 420, y + 27, PAL.mag, { e: 2 }); } y += 62; }); y += 14;
+  JEFEL.forEach(([n, d, f]) => { if (ve(y, 176)) { const im = f(), k = Math.min(1, 140 / im.height), h = im.height * k; g.drawImage(im, Math.round(k0 + 50 - im.width * k / 2), Math.round(y + 156 - h), Math.round(im.width * k), Math.round(h)); txt(g, n, k0 + 150, y + 84, PAL.mag); txt(g, d, k0 + 150, y + 100, '#ffffff'); } y += 176; });
+  txt(g, 'UN JUEGO DE CALIFORNIA LEAF', V.w / 2, y + 40, PAL.lima, { a: 'c', e: 2, g: PAL.lim }); txt(g, 'GRACIAS POR JUGAR', V.w / 2, y + 68, '#ffffff', { a: 'c' });
+  if (J.t < 160) txt(g, TACTIL ? 'TOCA PARA SALTAR' : 'ENTER PARA SALTAR', V.w - 8, 8, '#d8b0f0', { a: 'd' });
 }
 function final() {
-  const f = J.fin[0]; if (f.k === 'cruce') return cruce(); if (f.k === 'pers') return personal(f.h); if (f.k === 'cred') return creditos();
+  const f = J.fin[0]; if (f.k === 'cred') return creditos(); if (V.p) { rr(g, 0, 0, V.w, V.h, PAL.tinta); g.save(); g.translate(f.k === 'cruce' ? -40 : f.k === 'pers' ? -90 : -70, Math.round((V.h - H) / 2)); }
+  if (f.k === 'cruce') cruce(); else if (f.k === 'pers') personal(f.h); else llegada(); if (V.p) g.restore();
+}
+function llegada() {
   fondos(J.t * .3); velo(.2); for (let x = 0; x < W; x += 64) g.drawImage(SUELO[0], x, GY + 4); portal(W / 2, 158, Math.min(1, J.t / 60));
   HID.forEach((h, i) => { const im = hero(h, 'idle', (J.t / 24 + i | 0) % 2, i % 2 ? 'fu' : 'u'), x = [110, 165, 315, 370][i]; g.save(); g.translate(x, GY + 5); g.scale(i > 1 ? -1 : 1, 1); g.drawImage(im, -HB.cx, -HB.gy); g.restore(); });
   txt(g, '¡LLEGAMOS!', W / 2, 18, PAL.lima, { a: 'c', e: 4, g: PAL.lim }); txt(g, '"TRANQUILOS. YA MERITO... AH, NO. YA."', W / 2, 60, '#ffffff', { a: 'c' }); txt(g, DF().n + '   PUNTOS ' + J.pts + '   RÉCORD ' + J.rec, W / 2, 76, PAL.lim, { a: 'c' }); if (J.t > 60 && J.t % 50 < 32) txt(g, TACTIL ? 'TOCA PARA VOLVER' : 'ENTER PARA VOLVER', W / 2, H - 13, '#ffffff', { a: 'c' });
 }
-const tapa = (a, t, s, c = PAL.mag) => { g.globalAlpha = a; rr(g, 0, 0, W, H, '#1b0633'); g.globalAlpha = 1; txt(g, t, W / 2, 84, c, { a: 'c', e: 4, g: PAL.lim }); s.forEach((l, i) => txt(g, l, W / 2, 136 + i * 16, '#ffffff', { a: 'c' })); };
+const tapa = (a, t, s, c = PAL.mag) => { g.globalAlpha = a; rr(g, 0, 0, V.w, V.h, '#1b0633'); g.globalAlpha = 1; txt(g, t, V.w / 2, 84, c, { a: 'c', e: 4, g: PAL.lim }); s.forEach((l, i) => txt(g, l, V.w / 2, 136 + i * 16, '#ffffff', { a: 'c' })); };
 
 function aSel() { try { localStorage.setItem('palla-dif', J.dif); } catch (e) { } J.est = 'sel'; J.t = 0; J.listo = [0, 0]; SND.fx('ok'); mando(0); if (J.duo) mando(1); }
 function empieza() { J.pts = 0; J.k = {}; J.int = 0; J.intN = -1; M = null; cargaNivel(0); J.est = 'carta'; J.t = 0; SND.fx('ok'); }
@@ -438,10 +493,11 @@ function menu() { // un paso de menús
   else if (J.est === 'cont') { if (ok && J.t > 40) { const n = J.niv, k = M.ck; J.pts = Math.floor(J.pts / 2); M = null; if (k) k.v = (k.v || 0) + 1; cargaNivel(n, k); J.int = J.intN === n ? J.int + 1 : 1; J.intN = n; M.js.forEach(p => { p.vidas += Math.min(3, J.int); }); J.est = 'juego'; SND.musica('n' + n); } else if (J.t > 660) { J.est = 'titulo'; J.t = 0; M = null; } }
   else if (J.est === 'final') {
     const f = J.fin[0], u = J.fin.length === 1; if (f.k === 'cruce') pasoCruce(J.t);
-    if ((ok && J.t > (u ? 60 : 20)) || (!u && J.t > f.d)) { if (u) { J.est = 'titulo'; M = null; fT = null; } else { J.fin.shift(); if (J.fin.length === 1) { fT = FONDOS[0](); M.fondo = fT; } SND.fx('ok'); } J.t = 0; }
+    if ((ok && J.t > (u ? 60 : 20)) || (!u && J.t > f.d + (f.k === 'cred' ? V.h - H : 0))) { if (u) { J.est = 'titulo'; M = null; fT = null; } else { J.fin.shift(); if (J.fin.length === 1) { fT = FONDOS[0](); M.fondo = fT; } SND.fx('ok'); } J.t = 0; }
   }
 }
 function pinta() {
+  vista();
   if (document.body.dataset.est !== J.est) { document.body.dataset.est = J.est; const k = a => a.map(([t, s]) => `<kbd>${t}</kbd> ${s}`).join(' &nbsp;'); document.getElementById('ayuda').innerHTML = J.duo && J.est !== 'titulo' ? 'J1: ' + k([['W A S D', 'mover'], ['F', 'disparo'], ['G', 'salto'], ['H', 'especial']]) + '<br>J2: ' + k([['← ↑ ↓ →', 'mover'], ['I', 'disparo'], ['O', 'salto'], ['P', 'especial']]) : k([['← ↑ ↓ →', 'mover y apuntar'], ['J', 'disparo'], ['K', 'salto'], ['L', 'especial'], ['Esc', 'pausa']]); }
   if (J.est === 'titulo') titulo(); else if (J.est === 'dif') dificultad(); else if (J.est === 'sel') seleccion(); else if (J.est === 'carta') carta(); else if (J.est === 'final') final(); else { mundo(); marcador(); if (J.est === 'pausa') tapa(.72, 'PAUSA', ['DIFICULTAD ' + DF().n, TACTIL ? 'TOCA PARA SEGUIR' : 'ENTER O ESC PARA SEGUIR']); if (J.est === 'cont') tapa(.82, '¿SEGUIMOS?', ['QUEDAN ' + Math.max(0, 10 - (J.t / 60 | 0)) + ' SEGUNDOS', TACTIL ? 'TOCA PARA CONTINUAR' : 'ENTER PARA CONTINUAR', 'PUNTOS ' + J.pts + '  (SE PIERDE LA MITAD)']); }
 }
@@ -451,10 +507,10 @@ function cuadro(t) { requestAnimationFrame(cuadro); acu += Math.min(100, t - ult
 
 /* ---------- toques y botones ---------- */
 vis.addEventListener('pointerdown', e => {
-  SND.abre(); const r = vis.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+  SND.abre(); const r = vis.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * V.w, y = (e.clientY - r.top) / r.height * V.h, zona = V.z.findIndex(([a, b, w, h]) => x >= a - 3 && x <= a + w + 3 && y >= b - 3 && y <= b + h + 3);
   if (J.est === 'titulo') { if (y > 122 && y < 158) { J.op = y > 140 ? 1 : 0; if (TACTIL) J.op = 0; } if (y > 122 && y < 158 || TACTIL) NUE.Enter = 1; }
-  else if (J.est === 'dif') { const i = Math.floor((x - 10) / 154); if (i >= 0 && i < 3 && y > 42 && y < 228 && J.t > 8) { J.dif = i; aSel(); } }
-  else if (J.est === 'sel') { const i = Math.floor((x - 10) / 116); if (i >= 0 && i < 4 && y > 38 && y < 232) { const q = J.listo[0] && J.duo ? 1 : 0; if (J.t > 8) { J.sel[q] = i; J.listo[q] = 1; if (J.listo[0] && (!J.duo || J.listo[1])) empieza(); else SND.fx('ok'); } } } else if (J.est !== 'juego') NUE.Enter = 1;
+  else if (J.est === 'dif') { const i = zona; if (i >= 0 && i < 3 && J.t > 8) { J.dif = i; aSel(); } }
+  else if (J.est === 'sel') { const i = zona; if (i >= 0) { const q = J.listo[0] && J.duo ? 1 : 0; if (J.t > 8) { J.sel[q] = i; J.listo[q] = 1; if (J.listo[0] && (!J.duo || J.listo[1])) empieza(); else SND.fx('ok'); } } } else if (J.est !== 'juego') NUE.Enter = 1;
 });
 const pal = document.getElementById('palanca'), bola = pal.firstElementChild; let pid = null;
 const muevePal = e => { const r = pal.getBoundingClientRect(), dx = (e.clientX - r.left - r.width / 2) / (r.width / 2), dy = (e.clientY - r.top - r.height / 2) / (r.height / 2), d = Math.hypot(dx, dy), k = d > 1 ? 1 / d : 1; bola.style.transform = `translate(${dx * k * 34}px,${dy * k * 34}px)`; const u = d > .28; TOQUE.iz = u && dx < -.38 * d ? 1 : 0; TOQUE.de = u && dx > .38 * d ? 1 : 0; TOQUE.ar = u && dy < -.45 * d ? 1 : 0; TOQUE.ab = u && dy > .55 * d ? 1 : 0; };

@@ -12,7 +12,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--noche);color:#fff4dc;font:500 16px/1.4 'Pixelify Sans',ui-monospace,monospace;overflow-x:hidden;
 padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#marco{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;background:var(--noche);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#marco{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;background:var(--noche);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #juego{display:block;width:min(100%,calc((100dvh - 118px)*16/9));aspect-ratio:16/9;image-rendering:pixelated;background:var(--tinta);box-shadow:0 0 0 4px var(--tinta),0 0 0 8px var(--mag),0 0 0 12px var(--tinta);touch-action:none}
 #barra{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:center;margin-top:8px}
 #ayuda{margin:0;text-align:center}
@@ -36,6 +36,20 @@ kbd{font:inherit;color:var(--tinta);background:var(--lima);padding:0 6px;box-sha
  body:not([data-est=juego]) #tactil{display:none}
  #barra{position:absolute;top:4px;left:0;right:0;margin:0}.bot button{min-height:44px;opacity:.75;font-size:13px}body[data-est=juego] #b-son,body[data-est=juego] #b-ful{display:none}
  body:not([data-est=juego]) #barra{left:4px;right:auto;width:78px}body:not([data-est=juego]) .bot button{width:78px;padding:4px;opacity:1;line-height:1.1}body:not([data-est=juego]):not([data-est=pausa]) #b-pau{display:none}}
+/* celular en vertical */
+body[data-v=p]{overflow:hidden}
+body[data-v=p] #marco{height:100dvh;min-height:0;justify-content:flex-start;gap:0;padding:0}
+body[data-v=p] #juego{flex:none;box-shadow:none}
+body[data-v=p] #tactil{display:none;flex:1;min-height:0;opacity:1;padding:0 12px}
+body[data-v=p] #barra{height:64px;margin:0}
+body[data-v=p] #b-pau{display:none}
+body[data-v=p]:is([data-est=juego],[data-est=pausa],[data-est=cont]) #tactil{display:flex}
+body[data-v=p]:is([data-est=pausa],[data-est=cont]) #tactil{opacity:.35}
+body[data-v=p]:is([data-est=juego],[data-est=pausa],[data-est=cont]) #barra{position:absolute;left:0;right:0;top:calc(var(--ch) + 8px);height:auto;pointer-events:none}
+body[data-v=p]:is([data-est=juego],[data-est=pausa],[data-est=cont]) :is(#b-son,#b-ful){display:none}
+body[data-v=p]:is([data-est=juego],[data-est=pausa]) #b-pau{display:block;pointer-events:auto;padding:0 10px;font-size:14px}
+@media(min-width:385px){body[data-v=p] #palanca{width:146px;height:146px}
+ body[data-v=p] #acc{width:198px;height:164px}body[data-v=p] #acc [data-a=fu]{width:92px;height:92px;font-size:17px}body[data-v=p] #acc [data-a=sa]{width:84px;height:84px;font-size:17px}body[data-v=p] #acc [data-a=es]{width:62px;height:62px;left:66px}}
 </style>
 </head>
 <body data-est="titulo">
