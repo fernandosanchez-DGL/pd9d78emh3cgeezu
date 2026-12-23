@@ -36,6 +36,8 @@ kbd{font:inherit;color:var(--tinta);background:var(--lima);padding:0 6px;box-sha
  body:not([data-est=juego]) #tactil{display:none}
  #barra{position:absolute;top:4px;left:0;right:0;margin:0}.bot button{min-height:44px;opacity:.75;font-size:13px}body[data-est=juego] #b-son,body[data-est=juego] #b-ful{display:none}
  body:not([data-est=juego]) #barra{left:4px;right:auto;width:78px}body:not([data-est=juego]) .bot button{width:78px;padding:4px;opacity:1;line-height:1.1}body:not([data-est=juego]):not([data-est=pausa]) #b-pau{display:none}}
+#logo{position:absolute;pointer-events:none}
+body:not([data-est=titulo]) #logo{display:none}
 /* celular en vertical */
 body[data-v=p]{overflow:hidden}
 body[data-v=p] #marco{height:100dvh;min-height:0;justify-content:flex-start;gap:0;padding:0}
@@ -55,6 +57,7 @@ body[data-v=p]:is([data-est=juego],[data-est=pausa]) #b-pau{display:block;pointe
 <body data-est="titulo">
 <main id="marco">
   <canvas id="juego" role="img" aria-label="Operación Pa'llá, juego arcade de acción lateral"></canvas>
+  <img id="logo" src="logo.png" alt="California Leaf">
   <div id="tactil"><div id="palanca" aria-label="Palanca de movimiento"><i></i></div><div id="acc"><button data-a="es">Magia</button><button data-a="fu">Disparo</button><button data-a="sa">Salto</button></div></div>
   <div id="barra">
     <p id="ayuda"><kbd>← ↑ ↓ →</kbd> mover y apuntar &nbsp;<kbd>J</kbd> disparo &nbsp;<kbd>K</kbd> salto &nbsp;<kbd>L</kbd> especial</p>

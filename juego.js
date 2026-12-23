@@ -18,6 +18,10 @@ function vista() {
     document.body.dataset.v = p ? 'p' : 'h'; vis.style.aspectRatio = w + '/' + h; vis.style.width = p ? Math.min(cw, V.oy ? (ch - 176) * w / h : cw) + 'px' : ''; marco.style.setProperty('--ch', Math.round(Math.min(cw, V.oy ? (ch - 176) * w / h : cw) * h / w) + 'px');
   }
 }
+const logo = document.getElementById('logo');
+function ponLogo(cx, y, h) { // centro, arriba y alto en unidades del lienzo
+  const k = vis.clientWidth / V.w, a = h * k, l = `left:${Math.round(vis.offsetLeft + cx * k - a * 1.5167 / 2)}px;top:${Math.round(vis.offsetTop + y * k)}px;height:${Math.round(a)}px`; if (logo.dataset.l !== l) { logo.dataset.l = l; logo.style.cssText = l; }
+}
 function encuadra() { // en vertical se ve un tramo de 340 que sigue al jugador y al jefe
   if (!V.p) return; const a = M.js.filter(q => !q.fuera), p = a[0]; if (!p) return; const x = p.x - M.cam, e = M.jefe; let t = x - V.w * (p.dir > 0 ? .3 : .7);
   if (e && !e.ido) t = lim((x + e.x - M.cam) / 2 - V.w / 2, x - V.w + 34, x - 34); V.x += (lim(t, 0, W - V.w) - V.x) * .09;
@@ -356,8 +360,8 @@ function tituloP() {
   if (!fT) fT = FONDOS[0](); const s = M, oy = V.h - 296, c = V.w / 2; M = { fondo: fT, t: J.t }; g.save(); g.translate(0, oy); fondos(REDUCE ? 200 : J.t * .5); g.restore(); cieloP(oy); M = s;
   for (let x = -(REDUCE ? 0 : J.t % 64); x < V.w; x += 64) g.drawImage(SUELO[0], x, oy + GY + 4);
   HID.forEach((h, i) => { const im = hero(h, REDUCE ? 'idle' : 'run', REDUCE ? 0 : (J.t / 5 + i * 2 | 0) % 8, i === 2 ? 'fu' : 'f'); g.drawImage(im, Math.round(c - 99 + i * 62 - HB.cx), oy + GY + 5 - HB.gy); });
-  const y = Math.round(V.h * .13) + (REDUCE ? 0 : Math.round(Math.sin(J.t / 30) * 2)); txt(g, 'CALIFORNIA LEAF PRESENTA', c, y - 22, '#ffffff', { a: 'c' }); txt(g, 'OPERACIÓN', c, y, '#FF2BD6', { a: 'c', e: 4, g: '#ff9af0' }); txt(g, "PA'LLÁ", c, y + 40, '#7CFF3A', { a: 'c', e: 7, g: '#F6FF3D' });
-  const by = y + 118; rr(g, c - 74, by, 148, 30, PAL.tinta); rr(g, c - 72, by + 2, 144, 26, J.t % 50 < 36 ? PAL.mag : '#a8148c'); txt(g, 'TOCA PARA JUGAR', c, by + 11, '#ffffff', { a: 'c' });
+  const y0 = Math.round(10 + Math.max(0, V.h - 420) * .3), y = y0 + 92 + (REDUCE ? 0 : Math.round(Math.sin(J.t / 30) * 2)); ponLogo(c, y0, 82); txt(g, 'OPERACIÓN', c, y, '#FF2BD6', { a: 'c', e: 4, g: '#ff9af0' }); txt(g, "PA'LLÁ", c, y + 40, '#7CFF3A', { a: 'c', e: 7, g: '#F6FF3D' });
+  const by = y0 + 206; rr(g, c - 74, by, 148, 30, PAL.tinta); rr(g, c - 72, by + 2, 144, 26, J.t % 50 < 36 ? PAL.mag : '#a8148c'); txt(g, 'TOCA PARA JUGAR', c, by + 11, '#ffffff', { a: 'c' });
   rr(g, 0, V.h - 26, V.w, 26, PAL.tinta); txt(g, 'RÉCORD ' + J.rec, 6, V.h - 17, '#ffd0f0'); txt(g, 'MAYORES DE 18 AÑOS', V.w - 6, V.h - 17, '#ffd0f0', { a: 'd' });
 }
 function dificultadP() {
@@ -374,9 +378,9 @@ function titulo() {
   if (V.p) return tituloP();
   if (!fT) fT = FONDOS[0](); const s = M; M = { fondo: fT, t: J.t }; fondos(REDUCE ? 200 : J.t * .5); M = s; for (let x = -(J.t * 1 % 64); x < W; x += 64) g.drawImage(SUELO[0], x, GY + 4);
   HID.forEach((h, i) => { const x = 96 + i * 92; const im = hero(h, REDUCE ? 'idle' : 'run', REDUCE ? 0 : (J.t / 5 + i * 2 | 0) % 8, i === 2 ? 'fu' : 'f'); g.drawImage(im, x - HB.cx, GY + 5 - HB.gy); });
-  const y = 26 + (REDUCE ? 0 : Math.round(Math.sin(J.t / 30) * 2)); txt(g, 'OPERACIÓN', W / 2, y, '#FF2BD6', { a: 'c', e: 4, g: '#ff9af0' }); txt(g, "PA'LLÁ", W / 2, y + 36, '#7CFF3A', { a: 'c', e: 7, g: '#F6FF3D' });
-  rr(g, W / 2 - 60, 122, 120, 34, PAL.tinta); rr(g, 0, H - 18, W, 18, PAL.tinta); if (TACTIL) { if (J.t % 50 < 36) txt(g, 'TOCA PARA JUGAR', W / 2, 135, PAL.lim, { a: 'c' }); } else ['1 JUGADOR', '2 JUGADORES'].forEach((t, i) => { const yy = 128 + i * 16, a = J.op === i; if (a) rr(g, W / 2 - 58, yy - 4, 116, 14, '#5a1a8a'); txt(g, (a ? '> ' : '') + t + (a ? ' <' : ''), W / 2, yy, a ? PAL.lim : '#ffffff', { a: 'c' }); });
-  txt(g, 'CALIFORNIA LEAF PRESENTA', W / 2, 12, '#ffffff', { a: 'c' }); txt(g, 'RÉCORD ' + J.rec, 8, H - 13, '#ffd0f0'); txt(g, 'PARA MAYORES DE 18 AÑOS', W - 8, H - 13, '#ffd0f0', { a: 'd' });
+  const y = 64 + (REDUCE ? 0 : Math.round(Math.sin(J.t / 30) * 2)); txt(g, 'OPERACIÓN', W / 2, y, '#FF2BD6', { a: 'c', e: 3, g: '#ff9af0' }); txt(g, "PA'LLÁ", W / 2, y + 27, '#7CFF3A', { a: 'c', e: 6, g: '#F6FF3D' });
+  rr(g, W / 2 - 60, 137, 120, 34, PAL.tinta); rr(g, 0, H - 18, W, 18, PAL.tinta); if (TACTIL) { if (J.t % 50 < 36) txt(g, 'TOCA PARA JUGAR', W / 2, 150, PAL.lim, { a: 'c' }); } else ['1 JUGADOR', '2 JUGADORES'].forEach((t, i) => { const yy = 143 + i * 16, a = J.op === i; if (a) rr(g, W / 2 - 58, yy - 4, 116, 14, '#5a1a8a'); txt(g, (a ? '> ' : '') + t + (a ? ' <' : ''), W / 2, yy, a ? PAL.lim : '#ffffff', { a: 'c' }); });
+  ponLogo(W / 2, 5, 56); txt(g, 'RÉCORD ' + J.rec, 8, H - 13, '#ffd0f0'); txt(g, 'PARA MAYORES DE 18 AÑOS', W - 8, H - 13, '#ffd0f0', { a: 'd' });
 }
 function dificultad() {
   if (V.p) return dificultadP(); V.z = [];
@@ -508,7 +512,7 @@ function cuadro(t) { requestAnimationFrame(cuadro); acu += Math.min(100, t - ult
 /* ---------- toques y botones ---------- */
 vis.addEventListener('pointerdown', e => {
   SND.abre(); const r = vis.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * V.w, y = (e.clientY - r.top) / r.height * V.h, zona = V.z.findIndex(([a, b, w, h]) => x >= a - 3 && x <= a + w + 3 && y >= b - 3 && y <= b + h + 3);
-  if (J.est === 'titulo') { if (y > 122 && y < 158) { J.op = y > 140 ? 1 : 0; if (TACTIL) J.op = 0; } if (y > 122 && y < 158 || TACTIL) NUE.Enter = 1; }
+  if (J.est === 'titulo') { if (y > 135 && y < 173) { J.op = y > 155 ? 1 : 0; if (TACTIL) J.op = 0; } if (y > 135 && y < 173 || TACTIL) NUE.Enter = 1; }
   else if (J.est === 'dif') { const i = zona; if (i >= 0 && i < 3 && J.t > 8) { J.dif = i; aSel(); } }
   else if (J.est === 'sel') { const i = zona; if (i >= 0) { const q = J.listo[0] && J.duo ? 1 : 0; if (J.t > 8) { J.sel[q] = i; J.listo[q] = 1; if (J.listo[0] && (!J.duo || J.listo[1])) empieza(); else SND.fx('ok'); } } } else if (J.est !== 'juego') NUE.Enter = 1;
 });
