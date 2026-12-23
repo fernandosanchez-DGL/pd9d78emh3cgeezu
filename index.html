@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Operación Pa'llá</title>
+<meta name="claude:search" content="Juego arcade 2D de acción lateral (run and gun) para navegador, con personajes de California Leaf: Dana, Pugcheco, El Gran Gomini y La Hechicera. Tres misiones con jefe contra los Munchies, para uno o dos jugadores, con teclado, control o pantalla táctil. Arte pixelado de colores neón sobre morado.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--noche:#2A0B4A;--tinta:#1b0633;--lima:#7CFF3A;--mag:#FF2BD6}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--noche);color:#fff4dc;font:500 16px/1.4 'Pixelify Sans',ui-monospace,monospace;overflow-x:hidden;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#marco{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;background:var(--noche);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#juego{display:block;width:min(100%,calc((100dvh - 118px)*16/9));aspect-ratio:16/9;image-rendering:pixelated;background:var(--tinta);box-shadow:0 0 0 4px var(--tinta),0 0 0 8px var(--mag),0 0 0 12px var(--tinta);touch-action:none}
+#barra{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:center;margin-top:8px}
+#ayuda{margin:0;text-align:center}
+kbd{font:inherit;color:var(--tinta);background:var(--lima);padding:0 6px;box-shadow:0 2px 0 #2f8a14}
+.bot{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.bot button{font:inherit;color:#fff4dc;background:#54208a;border:0;min-height:44px;padding:0 14px;cursor:pointer;box-shadow:0 3px 0 var(--tinta)}
+.bot button:hover{background:#6d2cb0}button:focus-visible{outline:3px solid var(--lima);outline-offset:2px}
+#tactil{display:none;width:100%;justify-content:space-between;align-items:center;padding:6px 10px;touch-action:none}
+#palanca{width:136px;height:136px;border-radius:50%;background:#431673;box-shadow:inset 0 0 0 5px #6d2cb0;display:grid;place-items:center;touch-action:none}
+#palanca i{width:58px;height:58px;border-radius:50%;background:var(--mag);box-shadow:inset 0 -6px 0 #a8148c;pointer-events:none}
+#acc{position:relative;width:176px;height:146px}
+#acc button{position:absolute;border:0;border-radius:50%;font:700 15px 'Pixelify Sans',monospace;color:var(--tinta);touch-action:none}
+#acc [data-a=fu]{width:80px;height:80px;left:0;bottom:0;background:var(--mag);color:#fff;box-shadow:inset 0 -6px 0 #a8148c}
+#acc [data-a=sa]{width:74px;height:74px;right:0;bottom:30px;background:var(--lima);box-shadow:inset 0 -6px 0 #44b414}
+#acc [data-a=es]{width:56px;height:56px;left:56px;top:0;background:#22E6FF;box-shadow:inset 0 -5px 0 #1098b0;font-size:13px}
+#acc button:active{filter:brightness(1.25)}
+@media(pointer:coarse){#tactil{display:flex}#ayuda{display:none}#juego{width:100%}
+ body:not([data-est=juego]) #tactil{opacity:.45}}
+@media(pointer:coarse) and (orientation:landscape){#marco{position:relative;padding:0;gap:0}#juego{width:min(100vw,calc(100dvh*16/9));box-shadow:none}
+ #tactil{position:absolute;inset:auto 0 0 0;padding:0 max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));opacity:.72;pointer-events:none}#tactil>*{pointer-events:auto}
+ body:not([data-est=juego]) #tactil{display:none}
+ #barra{position:absolute;top:4px;left:0;right:0;margin:0}.bot button{min-height:44px;opacity:.75;font-size:13px}body[data-est=juego] #b-son,body[data-est=juego] #b-ful{display:none}
+ body:not([data-est=juego]) #barra{left:4px;right:auto;width:78px}body:not([data-est=juego]) .bot button{width:78px;padding:4px;opacity:1;line-height:1.1}body:not([data-est=juego]):not([data-est=pausa]) #b-pau{display:none}}
+</style>
+</head>
+<body data-est="titulo">
+<main id="marco">
+  <canvas id="juego" role="img" aria-label="Operación Pa'llá, juego arcade de acción lateral"></canvas>
+  <div id="tactil"><div id="palanca" aria-label="Palanca de movimiento"><i></i></div><div id="acc"><button data-a="es">Magia</button><button data-a="fu">Disparo</button><button data-a="sa">Salto</button></div></div>
+  <div id="barra">
+    <p id="ayuda"><kbd>← ↑ ↓ →</kbd> mover y apuntar &nbsp;<kbd>J</kbd> disparo &nbsp;<kbd>K</kbd> salto &nbsp;<kbd>L</kbd> especial</p>
+    <div class="bot"><button id="b-pau">Pausa</button><button id="b-son">Silenciar</button><button id="b-ful">Pantalla completa</button></div>
+  </div>
+</main>
+<script src="arte.js"></script>
+<script src="audio.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>
