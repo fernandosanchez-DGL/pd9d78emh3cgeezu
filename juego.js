@@ -18,10 +18,8 @@ function vista() {
     document.body.dataset.v = p ? 'p' : 'h'; vis.style.aspectRatio = w + '/' + h; vis.style.width = p ? Math.min(cw, V.oy ? (ch - 176) * w / h : cw) + 'px' : ''; marco.style.setProperty('--ch', Math.round(Math.min(cw, V.oy ? (ch - 176) * w / h : cw) * h / w) + 'px');
   }
 }
-const logo = document.getElementById('logo');
-function ponLogo(cx, y, h) { // centro, arriba y alto en unidades del lienzo
-  const k = vis.clientWidth / V.w, a = h * k, l = `left:${Math.round(vis.offsetLeft + cx * k - a * 1.5167 / 2)}px;top:${Math.round(vis.offsetTop + y * k)}px;height:${Math.round(a)}px`; if (logo.dataset.l !== l) { logo.dataset.l = l; logo.style.cssText = l; }
-}
+const LOGO = {}; for (const [k, f] of [['h', 'logo-pixel.png'], ['v', 'logo-v-pixel.png']]) { LOGO[k] = new Image(); LOGO[k].src = f; }
+const ponLogo = (k, cx, y) => { const i = LOGO[k]; if (i.naturalWidth) g.drawImage(i, Math.round(cx - i.naturalWidth / 2), y); };
 function encuadra() { // en vertical se ve un tramo de 340 que sigue al jugador y al jefe
   if (!V.p) return; const a = M.js.filter(q => !q.fuera), p = a[0]; if (!p) return; const x = p.x - M.cam, e = M.jefe; let t = x - V.w * (p.dir > 0 ? .3 : .7);
   if (e && !e.ido) t = lim((x + e.x - M.cam) / 2 - V.w / 2, x - V.w + 34, x - 34); V.x += (lim(t, 0, W - V.w) - V.x) * .09;
@@ -360,7 +358,7 @@ function tituloP() {
   if (!fT) fT = FONDOS[0](); const s = M, oy = V.h - 296, c = V.w / 2; M = { fondo: fT, t: J.t }; g.save(); g.translate(0, oy); fondos(REDUCE ? 200 : J.t * .5); g.restore(); cieloP(oy); M = s;
   for (let x = -(REDUCE ? 0 : J.t % 64); x < V.w; x += 64) g.drawImage(SUELO[0], x, oy + GY + 4);
   HID.forEach((h, i) => { const im = hero(h, REDUCE ? 'idle' : 'run', REDUCE ? 0 : (J.t / 5 + i * 2 | 0) % 8, i === 2 ? 'fu' : 'f'); g.drawImage(im, Math.round(c - 99 + i * 62 - HB.cx), oy + GY + 5 - HB.gy); });
-  const y0 = Math.round(10 + Math.max(0, V.h - 420) * .3), y = y0 + 92 + (REDUCE ? 0 : Math.round(Math.sin(J.t / 30) * 2)); ponLogo(c, y0, 82); txt(g, 'OPERACIÓN', c, y, '#FF2BD6', { a: 'c', e: 4, g: '#ff9af0' }); txt(g, "PA'LLÁ", c, y + 40, '#7CFF3A', { a: 'c', e: 7, g: '#F6FF3D' });
+  const y0 = Math.round(6 + Math.max(0, V.h - 420) * .3), y = y0 + 144 + (REDUCE ? 0 : Math.round(Math.sin(J.t / 30) * 2)); ponLogo('v', c, y0); txt(g, 'OPERACIÓN', c, y, '#FF2BD6', { a: 'c', e: 2, g: '#ff9af0' }); txt(g, "PA'LLÁ", c, y + 23, '#7CFF3A', { a: 'c', e: 3, g: '#F6FF3D' });
   const by = y0 + 206; rr(g, c - 74, by, 148, 30, PAL.tinta); rr(g, c - 72, by + 2, 144, 26, J.t % 50 < 36 ? PAL.mag : '#a8148c'); txt(g, 'TOCA PARA JUGAR', c, by + 11, '#ffffff', { a: 'c' });
   rr(g, 0, V.h - 26, V.w, 26, PAL.tinta); txt(g, 'RÉCORD ' + J.rec, 6, V.h - 17, '#ffd0f0'); txt(g, 'MAYORES DE 18 AÑOS', V.w - 6, V.h - 17, '#ffd0f0', { a: 'd' });
 }
@@ -378,9 +376,9 @@ function titulo() {
   if (V.p) return tituloP();
   if (!fT) fT = FONDOS[0](); const s = M; M = { fondo: fT, t: J.t }; fondos(REDUCE ? 200 : J.t * .5); M = s; for (let x = -(J.t * 1 % 64); x < W; x += 64) g.drawImage(SUELO[0], x, GY + 4);
   HID.forEach((h, i) => { const x = 96 + i * 92; const im = hero(h, REDUCE ? 'idle' : 'run', REDUCE ? 0 : (J.t / 5 + i * 2 | 0) % 8, i === 2 ? 'fu' : 'f'); g.drawImage(im, x - HB.cx, GY + 5 - HB.gy); });
-  const y = 64 + (REDUCE ? 0 : Math.round(Math.sin(J.t / 30) * 2)); txt(g, 'OPERACIÓN', W / 2, y, '#FF2BD6', { a: 'c', e: 3, g: '#ff9af0' }); txt(g, "PA'LLÁ", W / 2, y + 27, '#7CFF3A', { a: 'c', e: 6, g: '#F6FF3D' });
+  const y = 115 + (REDUCE ? 0 : Math.round(Math.sin(J.t / 30))), z = W / 2 - 95; txt(g, 'OPERACIÓN', z, y, '#FF2BD6', { e: 2, g: '#ff9af0' }); txt(g, "PA'LLÁ", z + 120, y, '#7CFF3A', { e: 2, g: '#F6FF3D' });
   rr(g, W / 2 - 60, 137, 120, 34, PAL.tinta); rr(g, 0, H - 18, W, 18, PAL.tinta); if (TACTIL) { if (J.t % 50 < 36) txt(g, 'TOCA PARA JUGAR', W / 2, 150, PAL.lim, { a: 'c' }); } else ['1 JUGADOR', '2 JUGADORES'].forEach((t, i) => { const yy = 143 + i * 16, a = J.op === i; if (a) rr(g, W / 2 - 58, yy - 4, 116, 14, '#5a1a8a'); txt(g, (a ? '> ' : '') + t + (a ? ' <' : ''), W / 2, yy, a ? PAL.lim : '#ffffff', { a: 'c' }); });
-  ponLogo(W / 2, 5, 56); txt(g, 'RÉCORD ' + J.rec, 8, H - 13, '#ffd0f0'); txt(g, 'PARA MAYORES DE 18 AÑOS', W - 8, H - 13, '#ffd0f0', { a: 'd' });
+  ponLogo('h', W / 2, 3); txt(g, 'RÉCORD ' + J.rec, 8, H - 13, '#ffd0f0'); txt(g, 'PARA MAYORES DE 18 AÑOS', W - 8, H - 13, '#ffd0f0', { a: 'd' });
 }
 function dificultad() {
   if (V.p) return dificultadP(); V.z = [];
