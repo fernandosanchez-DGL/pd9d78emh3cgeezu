@@ -46,7 +46,7 @@ const COMIDA = {
   chile: p => { p.P([[5, 5], [17, 4], [21, 11], [18, 19], [8, 25], [13, 17], [9, 12]], '#ff3a2a'); p.E(11, 4, 5, 2.4, '#4fb83a'); p.L(11, 3, 9, 0, 1, 1, '#4fb83a'); sonrie(p, 10, 8, 5); }
 };
 const AYUDA = {
-  hamb: ['¡VIDA LLENA!', '#ff7ad8', p => { p.hp = p.H.hp; }], pizza: ['¡PIZZA ESCUDO!', '#ffd24a', p => { p.esc = 480; }], refres: ['¡TURBO!', '#22E6FF', p => { p.tur = 540; }], dona: ['¡DONA ALIADA!', '#ff9ad8', p => { p.don = 900; p.dx = p.x; p.dy = p.y - 60; }]
+  hamb: ['¡VIDA LLENA!', '#ff7ad8', p => { p.hp = p.H.hp; }], pizza: ['¡ESCUDO DE PIZZA!', '#ffd24a', p => { p.esc = 480; }], refres: ['¡TURBO!', '#22E6FF', p => { p.tur = 540; }], dona: ['¡DONA ALIADA!', '#ff9ad8', p => { p.don = 900; p.dx = p.x; p.dy = p.y - 60; }]
 };
 const DURA = { esc: ['pizza', 480], tur: ['refres', 540], don: ['dona', 900] };
 const azarPremio = () => pick(['taco', 'taco', 'rafaga', 'chile', 'rockola', 'cohete', 'estrella', 'esp', 'pizza', 'refres', 'dona', 'hamb']);

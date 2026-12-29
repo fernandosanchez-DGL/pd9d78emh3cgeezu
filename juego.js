@@ -57,9 +57,9 @@ try { J.rec = +localStorage.getItem('palla-record') || 0; } catch (e) { }
 let M = null; // mundo actual
 /* dificultad: vi vidas, co corazones extra, en resistencia de enemigos, je del jefe, ba velocidad de balas, mo de enemigos, inv cuadros a salvo tras un golpe, ca premios, pts puntos */
 const DIFS = [
-  { n: 'TRANQUI', d: ['MÁS VIDAS Y CORAZONES', 'MENOS MALA VIBRA', 'BALAS MÁS LENTAS'], vi: 5, co: 2, en: .6, je: .7, ba: .78, mo: .85, inv: 120, ca: .18, pts: .5, c: '#7CFF3A', b: 'reloj' },
-  { n: 'NORMAL', d: ['LA AVENTURA COMO', 'LA PLANEÓ GOMINI', '(O SEA, SIN PLAN)'], vi: 3, co: 0, en: 1, je: 1, ba: 1, mo: 1, inv: 80, ca: .09, pts: 1, c: '#F6FF3D', b: 'aviso' },
-  { n: 'PICANTE', d: ['MENOS VIDAS', 'MÁS MALA VIBRA', 'JEFES MÁS DUROS'], vi: 2, co: 0, en: 1.1, je: 1.15, ba: 1.12, mo: 1.06, inv: 72, ca: .09, pts: 2, c: '#FF2BD6', b: 'archivero' }
+  { n: 'TRANQUI', d: ['MÁS VIDAS Y CORAZONES', 'ENEMIGOS MÁS DÉBILES', 'BALAS MÁS LENTAS'], vi: 5, co: 2, en: .6, je: .7, ba: .78, mo: .85, inv: 120, ca: .18, pts: .5, c: '#7CFF3A', b: 'reloj' },
+  { n: 'NORMAL', d: ['RETO EQUILIBRADO', 'IDEAL PARA TU', 'PRIMERA PARTIDA'], vi: 3, co: 0, en: 1, je: 1, ba: 1, mo: 1, inv: 80, ca: .09, pts: 1, c: '#F6FF3D', b: 'aviso' },
+  { n: 'PICANTE', d: ['MENOS VIDAS', 'ENEMIGOS MÁS FUERTES', 'BALAS MÁS RÁPIDAS'], vi: 2, co: 0, en: 1.1, je: 1.15, ba: 1.12, mo: 1.06, inv: 72, ca: .09, pts: 2, c: '#FF2BD6', b: 'archivero' }
 ];
 J.dif = 1; try { const d = localStorage.getItem('palla-dif'); if (DIFS[d]) J.dif = +d; } catch (e) { }
 const DF = () => DIFS[J.dif];
@@ -68,28 +68,28 @@ const ARMAS = { rafaga: { n: 'ELOTERA', a: 140 }, chile: { n: 'LANZACHILE', a: 1
 /* ---------- niveles ---------- */
 const NIV = [
   {
-    n: 'BARRIO NEÓN', sub: 'LA MALA VIBRA SALIÓ DE NOCHE', d: ['LA MALA VIBRA SE LLEVÓ EL ANTOJO.', 'Y DE PASO, CERRÓ EL PORTAL.', 'RESCÁTENLOS. YO AQUÍ LOS CUIDO.'], lar: 3300, suelo: [[0, 760], [830, 1500], [1580, 2060], [2130, 3300]],
+    n: 'BARRIO NEÓN', sub: 'LA MALA VIBRA SALIÓ DE NOCHE', d: ['LA MALA VIBRA ENCERRÓ LA COMIDA', 'Y CERRÓ EL PORTAL.', '¡HAY QUE RECUPERARLO TODO!'], lar: 3300, suelo: [[0, 760], [830, 1500], [1580, 2060], [2130, 3300]],
     pl: [[250, 176, 80], [430, 176, 70], [520, 128, 90], [745, 180, 100], [980, 176, 110], [1130, 128, 90], [1480, 182, 110], [1720, 176, 80], [1830, 130, 100], [2040, 180, 100], [2320, 176, 120], [2480, 128, 90], [2760, 176, 90]],
     ob: [[285, 176, 'taco'], [560, 128, 'rafaga'], [700, 226, 'caja'], [1165, 128, 'esp'], [1040, 226, 'caja'], [1400, 226, 'caja'], [1875, 130, 'cohete'], [1990, 226, 'taco'], [2520, 128, 'chile'], [2380, 226, 'caja'], [2850, 226, 'taco'], [2790, 176, 'rockola']],
     en: 'reloj 420;reloj 520;nube 600;reloj 700;impresora 560 128;reloj 900;aviso 960;impresora 1020 176;nube 1080;nube 1160;reloj 1200;bocina 1300;aviso 1640;bocina 1680;reloj 1720;impresora 1760 176;nube 1800;nube 1900;bocina 1960;aviso 2200;aviso 2260;reloj 2300;semaforo 2420;nube 2460;impresora 2500 128;bocina 2560;reloj 2640;aviso 2700;nube 2760;bocina 2800',
     zo: [[1010, [['reloj', 'reloj', 'nube'], ['aviso', 'bocina', 'nube', 'reloj']]], [2150, [['aviso', 'aviso', 'bocina'], ['archivero', 'nube']]]], jefe: 'despertador'
   },
   {
-    n: 'CARNAVAL', sub: 'PACIFIC COAST · LA FERIA ANDA DE MALAS', d: ['EL PORTAL NOS DEJÓ EN LA COSTA.', 'HAY FERIA, PERO NADIE SE DIVIERTE.', 'NO SE SUBAN AL CARRUSEL. MUERDE.'], lar: 3400, suelo: [[0, 640], [715, 1240], [1315, 1980], [2065, 2520], [2595, 3400]],
+    n: 'CARNAVAL', sub: 'PACIFIC COAST · UNA FERIA SIN FIESTA', d: ['EL PORTAL NOS DEJÓ EN LA COSTA.', 'HAY FERIA, PERO NADIE SE DIVIERTE.', 'CUIDADO CON EL CARRUSEL: MUERDE.'], lar: 3400, suelo: [[0, 640], [715, 1240], [1315, 1980], [2065, 2520], [2595, 3400]],
     pl: [[210, 176, 90], [340, 130, 90], [600, 180, 140], [800, 174, 90], [920, 128, 100], [1060, 174, 80], [1210, 182, 140], [1430, 174, 90], [1560, 126, 110], [1720, 174, 90], [1950, 180, 140], [2160, 130, 110], [2320, 174, 90], [2490, 182, 140], [2680, 174, 90], [2800, 128, 100]],
     ob: [[380, 130, 'rockola'], [520, 226, 'caja'], [965, 128, 'taco'], [860, 226, 'caja'], [1180, 226, 'caja'], [1610, 126, 'chile'], [1500, 226, 'caja'], [1765, 174, 'esp'], [2210, 130, 'rafaga'], [2130, 226, 'taco'], [2440, 226, 'caja'], [2845, 128, 'cohete'], [2700, 226, 'caja'], [2950, 226, 'taco']],
     en: 'reloj 400;impresora 390 130;aviso 520;reloj 580;bocina 760;nube 820;aviso 900;impresora 970 128;reloj 1060;semaforo 1160;nube 1340;aviso 1420;bocina 1480;reloj 1560;impresora 1610 126;nube 1700;archivero 1860;bocina 2100;aviso 2160;aviso 2210;impresora 2210 130;nube 2300;reloj 2360;semaforo 2450;bocina 2640;nube 2700;aviso 2760;impresora 2840 128;reloj 2860;bocina 2900',
     zo: [[735, [['reloj', 'reloj', 'aviso'], ['bocina', 'nube', 'reloj']]], [1400, [['aviso', 'nube', 'bocina'], ['archivero', 'reloj']]], [2600, [['bocina', 'aviso', 'nube'], ['impresora', 'aviso', 'reloj', 'nube']]]], jefe: 'carrusel'
   },
   {
-    n: 'FÁBRICA DE GOMITAS', sub: 'ALGUIEN CAMBIÓ LA RECETA', d: ['¿BUENO? ¿QUIÉN HABLA?', '...¿Y YO QUIÉN SOY?', 'AH, SÍ. APAGUEN LA ENVASADORA.'], lar: 3500, suelo: [[0, 560], [640, 1180], [1270, 1900], [1990, 2300], [2390, 3500]],
+    n: 'FÁBRICA DE GOMITAS', sub: 'AQUÍ NADIE SALE TEMPRANO', d: ['LA MALA VIBRA TOMÓ LA FÁBRICA', 'Y NO DEJA DESCANSAR A NADIE.', 'HAY QUE APAGAR LA ENVASADORA.'], lar: 3500, suelo: [[0, 560], [640, 1180], [1270, 1900], [1990, 2300], [2390, 3500]],
     pl: [[200, 172, 90], [340, 126, 100], [540, 180, 130], [760, 172, 80], [880, 126, 100], [1030, 172, 80], [1160, 184, 130], [1420, 172, 100], [1560, 126, 90], [1700, 172, 90], [1880, 180, 130], [2080, 132, 110], [2280, 182, 130], [2520, 172, 100], [2660, 126, 120], [2830, 172, 90]],
     ob: [[380, 126, 'chile'], [480, 226, 'caja'], [900, 126, 'taco'], [700, 226, 'caja'], [1590, 126, 'rafaga'], [1330, 226, 'caja'], [1740, 172, 'esp'], [2120, 132, 'rockola'], [2240, 226, 'taco'], [2700, 126, 'cohete'], [2440, 226, 'caja'], [3020, 226, 'taco'], [2960, 226, 'esp']],
     en: 'bocina 380;impresora 400 126;reloj 440;aviso 700;semaforo 800;impresora 930 126;nube 960;nube 1020;bocina 1100;aviso 1300;aviso 1380;impresora 1460 172;bocina 1520;nube 1580;impresora 1600 126;archivero 1720;nube 1960;nube 2040;semaforo 2210;bocina 2240;aviso 2420;aviso 2470;impresora 2560 172;bocina 2620;nube 2680;impresora 2720 126;semaforo 2900;nube 2920;bocina 2960;reloj 3000',
     zo: [[720, [['bocina', 'reloj', 'aviso'], ['impresora', 'nube', 'nube', 'reloj']]], [1390, [['aviso', 'aviso', 'nube', 'bocina'], ['archivero', 'impresora']]], [2410, [['bocina', 'bocina', 'nube'], ['archivero', 'aviso', 'aviso', 'nube']]]], jefe: 'maquina'
   },
   {
-    n: 'PARADISE', sub: '¿YA LLEGAMOS? CASI.', d: ['HUELE A PLAYA. VAMOS BIEN.', 'EL LUNES SE TRAGÓ EL PORTAL.', 'NADIE MERECE UN LUNES EN LA PLAYA.'], lar: 3700, suelo: [[0, 480], [580, 900], [1010, 1560], [1680, 1960], [2090, 2700], [2820, 3700]],
+    n: 'PARADISE', sub: '¿YA LLEGAMOS? CASI.', d: ['HUELE A PLAYA. VAMOS BIEN.', 'PERO EL LUNES SE TRAGÓ EL PORTAL.', '¡VAMOS A ADELANTAR EL VIERNES!'], lar: 3700, suelo: [[0, 480], [580, 900], [1010, 1560], [1680, 1960], [2090, 2700], [2820, 3700]],
     pl: [[180, 172, 80], [310, 126, 90], [470, 184, 120], [660, 172, 80], [760, 126, 80], [890, 182, 130], [1140, 172, 90], [1280, 126, 110], [1420, 172, 90], [1550, 180, 140], [1760, 140, 100], [1950, 184, 150], [2020, 130, 80], [2200, 172, 100], [2350, 126, 110], [2500, 172, 90], [2690, 182, 140], [2960, 172, 100], [3080, 126, 90]],
     ob: [[340, 126, 'rockola'], [420, 226, 'caja'], [790, 126, 'taco'], [840, 226, 'caja'], [1320, 126, 'rafaga'], [1100, 226, 'caja'], [1500, 226, 'esp'], [1800, 140, 'cohete'], [2050, 130, 'taco'], [2390, 126, 'chile'], [2160, 226, 'caja'], [2640, 226, 'caja'], [3110, 126, 'cohete'], [3200, 226, 'taco'], [3240, 226, 'esp']],
     en: 'mosco 360;mosco 420;bocina 440;impresora 690 172;mosco 700;aviso 760;semaforo 860;mosco 980;bocina 1080;aviso 1160;impresora 1310 126;mosco 1340;archivero 1440;mosco 1640;mosco 1720;bocina 1800;semaforo 1900;mosco 2000;aviso 2140;bocina 2240;impresora 2390 126;mosco 2420;mosco 2480;archivero 2600;mosco 2760;bocina 2880;aviso 2940;aviso 3000;impresora 3000 172;semaforo 3120;mosco 3150;mosco 3200',
@@ -377,7 +377,7 @@ function marcador() {
   if (M.avT > 0 && M.avT % 16 < 11) txt(g, '¡MALA VIBRA!', V.w / 2, 74, PAL.mag, { a: 'c', e: 2, g: PAL.lim }); const D = JEFES[M.L.jefe];
   if (M.avisa > 0) { rr(g, 0, 92, V.w, 52, '#1b0633'); for (let i = -1; i < 26; i++) { const x = i * 20 + (M.t % 20); g.fillStyle = PAL.lim; for (const y of [92, 138]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10, y); g.lineTo(x + 4, y + 6); g.lineTo(x - 6, y + 6); g.fill(); } } txt(g, 'AHÍ VIENE', V.w / 2, 102, '#ffffff', { a: 'c' }); txt(g, D.n, V.w / 2, 116, PAL.mag, { a: 'c', e: 2, g: PAL.nar }); }
   if (M.jefe && M.jefe.hp > 0) { const e = M.jefe, w = 260, x = (V.w - w) / 2; if (V.p) g.translate(0, -V.oy - 192); txt(g, D.n, V.w / 2, 247, '#ffffff', { a: 'c' }); rr(g, x - 2, 257, w + 4, 9, PAL.tinta); rr(g, x, 259, w, 5, '#4a1a5a'); rr(g, x, 259, w * e.hp / e.max, 5, e.hp < e.max * .5 ? PAL.mag : PAL.lima); rr(g, x, 259, w * e.hp / e.max, 1, '#ffffff'); }
-  if (M.fin > 140) { const u = M.n === NIV.length - 1; txt(g, u ? '¡ADIÓS, LUNES!' : '¡ZONA LIBRE!', V.w / 2, 96, PAL.lima, { a: 'c', e: 3, g: PAL.lim }); txt(g, u ? 'Y ADENTRO ESTABA EL PORTAL' : 'EL PORTAL SE VUELVE A ABRIR...', V.w / 2, 132, '#ffffff', { a: 'c' }); }
+  if (M.fin > 140) { const u = M.n === NIV.length - 1; txt(g, u ? '¡ADIÓS, LUNES!' : '¡ZONA LIBRE!', V.w / 2, 96, PAL.lima, { a: 'c', e: 3, g: PAL.lim }); txt(g, u ? 'EL PORTAL ESTABA ADENTRO' : 'EL PORTAL SE VUELVE A ABRIR...', V.w / 2, 132, '#ffffff', { a: 'c' }); }
   g.restore();
 }
 
@@ -437,13 +437,13 @@ function carta() {
 }
 /* final: cruce del portal, desenlace por personaje, créditos y puntos */
 const DESEN = {
-  dana: ['DEL OTRO LADO SÍ HABÍA TACOS.', 'PIDIÓ DIEZ. COMPARTIÓ NINGUNO.', 'DICE QUE VINO POR LA AVENTURA.'],
-  pug: ['ENCONTRÓ LA PELOTA QUE PERDIÓ EN 2019.', 'SU OJO AZUL NO HA DEJADO DE BRILLAR.', 'EL OTRO SIGUE SIN CONFIAR EN NADIE.'],
-  gomini: ['ABRIÓ EL PORTAL CORRECTO A LA PRIMERA.', 'NADIE SABE CÓMO. ÉL TAMPOCO.', '"¿BUENO? ¿QUIÉN HABLA?"'],
-  bruja: ["PUSO EN ORDEN EL CIELO DE PA'LLÁ.", 'AHORA HAY TRES LUNAS Y UN HORARIO.', 'LA TERCERA ES POR SI GOMINI SE PIERDE.']
+  dana: ["EN PA'LLÁ SÍ HABÍA TACOS.", 'PIDIÓ DIEZ.', 'NO COMPARTIÓ NINGUNO.'],
+  pug: ['ENCONTRÓ SU PELOTA PERDIDA.', 'LA BUSCÓ DURANTE AÑOS.', 'YA NO SE LA PRESTA A NADIE.'],
+  gomini: ['ABRIÓ EL PORTAL A LA PRIMERA.', 'NADIE SABE CÓMO LO HIZO.', 'ÉL TAMPOCO.'],
+  bruja: ["PUSO EN ORDEN EL CIELO DE PA'LLÁ.", 'AHORA BRILLAN TRES LUNAS.', 'ASÍ GOMINI YA NO SE PIERDE.']
 };
-const ELENCO = [['reloj', 'DESPERTADOR', 'CINCO MINUTITOS MÁS'], ['aviso', 'NOTIFICACIÓN', 'TE DEJARON EN VISTO'], ['bocina', 'BOCINA ESCANDALOSA', 'EL VECINO YA SE DURMIÓ'], ['nube', 'NUBE GRIS', 'NOMÁS IBA PASANDO'], ['impresora', 'IMPRESORA', 'SE ATASCÓ, OBVIO'], ['semaforo', 'SEMÁFORO', 'POR FIN SE PUSO EN VERDE'], ['mareo', 'GLOBO DEL MAREO', 'TODO DEJÓ DE GIRAR'], ['checador', 'RELOJ CHECADOR', 'SALIÓ TEMPRANO'], ['archivero', 'ARCHIVERO', 'CASO CERRADO'], ['mosco', 'MOSCO', 'YA PUEDES DORMIR'], ['sombrilla', 'SOMBRILLA', 'SE LA LLEVÓ EL VIENTO'], ['maleta', 'MALETA', 'LLEGÓ A OTRO AEROPUERTO']];
-const JEFEL = [['EL DESPERTADOR GIGANTE', 'POSPUESTO PARA SIEMPRE', () => jefeDespertador(2)], ['EL CARRUSEL', 'SIGUE MAREADO', () => jefeCarrusel(0)], ['LA ENVASADORA', 'APAGADA Y DESCONECTADA', () => jefeMaq(0)], ['EL LUNES', 'YA CASI ES VIERNES', () => jefeLunes(2)], ['EL GUARDIÁN DEL PORTAL', 'NOMÁS VINO A SELLAR', () => jefeGuardian(1)]];
+const ELENCO = [['reloj', 'DESPERTADOR', 'POR FIN SE CALLÓ'], ['aviso', 'NOTIFICACIÓN', 'AHORA ESTÁ EN SILENCIO'], ['bocina', 'BOCINA ESCANDALOSA', 'LOS VECINOS LO AGRADECEN'], ['nube', 'NUBE GRIS', 'YA SALIÓ EL SOL'], ['impresora', 'IMPRESORA', 'SE LE ATORÓ EL PAPEL'], ['semaforo', 'SEMÁFORO', 'POR FIN SE PUSO EN VERDE'], ['mareo', 'GLOBO DEL MAREO', 'TODO DEJÓ DE GIRAR'], ['checador', 'RELOJ CHECADOR', 'HOY SALIÓ TEMPRANO'], ['archivero', 'ARCHIVERO', 'CASO CERRADO'], ['mosco', 'MOSCO', 'YA PUEDES DORMIR'], ['sombrilla', 'SOMBRILLA', 'SE LA LLEVÓ EL VIENTO'], ['maleta', 'MALETA', 'LLEGÓ A OTRO AEROPUERTO']];
+const JEFEL = [['EL DESPERTADOR GIGANTE', 'POSPUESTO PARA SIEMPRE', () => jefeDespertador(2)], ['EL CARRUSEL', 'YA NO DA VUELTAS', () => jefeCarrusel(0)], ['LA ENVASADORA', 'APAGADA Y DESCONECTADA', () => jefeMaq(0)], ['EL LUNES', 'YA ES VIERNES', () => jefeLunes(2)], ['EL GUARDIÁN DEL PORTAL', 'ESE SÍ NOS DEJÓ PASAR', () => jefeGuardian(1)]];
 const RUEDA = 230 + ELENCO.length * 62 + JEFEL.length * 176 + 200;
 function iniFinal() {
   const ids = J.duo ? J.sel : [J.sel[0]]; J.est = 'final'; J.t = 0; J.fin = [{ k: 'cruce', d: 640 }, ...[...new Set(ids)].map(i => ({ k: 'pers', h: HID[i], d: 560 })), { k: 'cred', d: RUEDA + 60 }, { k: 'fin' }];
@@ -462,7 +462,7 @@ function cruce() {
     g.save(); g.translate(Math.min(x, PX), gy - Math.max(0, d + 34) * .7); g.scale(e, e); g.drawImage(im, -HB.cx, -HB.gy); g.restore();
   });
   if (t > 24 && t < 62) { txt(g, 'APROBADO', 240, 92, PAL.lima, { a: 'c', e: 4, g: PAL.lim }); }
-  if (t < 62) globo('EL GUARDIÁN', 'TRÁMITE APROBADO. PASEN. NO EMPUJEN.', PAL.cian); else if (t < 180) globo('EL GRAN GOMINI', "¡GOMI, GOMI... PA'LLÁ!", PAL.lima); else if (t < 470) globo('EL GUARDIÁN', 'DE UNO EN UNO, POR FAVOR. DE UNO EN UNO.', PAL.cian); else globo('EL GUARDIÁN', '...SE LLEVARON MI PLUMA.', PAL.cian);
+  if (t < 62) globo('EL GUARDIÁN', 'TRÁMITE APROBADO. PASEN. NO EMPUJEN.', PAL.cian); else if (t < 180) globo('EL GRAN GOMINI', "¡GOMI, GOMI... PA'LLÁ!", PAL.lima); else if (t < 470) globo('EL GUARDIÁN', 'DE UNO EN UNO, POR FAVOR. ¡SIN CORRER!', PAL.cian); else globo('EL GUARDIÁN', '...SE LLEVARON MI PLUMA.', PAL.cian);
   if (t > 600) velo(Math.min(1, (t - 600) / 38));
 }
 let playa = null;
@@ -491,10 +491,10 @@ function personal(h) {
 function creditos() {
   const k0 = V.p ? 0 : 70; if (V.p) rr(g, 0, 0, V.w, V.h, '#1b0633'); else
   { fondos(200); velo(.8); } let y = V.h - J.t * 1.0 - 0; const ve = (y0, h) => y0 < V.h && y0 + h > 0;
-  txt(g, 'EL ELENCO', V.w / 2, y + 10, PAL.lima, { a: 'c', e: 3, g: PAL.lim }); txt(g, 'NINGÚN BOCADILLO FUE MALTRATADO EN ESTE JUEGO.', V.w / 2, y + 44, '#ffffff', { a: 'c' }); y += 84;
+  txt(g, 'ADIÓS, MALA VIBRA', V.w / 2, y + 10, PAL.lima, { a: 'c', e: 3, g: PAL.lim }); txt(g, 'TODO LO QUE DEJASTE ATRÁS', V.w / 2, y + 44, '#ffffff', { a: 'c' }); y += 84;
   ELENCO.forEach(([t, n, d]) => { if (ve(y, 74)) { const im = bicho(t, (J.t / 8 | 0) % (t === 'impresora' || t === 'bocina' || t === 'semaforo' || t === 'sombrilla' || t === 'maleta' ? 1 : 4)); g.drawImage(im, Math.round(k0 + 50 - im.width / 2), Math.round(y + 54 - im.height)); txt(g, n, k0 + 110, y + 20, PAL.lim); txt(g, d, k0 + 110, y + 34, '#ffffff'); txt(g, 'X ' + (J.k[t] || 0), V.p ? 288 : 420, y + 27, PAL.mag, { e: 2 }); } y += 62; }); y += 14;
   JEFEL.forEach(([n, d, f]) => { if (ve(y, 176)) { const im = f(), k = Math.min(1, 140 / im.height), h = im.height * k; g.drawImage(im, Math.round(k0 + 50 - im.width * k / 2), Math.round(y + 156 - h), Math.round(im.width * k), Math.round(h)); txt(g, n, k0 + 150, y + 84, PAL.mag); txt(g, d, k0 + 150, y + 100, '#ffffff'); } y += 176; });
-  { const n = Math.min(JAULAS, J.res || 0); txt(g, 'ANTOJOS RESCATADOS', V.w / 2, y + 30, PAL.lim, { a: 'c' }); ['taco', 'hamb', 'pizza', 'refres', 'dona', 'rafaga', 'chile'].forEach((k, i) => g.drawImage(obj(k), Math.round(V.w / 2 - 115 + i * 34), Math.round(y + 44 + Math.sin(J.t / 9 + i) * 2))); txt(g, n + ' DE ' + JAULAS, V.w / 2, y + 80, PAL.mag, { a: 'c', e: 2 }); y += 110; }
+  { const n = Math.min(JAULAS, J.res || 0); txt(g, 'COMIDA RESCATADA', V.w / 2, y + 30, PAL.lim, { a: 'c' }); ['taco', 'hamb', 'pizza', 'refres', 'dona', 'rafaga', 'chile'].forEach((k, i) => g.drawImage(obj(k), Math.round(V.w / 2 - 115 + i * 34), Math.round(y + 44 + Math.sin(J.t / 9 + i) * 2))); txt(g, n + ' DE ' + JAULAS, V.w / 2, y + 80, PAL.mag, { a: 'c', e: 2 }); y += 110; }
   txt(g, 'UN JUEGO DE CALIFORNIA LEAF', V.w / 2, y + 40, PAL.lima, { a: 'c', e: 2, g: PAL.lim }); txt(g, 'GRACIAS POR JUGAR', V.w / 2, y + 68, '#ffffff', { a: 'c' });
   if (J.t < 160) txt(g, TACTIL ? 'TOCA PARA SALTAR' : 'ENTER PARA SALTAR', V.w - 8, 8, '#d8b0f0', { a: 'd' });
 }
@@ -505,7 +505,7 @@ function final() {
 function llegada() {
   fondos(J.t * .3); velo(.2); for (let x = 0; x < W; x += 64) g.drawImage(SUELO[0], x, GY + 4); portal(W / 2, 158, Math.min(1, J.t / 60));
   HID.forEach((h, i) => { const im = hero(h, 'idle', (J.t / 24 + i | 0) % 2, i % 2 ? 'fu' : 'u'), x = [110, 165, 315, 370][i]; g.save(); g.translate(x, GY + 5); g.scale(i > 1 ? -1 : 1, 1); g.drawImage(im, -HB.cx, -HB.gy); g.restore(); });
-  txt(g, '¡LLEGAMOS!', W / 2, 18, PAL.lima, { a: 'c', e: 4, g: PAL.lim }); txt(g, '"TRANQUILOS. YA MERITO... AH, NO. YA."', W / 2, 60, '#ffffff', { a: 'c' }); txt(g, DF().n + '   PUNTOS ' + J.pts + '   RÉCORD ' + J.rec, W / 2, 76, PAL.lim, { a: 'c' }); if (J.t > 60 && J.t % 50 < 32) txt(g, TACTIL ? 'TOCA PARA VOLVER' : 'ENTER PARA VOLVER', W / 2, H - 13, '#ffffff', { a: 'c' });
+  txt(g, '¡LLEGAMOS!', W / 2, 18, PAL.lima, { a: 'c', e: 4, g: PAL.lim }); txt(g, 'SIN MALA VIBRA Y CON LA COMIDA A SALVO.', W / 2, 60, '#ffffff', { a: 'c' }); txt(g, DF().n + '   PUNTOS ' + J.pts + '   RÉCORD ' + J.rec, W / 2, 76, PAL.lim, { a: 'c' }); if (J.t > 60 && J.t % 50 < 32) txt(g, TACTIL ? 'TOCA PARA VOLVER' : 'ENTER PARA VOLVER', W / 2, H - 13, '#ffffff', { a: 'c' });
 }
 const tapa = (a, t, s, c = PAL.mag) => { g.globalAlpha = a; rr(g, 0, 0, V.w, V.h, '#1b0633'); g.globalAlpha = 1; txt(g, t, V.w / 2, 84, c, { a: 'c', e: 4, g: PAL.lim }); s.forEach((l, i) => txt(g, l, V.w / 2, 136 + i * 16, '#ffffff', { a: 'c' })); };
 

@@ -10,7 +10,7 @@ function pasoNuevo(e, dx, ver, dif) {
   if (e.t === 'sombrilla') { const c = e.t0 % 220; e.inm = c >= 100 && c < 165 ? 1 : 0; if (c === 185 && ver) { SND.fx('disparo'); for (let i = 0; i < 5; i++) tiro(e.x + e.dir * 12, e.y - 30, e.dir * (1 + i * .55), -3.4 + i * .5, 'grano', { g: .1, r: 3 }); } return c < 100 ? .85 * dif : 0; }
   if (e.t === 'mareo') { if (e.suelo && e.t0 % 70 === 0) e.vy = -5.4; return 1 * dif; }
   if (e.t === 'mareito') { if (e.suelo && e.t0 % 26 === 0) e.vy = -4.6; return 1.7 * dif; }
-  if (e.t === 'checador') { const m = ENE.checador.hp * DF().en * .5; if (!e.sin && e.hp <= m) { e.sin = 1; e.vy = -4; letra(e.x, e.y - 60, '¡SIN TAPA!', PAL.lim); SND.fx('sello'); M.fx.push({ x: e.x, y: e.y - 50, vx: rnd(-2, 2), vy: -5, t: 60, c: '#cfd8e6', s: 9, g: .2 }); } return (e.sin ? 1.9 : .8) * dif; }
+  if (e.t === 'checador') { const m = ENE.checador.hp * DF().en * .5; if (!e.sin && e.hp <= m) { e.sin = 1; e.vy = -4; letra(e.x, e.y - 60, '¡SE ENOJÓ!', PAL.lim); SND.fx('sello'); M.fx.push({ x: e.x, y: e.y - 50, vx: rnd(-2, 2), vy: -5, t: 60, c: '#cfd8e6', s: 9, g: .2 }); } return (e.sin ? 1.9 : .8) * dif; }
   if (e.t === 'maleta') { if (e.suelo && e.t0 % 105 === 0 && ver) { e.vy = -7.6; e.sx = lim(dx / 48, -2.6, 2.6); SND.fx('salto'); } return 0; }
 }
 function caeNueva(e) { M.sac = Math.max(M.sac, 4); SND.fx('sello'); chispa(e.x, e.y, ['#f0a82a', '#fff4dc'], 10, 3); for (const [a, b] of [[-2.2, -2.6], [-1, -3.6], [1, -3.6], [2.2, -2.6]]) tiro(e.x, e.y - 20, a, b, 'hoja', { g: .1, r: 4 }); }
