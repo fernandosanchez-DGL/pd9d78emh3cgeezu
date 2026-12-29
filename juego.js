@@ -34,7 +34,7 @@ const MAPA = {
 };
 const TOQUE = { iz: 0, de: 0, ar: 0, ab: 0, fu: 0, sa: 0, es: 0 }, ACC = Object.keys(TOQUE);
 addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return; SND.abre();
+  if (e.ctrlKey || e.metaKey || e.altKey || document.body.dataset.edad) return; SND.abre();
   if (/^Arrow|Space/.test(e.code) && e.target.tagName !== 'BUTTON') e.preventDefault();
   if (e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
   if (!e.repeat) { NUE[e.code] = 1; if (e.code === 'KeyM') botonSon(); if (e.code === 'Escape') pausa(); }

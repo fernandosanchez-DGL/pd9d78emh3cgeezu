@@ -36,6 +36,11 @@ kbd{font:inherit;color:var(--tinta);background:var(--lima);padding:0 6px;box-sha
  body:not([data-est=juego]) #tactil{display:none}
  #barra{position:absolute;top:4px;left:0;right:0;margin:0}.bot button{min-height:44px;opacity:.75;font-size:13px}body[data-est=juego] #b-son,body[data-est=juego] #b-ful{display:none}
  body:not([data-est=juego]) #barra{left:4px;right:auto;width:78px}body:not([data-est=juego]) .bot button{width:78px;padding:4px;opacity:1;line-height:1.1}body:not([data-est=juego]):not([data-est=pausa]) #b-pau{display:none}}
+#edad{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding:20px;background:var(--noche);text-align:center;overflow:auto}
+body[data-edad] #edad{display:grid}body[data-edad] #marco{visibility:hidden}
+#edad div{max-width:420px}#edad img{width:200px;height:auto;image-rendering:pixelated}#edad h1{margin:18px 0 6px;font-size:28px;line-height:1.15;color:var(--lima)}#edad p{margin:0 0 20px}
+#edad .bot button{width:auto;min-height:48px;padding:0 20px;font-size:17px;opacity:1}#edad #e-si{color:var(--tinta);background:var(--lima);box-shadow:0 3px 0 #2f8a14}#edad #e-si:hover{background:#a4ff78}
+@media(max-height:400px){#edad div{max-width:600px}#edad img{width:110px}#edad h1{margin-top:6px;font-size:22px}#edad p{margin-bottom:10px}}
 /* celular en vertical */
 body[data-v=p]{overflow:hidden}
 body[data-v=p] #marco{height:100dvh;min-height:0;justify-content:flex-start;gap:0;padding:0}
@@ -52,7 +57,13 @@ body[data-v=p]:is([data-est=juego],[data-est=pausa]) #b-pau{display:block;pointe
  body[data-v=p] #acc{width:198px;height:164px}body[data-v=p] #acc [data-a=fu]{width:92px;height:92px;font-size:17px}body[data-v=p] #acc [data-a=sa]{width:84px;height:84px;font-size:17px}body[data-v=p] #acc [data-a=es]{width:62px;height:62px;left:66px}}
 </style>
 </head>
-<body data-est="titulo">
+<body data-est="titulo" data-edad="1">
+<div id="edad" role="dialog" aria-modal="true" aria-labelledby="e-t"><div><img src="logo-pixel.png" width="150" height="100" alt="California Leaf"><h1 id="e-t">¿Eres mayor de 18 años?</h1><p id="e-p">Este juego es solo para adultos.</p><div class="bot"><button id="e-si" type="button">Sí, a jugar</button><button id="e-no" type="button">No</button></div></div></div>
+<script>
+(() => { const b = document.body, q = i => document.getElementById(i), ok = () => { delete b.dataset.edad; }; if (location.hash === '#edad-ok') ok(); /* la tienda ya preguntó */ try { if (localStorage.getItem('palla-edad') === '1') ok(); } catch (e) { }
+  q('e-si').onclick = () => { try { localStorage.setItem('palla-edad', '1'); } catch (e) { } ok(); };
+  q('e-no').onclick = () => { q('e-t').textContent = 'Gracias por decirlo'; q('e-p').textContent = 'Te esperamos cuando cumplas 18.'; q('e-no').parentNode.remove(); }; })();
+</script>
 <main id="marco">
   <canvas id="juego" role="img" aria-label="Operación Pa'llá, de California Leaf, juego arcade de acción lateral"></canvas>
   <div id="tactil"><div id="palanca" aria-label="Palanca de movimiento"><i></i></div><div id="acc"><button data-a="es">Magia</button><button data-a="fu">Disparo</button><button data-a="sa">Salto</button></div></div>
