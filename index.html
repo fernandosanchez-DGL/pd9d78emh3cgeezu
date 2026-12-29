@@ -43,41 +43,44 @@ body[data-edad] #edad{display:grid}body[data-edad] #marco{visibility:hidden}
 #edad .bot button{width:auto;min-height:48px;padding:0 20px;font-size:17px;opacity:1}#edad #e-si{color:var(--tinta);background:var(--lima);box-shadow:0 3px 0 #2f8a14}#edad #e-si:hover{background:#a4ff78}
 @media(max-height:400px){#edad div{max-width:600px}#edad img{width:110px}#edad h1{margin-top:6px;font-size:22px}#edad p{margin-bottom:10px}}
 /* celular en vertical: consola de bolsillo */
-#bisel{display:contents}#tira,#marca,#acc b,#rejilla,.corto,#palanca svg{display:none}
+#bisel,#izq{display:contents}#tira,#marca,#acc b,#rejilla,.corto,#palanca svg{display:none}
 #palanca i{transform:translate(calc(var(--dx,0)*34px),calc(var(--dy,0)*34px))}
 body[data-v=p]{overflow:hidden;background:var(--tinta);--casco:#7434b8;--sombra:#4a1a80;--luz:#a868ea}
-body[data-v=p] #marco{height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:0;justify-content:flex-start;gap:0;padding:8px 0 0;background:var(--casco);border-radius:16px 16px 64px 16px;box-shadow:inset 3px 3px 0 var(--luz),inset -4px -5px 0 var(--sombra)}
+body[data-v=p] #marco{overflow:hidden;height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:0;justify-content:flex-start;gap:0;padding:8px 0 0;background:var(--casco);border-radius:16px 16px 64px 16px;box-shadow:inset 3px 3px 0 var(--luz),inset -4px -5px 0 var(--sombra)}
 body[data-v=p] #bisel{display:block;flex:none;background:var(--tinta);padding:0 var(--bx) 12px;border-radius:12px 12px 40px 12px;box-shadow:0 3px 0 var(--luz),0 -2px 0 var(--sombra)}
 body[data-v=p] #tira{display:flex;align-items:center;gap:8px;height:22px;margin:0;font-size:12px;line-height:1;color:#d8b0f0}
 #tira::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--lima);box-shadow:0 0 0 2px #2f8a14}
 #tira::after{content:'';flex:1;height:6px;border-top:2px solid var(--mag);border-bottom:2px solid #22E6FF}
 body[data-v=p] #juego{box-shadow:none}
+body[data-v=p] #tactil{display:flex;flex:1 1 0;min-height:0;opacity:1;padding:8px 14px 0;align-items:center}
+body[data-v=p] #izq{display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;max-height:270px}
 body[data-v=p] #marca{display:block;position:relative;flex:1 1 0;min-height:0;width:100%}
-#marca img{position:absolute;inset:7px 0 1px;margin:auto;width:100%;height:calc(100% - 8px);max-height:100px;object-fit:contain}
-body[data-v=p][data-justo] #marca img{display:none}
-body[data-v=p] #tactil{display:flex;flex:none;opacity:1;padding:0 14px}
-body[data-v=p] #palanca{width:150px;height:150px;background:radial-gradient(circle,#5f279c 0 66%,transparent 67%);box-shadow:none}
-body[data-v=p] #palanca i{width:132px;height:132px;border-radius:0;background:none;box-shadow:none;transform:perspective(300px) rotateY(calc(var(--dx,0)*16deg)) rotateX(calc(var(--dy,0)*-16deg))}
+#marca img{position:absolute;inset:0;margin:auto;width:100%;height:100%;max-height:100px;object-fit:contain}
+body[data-v=p] #palanca{flex:none;width:148px;height:148px;border-radius:30px;background:#6529a4;box-shadow:inset 0 0 0 3px var(--luz),inset 0 6px 0 3px var(--sombra)}
+body[data-v=p] #palanca i{width:126px;height:126px;border-radius:0;background:none;box-shadow:none;transform:perspective(300px) rotateY(calc(var(--dx,0)*16deg)) rotateX(calc(var(--dy,0)*-16deg))}
 body[data-v=p] #palanca svg{display:block;width:100%;height:100%}
-body[data-v=p] #acc{width:172px;height:184px}
-body[data-v=p] #acc button{width:72px;height:72px;font-size:26px;line-height:1;padding:0}
-body[data-v=p] #acc b{display:grid;place-items:center;height:100%;font:900 28px/1 Arial,Helvetica,sans-serif}
-body[data-v=p] #acc canvas{width:30px;height:30px;image-rendering:pixelated}
-body[data-v=p] #acc span{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:14px;color:#fff}
-body[data-v=p] #acc [data-a=fu]{left:0;bottom:18px}
-body[data-v=p] #acc [data-a=sa]{right:0;bottom:44px}
-body[data-v=p] #acc :is([data-a=gr],[data-a=es]){width:48px;height:48px;top:0;left:6px;background:#3a1560;box-shadow:inset 0 -5px 0 var(--tinta),0 0 0 3px #d4ff3a}
-body[data-v=p] #acc [data-a=es]{left:72px;box-shadow:inset 0 -5px 0 var(--tinta),0 0 0 3px #22E6FF}
+body[data-v=p] #acc{flex:none;width:176px;height:200px}
+/* cápsula inclinada con B y A; debajo, en diagonal, brócoli y magia */
+body[data-v=p] #acc::before{content:'';position:absolute;left:-4px;top:22px;width:184px;height:86px;border-radius:43px;transform:rotate(-28.7deg);background:#6529a4;box-shadow:inset 0 0 0 3px var(--luz),inset 0 6px 0 3px var(--sombra)}
+body[data-v=p] #acc button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:68px;height:68px;padding:0 0 5px;font-size:13px;line-height:1}
+body[data-v=p] #acc b{display:block;font:900 25px/1 Arial,Helvetica,sans-serif}
+body[data-v=p] #acc canvas{display:block;width:26px;height:26px;image-rendering:pixelated}
+body[data-v=p] #acc [data-a=fu]{left:12px;top:54px;bottom:auto}
+body[data-v=p] #acc [data-a=sa]{left:96px;top:8px;right:auto;bottom:auto}
+body[data-v=p] #acc :is([data-a=gr],[data-a=es]){width:62px;height:62px;gap:1px;color:#fff;background:#2b1546;box-shadow:inset 0 -5px 0 #12032a,0 0 0 3px var(--luz)}
+body[data-v=p] #acc [data-a=gr]{left:36px;top:134px}
+body[data-v=p] #acc [data-a=es]{left:112px;top:92px}
 body[data-v=p] #acc button:active{translate:0 2px}
-body[data-v=p] #barra{flex:none;align-self:stretch;margin:2px 0 0;padding:0 84px 6px 20px;justify-content:center}
+body[data-v=p] #barra{flex:none;align-self:stretch;margin:0;padding:0 34px 8px 84px;justify-content:center}
 body[data-v=p] .bot{flex-wrap:nowrap;gap:4px}
-body[data-v=p] .bot button,body[data-v=p]:not([data-est=juego]) .bot button{display:flex;flex-direction:column;align-items:center;gap:7px;width:auto;min-width:64px;min-height:46px;padding:8px 6px 0;background:none;box-shadow:none;color:#fff;font-size:13px;line-height:1.1;white-space:nowrap}
-body[data-v=p] #barra .bot button::before{content:'';width:46px;height:13px;border-radius:7px;background:var(--tinta);box-shadow:0 0 0 3px #5f279c,inset 0 2px 0 #54308a}
+body[data-v=p] .bot button,body[data-v=p]:not([data-est=juego]) .bot button{display:flex;flex-direction:column;align-items:center;gap:12px;width:auto;min-width:68px;min-height:48px;padding:14px 4px 0;background:none;box-shadow:none;color:#fff;font-size:13px;line-height:1.1;white-space:nowrap}
+body[data-v=p] #barra .bot button::before{content:'';width:46px;height:12px;border-radius:7px;background:var(--tinta);box-shadow:0 0 0 3px #5f279c,inset 0 2px 0 #54308a;transform:rotate(-28deg)}
 body[data-v=p] #barra .bot button:active::before{translate:0 2px}
 body[data-v=p] .largo{display:none}body[data-v=p] .corto{display:inline}
-body[data-v=p]:not([data-ful]) #b-ful{display:none}
-body[data-v=p] #rejilla{display:block;position:absolute;right:26px;bottom:20px;width:62px;height:44px;transform:rotate(-28deg);background:repeating-linear-gradient(90deg,var(--sombra) 0 6px,transparent 6px 14px);pointer-events:none}
-@media(max-width:374px){body[data-v=p] #barra{padding:0 76px 4px 10px}body[data-v=p] #tactil{padding:0 8px}body[data-v=p] #palanca{width:136px;height:136px}body[data-v=p] #palanca i{width:120px;height:120px}body[data-v=p] #rejilla{right:18px;width:48px}}
+body:not([data-v=p]) #b-ini{display:none!important}body[data-v=p] #b-ful{display:none!important}
+body[data-v=p] #rejilla{display:block;position:absolute;left:24px;bottom:16px;width:50px;height:36px;background:radial-gradient(circle at 5px 5px,var(--sombra) 5px,transparent 5.5px) 0 0/20px 10px repeat-x,linear-gradient(90deg,var(--sombra) 10px,transparent 10px) 0 5px/20px 26px repeat-x,radial-gradient(circle at 5px 5px,var(--sombra) 5px,transparent 5.5px) 0 26px/20px 10px repeat-x;pointer-events:none}
+@media(max-width:374px){body[data-v=p] #tactil{padding:4px 8px 0}body[data-v=p] #acc{zoom:.92}body[data-v=p] #palanca{width:134px;height:134px}body[data-v=p] #palanca i{width:114px;height:114px}body[data-v=p] #barra{padding:0 18px 4px 66px}body[data-v=p] #rejilla{left:14px}}
+@media(min-width:400px) and (min-height:740px){body[data-v=p] #acc{zoom:1.1}body[data-v=p] #palanca{width:160px;height:160px}body[data-v=p] #palanca i{width:138px;height:138px}}
 </style>
 </head>
 <body data-est="titulo" data-edad="1">
@@ -89,11 +92,10 @@ body[data-v=p] #rejilla{display:block;position:absolute;right:26px;bottom:20px;w
 </script>
 <main id="marco">
   <div id="bisel"><p id="tira" aria-hidden="true">Operación Pa'llá</p><canvas id="juego" role="img" aria-label="Operación Pa'llá, de California Leaf, juego arcade de acción lateral"></canvas></div>
-  <div id="marca"><img src="logo-pixel.png" alt="California Leaf"></div>
-  <div id="tactil"><div id="palanca" aria-label="Palanca de movimiento"><i><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M46 4h28a6 6 0 0 1 6 6v34h34a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H80v30a6 6 0 0 1-6 6H46a6 6 0 0 1-6-6V84H6a6 6 0 0 1-6-6V50a6 6 0 0 1 6-6h34V10a6 6 0 0 1 6-6z" fill="#12032a"/><path d="M46 0h28a6 6 0 0 1 6 6v34h34a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H80v30a6 6 0 0 1-6 6H46a6 6 0 0 1-6-6V80H6a6 6 0 0 1-6-6V46a6 6 0 0 1 6-6h34V6a6 6 0 0 1 6-6z" fill="#2b1546"/><circle cx="60" cy="60" r="13" fill="#1b0633"/><path d="M60 10l9 13H51zM60 110l9-13H51zM10 60l13-9v18zM110 60l-13-9v18z" fill="#7a4ab0"/></svg></i></div><div id="acc"><button data-a="gr"><b aria-hidden="true"></b><span>Brócoli</span></button><button data-a="es"><b aria-hidden="true"></b><span>Magia</span></button><button data-a="fu"><b aria-hidden="true">B</b><span>Disparo</span></button><button data-a="sa"><b aria-hidden="true">A</b><span>Salto</span></button></div></div>
+  <div id="tactil"><div id="izq"><div id="marca"><img src="logo-pixel.png" alt="California Leaf"></div><div id="palanca" aria-label="Palanca de movimiento"><i><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M46 4h28a6 6 0 0 1 6 6v34h34a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H80v30a6 6 0 0 1-6 6H46a6 6 0 0 1-6-6V84H6a6 6 0 0 1-6-6V50a6 6 0 0 1 6-6h34V10a6 6 0 0 1 6-6z" fill="#12032a"/><path d="M46 0h28a6 6 0 0 1 6 6v34h34a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H80v30a6 6 0 0 1-6 6H46a6 6 0 0 1-6-6V80H6a6 6 0 0 1-6-6V46a6 6 0 0 1 6-6h34V6a6 6 0 0 1 6-6z" fill="#2b1546"/><circle cx="60" cy="60" r="13" fill="#1b0633"/><path d="M60 10l9 13H51zM60 110l9-13H51zM10 60l13-9v18zM110 60l-13-9v18z" fill="#7a4ab0"/></svg></i></div></div><div id="acc"><button data-a="gr"><b aria-hidden="true"></b><span>Brócoli</span></button><button data-a="es"><b aria-hidden="true"></b><span>Magia</span></button><button data-a="fu"><b aria-hidden="true">B</b><span>Disparo</span></button><button data-a="sa"><b aria-hidden="true">A</b><span>Salto</span></button></div></div>
   <div id="barra">
     <p id="ayuda"><kbd>← ↑ ↓ →</kbd> mover y apuntar &nbsp;<kbd>J</kbd> disparo &nbsp;<kbd>K</kbd> salto &nbsp;<kbd>I</kbd> brócoli explosivo &nbsp;<kbd>L</kbd> especial</p>
-    <div class="bot"><button id="b-son"><span class="largo">Silenciar</span><span class="corto">Silenciar</span></button><button id="b-pau"><span class="largo">Pausa</span><span class="corto">Empezar</span></button><button id="b-ful"><span class="largo">Pantalla completa</span><span class="corto">Agrandar</span></button></div>
+    <div class="bot"><button id="b-son"><span class="largo">Silenciar</span><span class="corto">Silenciar</span></button><button id="b-pau"><span class="largo">Pausa</span><span class="corto">Empezar</span></button><button id="b-ini">Inicio</button><button id="b-ful">Pantalla completa</button></div>
   </div>
   <div id="rejilla" aria-hidden="true"></div>
 </main>

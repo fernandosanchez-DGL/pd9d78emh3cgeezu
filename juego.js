@@ -16,7 +16,7 @@ function vista() {
   if (p !== V.p || vis.width !== w || vis.height !== h || medV === 30) {
     const nue = p !== V.p || vis.width !== w || vis.height !== h, b = document.body, an = Math.floor(Math.min(cw - (cw < 375 ? 20 : 36), (ch - 280) * 340 / 316));
     if (nue) { V.p = p; V.w = vis.width = w; V.h = vis.height = h; g.imageSmoothingEnabled = false; if (!p) V.x = 0; }
-    b.dataset.v = p ? 'p' : 'h'; vis.style.aspectRatio = w + '/' + h; vis.style.width = p ? an + 'px' : ''; vis.style.height = p ? Math.round(an * 316 / 340) + 'px' : ''; marco.style.setProperty('--bx', cw < 375 ? '6px' : '12px'); b.toggleAttribute('data-justo', ch - an * .93 < 318);
+    b.dataset.v = p ? 'p' : 'h'; vis.style.aspectRatio = w + '/' + h; vis.style.width = p ? an + 'px' : ''; vis.style.height = p ? Math.round(an * 316 / 340) + 'px' : ''; marco.style.setProperty('--bx', cw < 375 ? '6px' : '12px');
   }
 }
 const LOGO = {}; for (const [k, f] of [['h', 'logo-pixel.png'], ['v', 'logo-v-pixel.png']]) { LOGO[k] = new Image(); LOGO[k].src = f; }
@@ -530,7 +530,10 @@ const tapa = (a, t, s, c = PAL.mag) => { g.globalAlpha = a; rr(g, 0, 0, V.w, V.h
 
 function aSel() { try { localStorage.setItem('palla-dif', J.dif); } catch (e) { } J.est = 'sel'; J.t = 0; J.listo = [0, 0]; SND.fx('ok'); mando(0); if (J.duo) mando(1); }
 function empieza() { J.pts = 0; J.k = {}; J.res = 0; J.int = 0; J.intN = -1; M = null; cargaNivel(0); J.est = 'carta'; J.t = 0; SND.fx('ok'); }
-function pausa(f) { if (J.est === 'juego') { J.est = 'pausa'; SND.musica(null); } else if (J.est === 'pausa' && !f) { J.est = 'juego'; SND.musica(M.jefe && !M.fin ? 'jefe' : 'n' + M.n); } }
+function alInicio() { // a media partida pide confirmar
+  if (J.est === 'titulo') NUE.Enter = 1; else if (J.est === 'carta' || J.est === 'juego' || J.est === 'pausa' && !J.sal) { J.est = 'pausa'; J.sal = 1; SND.musica(null); SND.fx('sel'); } else { J.est = 'titulo'; J.t = 0; J.sal = 0; J.listo = [0, 0]; M = null; fT = null; SND.fx('ok'); }
+}
+function pausa(f) { J.sal = 0; if (J.est === 'juego') { J.est = 'pausa'; SND.musica(null); } else if (J.est === 'pausa' && !f) { J.est = 'juego'; SND.musica(M.jefe && !M.fin ? 'jefe' : 'n' + M.n); } }
 function menu() { // un paso de menús
   J.t++; const ent = NUE.Enter || NUE.NumpadEnter, c1 = mando(0), c2 = J.duo ? mando(1) : null, ok = ent || c1.n.fu || c1.n.sa || c1.n.st;
   if (J.est === 'titulo') { if (J.t === 2) SND.musica('titulo'); if (!V.p && (c1.n.ar || c1.n.ab || NUE.ArrowUp || NUE.ArrowDown)) { J.op ^= 1; SND.fx('sel'); } if (ok) { J.duo = !!J.op; J.est = 'dif'; J.t = 0; SND.fx('ok'); mando(0); mando(1); } }
@@ -552,7 +555,7 @@ function menu() { // un paso de menús
 function pinta() {
   vista();
   if (document.body.dataset.est !== J.est) { document.body.dataset.est = J.est; bPau.children[1].textContent = J.est === 'juego' ? 'Pausa' : ['titulo', 'dif', 'sel'].includes(J.est) ? 'Empezar' : 'Seguir'; const k = a => a.map(([t, s]) => `<kbd>${t}</kbd> ${s}`).join(' &nbsp;'); document.getElementById('ayuda').innerHTML = J.duo && J.est !== 'titulo' ? 'J1: ' + k([['W A S D', 'mover'], ['F', 'disparo'], ['G', 'salto'], ['T', 'brócoli'], ['H', 'especial']]) + '<br>J2: ' + k([['← ↑ ↓ →', 'mover'], ['I', 'disparo'], ['O', 'salto'], ['U', 'brócoli'], ['P', 'especial']]) : k([['← ↑ ↓ →', 'mover y apuntar'], ['J', 'disparo'], ['K', 'salto'], ['I', 'brócoli explosivo'], ['L', 'especial'], ['Esc', 'pausa']]); }
-  if (J.est === 'titulo') titulo(); else if (J.est === 'dif') dificultad(); else if (J.est === 'sel') seleccion(); else if (J.est === 'carta') carta(); else if (J.est === 'final') final(); else { mundo(); marcador(); pintaCorte(); if (J.est === 'pausa') tapa(.72, 'PAUSA', ['DIFICULTAD ' + DF().n, TACTIL ? 'TOCA PARA SEGUIR' : 'ENTER O ESC PARA SEGUIR']); if (J.est === 'cont') tapa(.82, '¿SEGUIMOS?', ['QUEDAN ' + Math.max(0, 10 - (J.t / 60 | 0)) + ' SEGUNDOS', TACTIL ? 'TOCA PARA CONTINUAR' : 'ENTER PARA CONTINUAR', 'PUNTOS ' + J.pts + '  (SE PIERDE LA MITAD)']); }
+  if (J.est === 'titulo') titulo(); else if (J.est === 'dif') dificultad(); else if (J.est === 'sel') seleccion(); else if (J.est === 'carta') carta(); else if (J.est === 'final') final(); else { mundo(); marcador(); pintaCorte(); if (J.est === 'pausa' && J.sal) tapa(.82, '¿SALIR?', ['SE PIERDE ESTA PARTIDA', 'INICIO OTRA VEZ PARA SALIR', 'TOCA AQUÍ PARA SEGUIR JUGANDO']); else if (J.est === 'pausa') tapa(.72, 'PAUSA', ['DIFICULTAD ' + DF().n, TACTIL ? 'TOCA PARA SEGUIR' : 'ENTER O ESC PARA SEGUIR']); if (J.est === 'cont') tapa(.82, '¿SEGUIMOS?', ['QUEDAN ' + Math.max(0, 10 - (J.t / 60 | 0)) + ' SEGUNDOS', TACTIL ? 'TOCA PARA CONTINUAR' : 'ENTER PARA CONTINUAR', 'PUNTOS ' + J.pts + '  (SE PIERDE LA MITAD)']); }
 }
 function tic() { if (J.est === 'juego') { if (!corteTic()) paso(); if (memo[0].st && !J.stp) pausa(); J.stp = memo[0].st; } else menu(); for (const k in NUE) delete NUE[k]; }
 let ult = 0, acu = 0;
@@ -575,7 +578,8 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('#marco')) 
 const bSon = document.getElementById('b-son'), bPau = document.getElementById('b-pau'), bFul = document.getElementById('b-ful');
 function botonSon() { const m = SND.mudo(!SND.mudo()); bSon.children[0].textContent = m ? 'Activar sonido' : 'Silenciar'; bSon.children[1].textContent = m ? 'Con sonido' : 'Silenciar'; }
 bSon.onclick = () => { SND.abre(); botonSon(); bSon.blur(); }; bPau.onclick = () => { SND.abre(); if (J.est === 'juego' || J.est === 'pausa') pausa(); else NUE.Enter = 1; bPau.blur(); };
-bFul.onclick = async () => { bFul.blur(); try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.getElementById('marco').requestFullscreen(); } catch (e) { bFul.children[0].textContent = 'No disponible aquí'; } };
-document.addEventListener('fullscreenchange', () => { const f = document.fullscreenElement; bFul.children[0].textContent = f ? 'Salir de pantalla completa' : 'Pantalla completa'; bFul.children[1].textContent = f ? 'Reducir' : 'Agrandar'; });
-document.body.toggleAttribute('data-ful', !!document.fullscreenEnabled); for (const [a, k] of [['gr', 'broco'], ['es', 'esp']]) document.querySelector(`[data-a=${a}] b`).append(obj(k));
+document.getElementById('b-ini').onclick = e => { SND.abre(); alInicio(); e.currentTarget.blur(); };
+bFul.onclick = async () => { bFul.blur(); try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.getElementById('marco').requestFullscreen(); } catch (e) { bFul.textContent = 'No disponible aquí'; } };
+document.addEventListener('fullscreenchange', () => { bFul.textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa'; });
+for (const [a, k] of [['gr', 'broco'], ['es', 'esp']]) document.querySelector(`[data-a=${a}] b`).append(obj(k));
 requestAnimationFrame(cuadro);
