@@ -142,7 +142,7 @@ function lastima(p, d = 1, dx = 0) {
   if (p.hp <= 0) { p.vidas--; p.fuera = 90; explota(p.x, p.y - 18, 18, ['#ffffff', PAL.cian, PAL.mag]); SND.fx('muerte'); }
 }
 function dispara(p) {
-  const a = ANG[p.aim], c = Math.cos(a) * (p.dir), s = Math.sin(a), y0 = p.y - (p.cr ? 20 : 27), x = p.x + p.dir * (2 + (p.aim === 'u' ? 10 : p.aim === 'fu' ? 5 : 0)) + c * 20, y = y0 + s * 20;
+  const a = ANG[p.aim], c = Math.cos(a) * (p.dir), s = Math.sin(a), y0 = p.y - (p.cr ? 15 : 21), x = p.x + p.dir * (2 + (p.aim === 'u' ? 8 : p.aim === 'fu' ? 4 : 0)) + c * 16, y = y0 + s * 16;
   const b = (o) => M.bl.push(Object.assign({ x, y, vx: c * 7, vy: s * 7, d: 1, r: 4, t: 70, p }, o)); let k = p.arma;
   M.fx.push({ x: x + c * 4, y: y + s * 4, vx: 0, vy: 0, t: 4, T: 4, bola: 6, c: '#ffffff', g: 0 });
   if (k) {
@@ -158,7 +158,7 @@ function dispara(p) {
   if (p.id === 'copi') { SND.fx('luna'); b({ k: 'luna', vx: c * 5, vy: s * 5, d: 1.9, r: 5, guia: 1, t: 90 }); p.cd = 13; }
 }
 function especial(p) {
-  if (p.esp <= 0 || p.act > 0) return; p.esp--; SND.fx('esp'); M.flash = 5; p.inv = Math.max(p.inv, 70); letra(p.x, p.y - 62, p.H.esp, PAL.lima);
+  if (p.esp <= 0 || p.act > 0) return; p.esp--; SND.fx('esp'); M.flash = 5; p.inv = Math.max(p.inv, 70); letra(p.x, p.y - 52, p.H.esp, PAL.lima);
   if (p.id === 'dana') { M.be = []; for (let i = 0; i < 4; i++) M.fx.push({ x: p.x, y: p.y - 24, r: 330, c: [PAL.mag, PAL.lima, PAL.cian, PAL.lim][i], t: 26 + i * 5, T: 26 + i * 5, on: 1 }); M.sac = 10; objetivos().forEach(e => enPant(e) && hiere(e, 10)); }
   if (p.id === 'pug') p.act = 64;
   if (p.id === 'gomini') M.bl.push({ k: 'portal', x: p.x + p.dir * 90, y: p.y - 40, vx: p.dir * .35, vy: 0, t: 150, d: .22, r: 30, per: 1, p });
@@ -174,7 +174,7 @@ function actJ(p) {
     return;
   }
   p.inv--; p.cd--; ayudas(p); const dx = (c.de ? 1 : 0) - (c.iz ? 1 : 0); p.cr = p.suelo && c.ab && !p.act;
-  if (p.act > 0) { p.act--; p.vx = 0; p.cr = false; p.aim = 'f'; const x0 = p.x + p.dir * 14, y = p.y - 36; M.sac = 2; if (p.act % 5 === 0) objetivos().forEach(e => { const [a, b, w, h] = caja(e); if (enPant(e) && (p.dir > 0 ? a + w > x0 : a < x0) && b < y + 13 && b + h > y - 13) hiere(e, 1.7); }); M.be = M.be.filter(b => !(Math.abs(b.y - y) < 14 && (b.x - x0) * p.dir > 0)); }
+  if (p.act > 0) { p.act--; p.vx = 0; p.cr = false; p.aim = 'f'; const x0 = p.x + p.dir * 14, y = p.y - 32; M.sac = 2; if (p.act % 5 === 0) objetivos().forEach(e => { const [a, b, w, h] = caja(e); if (enPant(e) && (p.dir > 0 ? a + w > x0 : a < x0) && b < y + 13 && b + h > y - 13) hiere(e, 1.7); }); M.be = M.be.filter(b => !(Math.abs(b.y - y) < 14 && (b.x - x0) * p.dir > 0)); }
   else { p.vx += (dx * p.H.vel * (p.cr ? 0 : p.tur > 0 ? 1.3 : 1) - p.vx) * (p.suelo ? .4 : .22); if (dx) p.dir = dx; p.aim = c.ar ? (dx && !p.cr ? 'fu' : 'u') : c.ab && !p.suelo ? (dx ? 'fd' : 'd') : 'f'; }
   if (c.n.sa) p.buf = 7; p.buf--; p.coy = p.suelo ? 6 : p.coy - 1;
   if (p.buf > 0 && p.coy > 0) { p.buf = p.coy = 0; if (c.ab && p.y < GY - 2 && !p.mon) { p.baja = 12; p.suelo = false; p.y += 2; } else { p.vy = -p.H.sal; p.suelo = false; SND.fx('salto'); chispa(p.x, p.y, '#ffffff', 4, 1.4); } }
@@ -182,7 +182,7 @@ function actJ(p) {
   if (c.fu && p.cd <= 0 && !p.act) { dispara(p); p.rec = 4; } if (c.n.es) especial(p); p.rec--; p.baja--;
   p.x = lim(p.x + p.vx, M.cam + 12, M.cam + W - 14); if (p.mon && M.via.on) p.x = lim(p.x, M.via.x + 9, M.via.x + M.via.w - 9); else if (M.via && !M.via.on && !M.via.fin) p.x = Math.min(p.x, M.via.x + M.via.w - 9); if (!p.act) p.vy = Math.min(7, p.vy + .32); else p.vy = 0;
   const y1 = p.y + p.vy; if (toldo(p, y1)) { p.suelo = false; } else { const f = piso(p.x, p.y, y1, p.vy, p.baja > 0); if (f !== null) { if (!p.suelo && p.vy > 3) chispa(p.x, f, '#ffd0f0', 4, 1.2); p.y = f; p.vy = 0; p.suelo = true; if (haySuelo(p.x - 14) && haySuelo(p.x + 14) && f === GY) p.segx = p.x; } else { p.y = y1; p.suelo = false; } }
-  p.fr += Math.abs(p.vx) * .2; if (p.y > H + 40) { p.y = 40; p.x = Math.max(p.segx, M.cam + 20); p.vy = 0; p.inv = Math.min(p.inv, 0); lastima(p, 1); }
+  p.fr += Math.abs(p.vx) * .235; if (p.y > H + 40) { p.y = 40; p.x = Math.max(p.segx, M.cam + 20); p.vy = 0; p.inv = Math.min(p.inv, 0); lastima(p, 1); }
   for (const o of M.ob) if (!FIJA[o.k] && !o.ido && Math.abs(o.x - p.x) < 17 && o.y - 12 > p.y - 46 && o.y - 14 < p.y) {
     o.ido = 1; if (o.k === 'taco') { p.hp = Math.min(p.H.hp, p.hp + 2); SND.fx('vida'); letra(o.x, o.y - 24, '+2 ♥', '#ff7ad8'); suma(100); } else if (o.k === 'esp') { p.esp = Math.min(5, p.esp + 1); SND.fx('vida'); letra(o.x, o.y - 24, 'ESPECIAL +1', PAL.lima); } else if (o.k === 'estrella') { suma(500, o.x, o.y - 24); SND.fx('toma'); }
     else if (AYUDA[o.k]) { const [t, c, f] = AYUDA[o.k]; f(p); SND.fx('vida'); letra(o.x, o.y - 24, t, c); suma(100); }
@@ -198,7 +198,7 @@ const ENE = {
 function nace(t, x, y = GY) { const D = ENE[t]; const e = { t, x, y: D.v ? rnd(80, 130) : y, w: D.w, h: D.h, hp: D.hp * (J.duo ? 1.3 : 1) * DF().en, dir: -1, vx: 0, vy: 0, t0: rnd(200) | 0, a: 0, f: 0 }; M.en.push(e); return e; }
 const tiro = (x, y, vx, vy, k, o) => { const v = k === 'onda' || (o && o.g) ? 1 : DF().ba; if (M.be.length < 70) M.be.push(Object.assign({ x, y, vx: vx * v, vy: vy * v, k, r: 3, t: 240, g: 0 }, o)); };
 const cerca = x => M.js.filter(p => !p.fuera).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0] || M.js[0];
-const apunta = (x, y, v, k, o) => { const p = cerca(x), a = Math.atan2(p.y - 20 - y, p.x - x); tiro(x, y, Math.cos(a) * v, Math.sin(a) * v, k, o); };
+const apunta = (x, y, v, k, o) => { const p = cerca(x), a = Math.atan2(p.y - 16 - y, p.x - x); tiro(x, y, Math.cos(a) * v, Math.sin(a) * v, k, o); };
 function actE(e) {
   const D = ENE[e.t], p = cerca(e.x), dx = p.x - e.x; e.t0++; e.a--; e.fl--; const dif = (1 + M.n * .09) * DF().mo, ver = enPant(e) && e.x < M.cam + W - 6 && (!V.p || (e.x > M.cam + V.x - 8 && e.x < M.cam + V.x + V.w + 8));
   if (D.v) { // voladores
@@ -260,7 +260,7 @@ const JEFES = {
       let ox = C + 110, oy = 104, v = .05;
       if (e.m === 'columpio') { e.fase += f ? .036 : .029; const s = Math.sin(e.fase); ox = C + s * 178; oy = 142 - s * s * 62; v = .16; if (e.k % (f ? 46 : 70) === 0) tiro(e.x, e.y + 30, 0, .6, 'dulce', { g: .07, r: 5, c: e.k % 5 }); }
       if (e.m === 'dulces') { ox = C + Math.sin(e.k / 24) * 120; oy = 78; if (e.k < 140 && e.k % (f ? 11 : 16) === 0) { SND.fx('disparo'); tiro(e.x + rnd(-26, 26), e.y + 26, rnd(-1.5, 1.5), -1.6, 'dulce', { g: .08, r: 5, c: rnd(5) | 0 }); } }
-      if (e.m === 'picos') { ox = C + (p.x < C ? 120 : -120); oy = 100; if (e.k < 124 && e.k % (f ? 32 : 44) === 0) { SND.fx('disparo'); const a0 = Math.atan2(p.y - 20 - e.y, p.x - e.x), n = f ? 7 : 5; for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * .36; tiro(e.x + Math.cos(a) * 34, e.y + Math.sin(a) * 34, Math.cos(a) * 2.3, Math.sin(a) * 2.3, 'cono', { r: 5, c: i % 5 }); } } }
+      if (e.m === 'picos') { ox = C + (p.x < C ? 120 : -120); oy = 100; if (e.k < 124 && e.k % (f ? 32 : 44) === 0) { SND.fx('disparo'); const a0 = Math.atan2(p.y - 16 - e.y, p.x - e.x), n = f ? 7 : 5; for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * .36; tiro(e.x + Math.cos(a) * 34, e.y + Math.sin(a) * 34, Math.cos(a) * 2.3, Math.sin(a) * 2.3, 'cono', { r: 5, c: i % 5 }); } } }
       if (e.m === 'cae') { const q = 90 - (e.k % 90 || 90); if (q < 46) { if (q < 34) e.sx = lim(p.x, M.cam + 50, M.cam + W - 50); ox = e.sx; oy = 66; v = .13; e.pum = 0; } else if (q < 74) { ox = e.sx; oy = GY - 40; v = .3; if (!e.pum && e.y > GY - 54) { e.pum = 1; M.sac = 10; SND.fx('sello'); chispa(e.x, GY, [PAL.mag, PAL.lim, PAL.cian], 26, 5); for (const s of [-1, 1]) tiro(e.x + s * 30, GY - 8, s * 2.9, 0, 'onda', { r: 8, t: f ? 110 : 64 }); } } else { ox = e.sx; oy = 80; } }
       e.x += (ox - e.x) * v; e.y += (oy - e.y) * v; if (f && M.t % 14 === 0) chispa(e.x + rnd(-20, 20), e.y + 30, [PAL.mag, PAL.lim, PAL.cian, PAL.lima], 2, 1.4);
     }, pinta(e) {
@@ -302,9 +302,9 @@ function paso() {
   }
   // balas enemigas
   for (const b of M.be) {
-    if (b.esp > 0) { b.esp--; continue; } b.t--; b.vy += b.g; if (b.guia) { const p = cerca(b.x), a = Math.atan2(p.y - 20 - b.y, p.x - b.x); b.vx += Math.cos(a) * b.guia; b.vy += Math.sin(a) * b.guia; const v = Math.hypot(b.vx, b.vy); if (v > 2.3) { b.vx *= 2.3 / v; b.vy *= 2.3 / v; } }
+    if (b.esp > 0) { b.esp--; continue; } b.t--; b.vy += b.g; if (b.guia) { const p = cerca(b.x), a = Math.atan2(p.y - 16 - b.y, p.x - b.x); b.vx += Math.cos(a) * b.guia; b.vy += Math.sin(a) * b.guia; const v = Math.hypot(b.vx, b.vy); if (v > 2.3) { b.vx *= 2.3 / v; b.vy *= 2.3 / v; } }
     b.x += b.vx; b.y += b.vy; if (b.y0) b.y = b.y0 + Math.cos(b.t / 13) * 26; if (b.k !== 'onda' && b.k !== 'ola' && b.y > GY - 3 && haySuelo(b.x)) { b.t = 0; chispa(b.x, GY, '#ffd0f0', 4, 1.5); if (b.exp) explota(b.x, GY - 8, 18, [PAL.lima, '#ffffff', PAL.nar]); } if (b.k === 'onda' && M.t % 3 === 0) chispa(b.x, GY, PAL.nar, 1, 1);
-    for (const p of M.js) if (!p.fuera && b.t > 0 && Math.abs(b.x - p.x) < 6 + b.r && b.y > p.y - (p.cr ? 20 : 34) - b.r && b.y < p.y + b.r) { if (p.inv > 0 || p.act) continue; lastima(p, 1, sgn(b.vx)); if (b.k !== 'ola') b.t = 0; }
+    for (const p of M.js) if (!p.fuera && b.t > 0 && Math.abs(b.x - p.x) < 6 + b.r && b.y > p.y - (p.cr ? 17 : 29) - b.r && b.y < p.y + b.r) { if (p.inv > 0 || p.act) continue; lastima(p, 1, sgn(b.vx)); if (b.k !== 'ola') b.t = 0; }
   }
   for (const o of M.ob) { o.t++; if (!o.fijo) { o.vy = Math.min(4, o.vy + .15); const y1 = o.y + o.vy, f = piso(o.x, o.y, y1, o.vy); o.y = f !== null ? f : y1; if (f !== null) o.vy = 0; if (o.t > 900 || o.y > H + 30) o.ido = 1; } }
   for (const q of M.fx) { q.t--; if (!q.on) { q.vy += q.g; q.x += q.vx; q.y += q.vy; } } M.tx.forEach(q => { q.t--; q.y -= .5; });
@@ -343,9 +343,9 @@ function pintaBala(b) {
 function pintaJ(p) {
   if (p.fuera || (p.inv > 0 && p.inv % 6 < 3 && !p.act && !(p.esc > 0))) return; const x = Math.round(p.x - M.cam), pose = p.cr ? 'crouch' : !p.suelo ? 'jump' : Math.abs(p.vx) > .35 ? 'run' : 'idle', f = pose === 'run' ? (p.fr | 0) % 8 : pose === 'idle' ? (M.t / 26 | 0) % 2 : 0, im = hero(p.id, pose, f, p.aim), r = p.rec > 0 ? 1 : 0;
   g.save(); g.translate(x - p.dir * r, Math.round(p.y)); g.scale(p.dir, 1); g.drawImage(im, -HB.cx, -HB.gy + 1); g.restore();
-  if (p.act > 0) { const y = p.y - 37, w = p.act < 10 ? p.act / 10 : 1, x0 = x + p.dir * 10, x1 = p.dir > 0 ? W + 10 : -10; [[24, PAL.cian], [15, '#b0f6ff'], [7, '#ffffff']].forEach(([h, c]) => { h = Math.max(1, (h + Math.sin(M.t) * 3) * w); rr(g, Math.min(x0, x1), y - h / 2, Math.abs(x1 - x0), h, c); }); }
+  if (p.act > 0) { const y = p.y - 33, w = p.act < 10 ? p.act / 10 : 1, x0 = x + p.dir * 10, x1 = p.dir > 0 ? W + 10 : -10; [[24, PAL.cian], [15, '#b0f6ff'], [7, '#ffffff']].forEach(([h, c]) => { h = Math.max(1, (h + Math.sin(M.t) * 3) * w); rr(g, Math.min(x0, x1), y - h / 2, Math.abs(x1 - x0), h, c); }); }
   pintaAyudas(p, x);
-  if (J.duo) txt(g, 'J' + (p.i + 1), x, p.y - 62 - (p.id === 'gomini' ? 18 : 7), p.i ? PAL.cian : PAL.lima, { a: 'c' });
+  if (J.duo) txt(g, 'J' + (p.i + 1), x, p.y - 51 - (p.id === 'gomini' ? 14 : 5), p.i ? PAL.cian : PAL.lima, { a: 'c' });
 }
 const VELO = .38; // cuánto se atenúa el fondo para que resalten los personajes (0 a 1)
 function mundo() {

@@ -58,7 +58,7 @@ function sorpresas() { // corre antes de mover a los jugadores
       v.t++; v.x = Math.min(D.b - v.w, v.x + Math.min(D.v, .4 + v.t * .04)); const t = (v.x - D.a) / (D.b - v.w - D.a); v.y = D.y(t); for (const p of viv) { p.x += v.x - t0; if (p.suelo) p.y = v.y; p.mon = 1; }
       if (D.k === 'carro') { if (v.t % 9 === 0) SND.fx('riel'); if (v.t % 3 === 0) chispa(v.x + 10, v.y + 20, [PAL.lim, PAL.nar], 1, 1.6); }
       else { chispa(v.x + 4, v.y + 12, ['#ffffff', '#8af0ff'], 2, 1.8); if (t > .05 && t < .88 && v.t % 88 === 60) tiro(M.cam + W + 30, 212, -.5, 0, 'barril', { r: 9, hp: 2, t: 400 }); if (t > .05 && t < .88 && v.t % 88 === 16) { const x = v.x + v.w + rnd(170, 240); tiro(x + 60, 262, -.4, -6.4, 'pez', { g: .13, r: 6, hp: 1 }); chispa(x + 60, 236, ['#ffffff', '#8af0ff'], 14, 3); } }
-      for (const q of D.viga || []) { const x = D.a + v.w / 2 + q * (D.b - v.w - D.a), y = viaY(D, x); for (const p of viv) if (Math.abs(p.x - x) < 9 && p.y - (p.cr ? 20 : 34) < y - 25 && p.y > y - 60) lastima(p, 1, -.2); }
+      for (const q of D.viga || []) { const x = D.a + v.w / 2 + q * (D.b - v.w - D.a), y = viaY(D, x); for (const p of viv) if (Math.abs(p.x - x) < 9 && p.y - (p.cr ? 17 : 29) < y - 25 && p.y > y - 60) lastima(p, 1, -.2); }
       if (v.x >= D.b - v.w) { v.on = 0; v.fin = 1; v.y = GY; M.js.forEach(p => { p.mon = 0; p.segx = D.b + 30; }); SND.fx('ok'); }
     }
   }
@@ -67,7 +67,7 @@ function sorpresas() { // corre antes de mover a los jugadores
     const c = (M.t + z.f) % 180, ve = z.x > M.cam - 30 && z.x < M.cam + W + 30, y0 = z.y; z.m = c < 90 ? 0 : c < 125 ? 1 : c < 150 ? 2 : 3; if (z.m === 0) z.y = 60; if (z.m === 2) z.y = Math.min(GY, z.y + 15); if (z.m === 3) z.y = Math.max(60, z.y - 6);
     if (z.m === 2 && ve) {
       if (y0 < GY && z.y >= GY) { SND.fx('sello'); M.sac = Math.max(M.sac, 4); chispa(z.x, GY, ['#fff4dc', PAL.mag], 12, 3); M.ob.forEach(o => { if (dura(o) && Math.abs(o.x - z.x) < 30) abre(o); }); }
-      if (y0 < GY) { for (const p of viv) if (Math.abs(p.x - z.x) < 27 && z.y > p.y - (p.cr ? 20 : 34)) lastima(p, 1, sgn(p.x - z.x)); for (const e of M.en) if (!e.muerto && Math.abs(e.x - z.x) < 22 + e.w / 4 && z.y > e.y - e.h) hiere(e, 14); } else for (const p of viv) if (Math.abs(p.x - z.x) < 28 && p.y > GY - 160) p.x = z.x + sgn(p.x - z.x) * 28;
+      if (y0 < GY) { for (const p of viv) if (Math.abs(p.x - z.x) < 27 && z.y > p.y - (p.cr ? 17 : 29)) lastima(p, 1, sgn(p.x - z.x)); for (const e of M.en) if (!e.muerto && Math.abs(e.x - z.x) < 22 + e.w / 4 && z.y > e.y - e.h) hiere(e, 14); } else for (const p of viv) if (Math.abs(p.x - z.x) < 28 && p.y > GY - 160) p.x = z.x + sgn(p.x - z.x) * 28;
     }
   }
   if (L.ola && !M.jefe && !M.avisa && !(v && v.on) && L.ola.some(([a, b]) => M.cam > a && M.cam + W < b + 200)) { if (--M.olaT === 70) { SND.fx('alerta'); M.avOla = 70; } if (M.olaT <= 0) { M.olaT = 430; SND.fx('ola'); tiro(M.cam + W + 40, GY - 10, -3.3, 0, 'ola', { r: 11, t: 260 }); } } if (M.avOla > 0) M.avOla--;
