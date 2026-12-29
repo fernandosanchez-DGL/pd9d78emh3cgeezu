@@ -104,116 +104,21 @@ function txt(g, s, x, y, c = '#ffffff', o = {}) {
 
 /* ---------- héroes ---------- */
 const HEROES = {
-  dana: { n: 'DANA', lema: 'AVENTURERA A LA FUERZA', arma: 'LANZAGOMAS', esp: 'BAJO A TOPE', vel: 2.05, sal: 6.3, hp: 5, st: [5, 3, 3] },
-  pug: { n: 'PUGCHECO', lema: 'EL HÉROE SIN SABERLO', arma: 'PELOTERA', esp: 'OJO AZUL', vel: 2.2, sal: 6.6, hp: 4, st: [5, 4, 2] },
+  dana: { n: 'NIKI', lema: '¡YO PRIMERO!', arma: 'LANZAGOMAS', esp: 'BAJO A TOPE', vel: 2.05, sal: 6.3, hp: 5, st: [5, 3, 3] },
+  pug: { n: 'PUGCHECO', lema: 'EL ORÁCULO DISOCIADO', arma: 'PELOTAZO', esp: 'OJO AZUL', vel: 2.2, sal: 6.6, hp: 4, st: [5, 4, 2] },
   gomini: { n: 'EL GRAN GOMINI', lema: 'YA MERITO LLEGA', arma: 'BASTÓN ESTELAR', esp: "¡PA'LLÁ!", vel: 1.6, sal: 6, hp: 7, st: [2, 4, 5] },
   copi: { n: 'LA COPILOTO', lema: 'SIEMPRE LISTA PARA EL VIAJE', arma: 'LANZALLANTAS', esp: '¡A FONDO!', vel: 1.85, sal: 6.4, hp: 5, st: [4, 4, 3] }
 };
 const HID = Object.keys(HEROES);
 const ANG = { f: 0, u: -Math.PI / 2, d: Math.PI / 2, fu: -Math.PI / 4, fd: Math.PI / 4 };
 const HB = { w: 92, h: 88, cx: 40, gy: 84 };
-const HEROC = {};
+const HEROC = {}, HOJA = {}, HFR = { idle: 0, run: 2, jump: 10, crouch: 11 }, HAI = ['f', 'fu', 'u', 'fd', 'd'];
+for (const k of HID) { HOJA[k] = new Image(); HOJA[k].src = 'heroes/' + k + '.png'; } // hojas dibujadas desde el arte oficial: 12 cuadros x 5 direcciones
 function hero(id, pose, f, aim) { // con contorno claro para que no se pierdan en el fondo
   const k = id + pose + f + aim; if (HEROC[k]) return HEROC[k];
-  const b = heroBase(id, pose, f, aim), c = document.createElement('canvas'), t = document.createElement('canvas'); c.width = t.width = b.width; c.height = t.height = b.height;
-  const q = t.getContext('2d'), z = c.getContext('2d'); q.drawImage(b, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#e6d4ff'; q.fillRect(0, 0, t.width, t.height);
-  for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) z.drawImage(t, x, y); z.drawImage(b, 0, 0); return HEROC[k] = c;
-}
-function heroBase(id, pose, f, aim) {
-  return spr(`h${id}${pose}${f}${aim}`, HB.w, HB.h, p => {
-    const cx = HB.cx, gy = HB.gy, cr = pose === 'crouch', an = ANG[aim], run = pose === 'run', ph = f / 8 * Math.PI * 2;
-    const bob = run ? 1 - Math.abs(Math.sin(ph)) * 2 : pose === 'idle' ? (f % 2) : 0;
-    const lean = run ? 2 : 0;
-    const hip = [cx - (cr ? 2 : 0), gy - (cr ? 10 : 17) + bob * .5], sh = [cx + lean, hip[1] - 13 + bob * .4], hd = [cx + 2 + lean, sh[1] - 10];
-    const tunica = id === 'gomini';
-    const C = {
-      dana: { pi: '#7d5a68', pie: '#3a3848', piel: '#f3c6a8', man: '#4b495c', cue: '#4b495c' },
-      pug: { pi: '#7b7882', pie: '#65626d', piel: '#85828c', man: '#7b7882', cue: '#85828c' },
-      gomini: { pi: '#17506b', pie: '#20304f', piel: '#f0b9a5', man: '#1f6c8c', cue: '#1f6c8c' },
-      copi: { pi: '#ff8a1f', pie: '#f0720f', piel: '#ff9a2a', man: '#ff8a1f', cue: '#ff9a2a' }
-    }[id];
-    // piernas
-    const pierna = (q, at) => {
-      let fx, fy, kx, ky;
-      if (run) { const al = Math.max(0, -Math.sin(q)); /* se levanta solo al ir hacia adelante; apoyado, va hacia atrás */ fx = cx + 1 + Math.cos(q) * 10 - al * 2; fy = gy - 2 - al * 8; kx = (hip[0] + fx) / 2 + 3 + al * 4; ky = (hip[1] + fy) / 2 - al * 2; }
-      else if (pose === 'jump') { fx = cx + (at ? -8 : 6); fy = gy - (at ? 4 : 8); kx = cx + (at ? -2 : 8); ky = hip[1] + 6; }
-      else if (cr) { fx = cx + (at ? -9 : 6); fy = gy - 2; kx = cx + (at ? -4 : 9); ky = gy - (at ? 4 : 11); }
-      else { fx = cx + (at ? -5 : 4); fy = gy - 2; kx = cx + (at ? -4 : 5); ky = hip[1] + 8; }
-      p.L(hip[0] + (at ? -2 : 2), hip[1], kx, ky, 3.4, 2.8, C.pi); p.L(kx, ky, fx, fy - 2, 2.8, 2.4, C.pi);
-      if (id === 'dana') { p.L((kx * 2 + fx) / 3, ky + 4, fx, fy - 2, 3.3, 3.2, C.pie); if (!at) for (let i = 1; i < 4; i++) p.R(kx + (fx - kx) * i / 4 + 1, ky + 2 + (fy - ky - 3) * i / 4, 2, 1, '#b8b4c8'); }
-      p.E(fx + 2, fy, 5, 2.8, C.pie); if (id === 'dana') p.R(fx - 2, fy + 2, 8, 1, '#6d6a80'); else if (id === 'gomini') p.R(fx - 2, fy + 2, 8, 1, '#f5c542'); else if (id === 'pug') { p.R(fx + 4, fy, 1, 2, '#3d3b45'); p.R(fx + 6, fy, 1, 2, '#3d3b45'); } else p.R(fx - 1, fy - 1, 2, 1, '#ffd08a');
-    };
-    pierna(ph + Math.PI, 1);
-    if (id === 'pug') { p.E(hip[0] - 9, hip[1] - 4, 4.2, 4.2, '#6b6873'); p.E(hip[0] - 9, hip[1] - 4, 1.5, 1.5, '#38363f', 0); }
-    if (id === 'dana') { // melena detrás
-      const s = run ? 5 : pose === 'jump' ? 3 : 0, k = Math.sin(ph) * 2, m = '#4a2f3a';
-      p.P([[hd[0] - 6, hd[1] - 7], [hd[0] + 3, hd[1] - 6], [hd[0] + 1, sh[1] + 6], [hd[0] - 5 - s, sh[1] + 13 + (pose === 'jump' ? -6 : 0) + k], [hd[0] - 11 - s, sh[1] + 9 + k], [hd[0] - 10, hd[1] + 2]], m);
-      p.L(hd[0] - 7, hd[1] + 2, hd[0] - 8 - s, sh[1] + 8 + k, 1.2, .8, '#c88af0', 0);
-    }
-    pierna(ph, 0);
-    // brazo de atrás
-    const m = [Math.cos(an), Math.sin(an)], ht = [sh[0] + m[0] * 13, sh[1] + 2 + m[1] * 13];
-    p.L(sh[0] - 3, sh[1] + 2, ht[0], ht[1], 3, 2.4, C.man);
-    // cuerpo
-    if (tunica) {
-      const v = run ? Math.sin(ph) * 3 : 0, b = gy - (pose === 'jump' ? 8 : 5);
-      p.P([[sh[0] - 6, sh[1] - 2], [sh[0] + 6, sh[1] - 2], [hip[0] + 7, hip[1]], [cx + 10 + v, b], [cx - 11 + v * .4, b], [hip[0] - 7, hip[1]]], C.cue);
-      p.L(hip[0] - 7, hip[1] - 1, hip[0] + 7, hip[1] - 1, 1.2, 1.2, '#c9a56b', 0); p.L(hip[0] + 3, hip[1], hip[0] + 4 + v * .5, hip[1] + 8, 1, .8, '#c9a56b', 0);
-      for (const [a, c, t] of [[-6, 3, 1], [0, 4, 0], [-8, 9, 0], [-3, 8, 2], [6, 7, 1], [2, 11, 1]]) if (hip[1] + c < b) p.M(hip[0] + a - 1, hip[1] + c - 1, [['o'], ['.o.', 'ooo', '.o.'], ['oo.', 'o..', 'oo.']][t], { o: '#ffd24a' }); p.M(sh[0] - 5, sh[1] + 5, ['.o.', 'ooo', '.o.'], { o: '#ffd24a' });
-    } else {
-      if (id === 'dana') { // falda negra plisada, top lila y chamarra de piel
-        const v = run ? Math.sin(ph) * 2 : 0;
-        p.P([[hip[0] - 6, hip[1] - 5], [hip[0] + 6, hip[1] - 5], [hip[0] + 9 + v, hip[1] + 4], [hip[0] - 9 + v, hip[1] + 4]], '#3a3848');
-        for (let i = -6; i < 8; i += 3) p.R(hip[0] + i + v * .5, hip[1] - 2, 1, 6, i % 2 ? '#1f1c2a' : '#5d5a70');
-        p.P([[sh[0] - 7, sh[1] - 3], [sh[0] + 6, sh[1] - 3], [hip[0] + 7, hip[1] - 4], [hip[0] - 7, hip[1] - 4]], C.cue);
-        p.P([[sh[0], sh[1] - 3], [sh[0] + 6, sh[1] - 3], [hip[0] + 8, hip[1] - 6], [hip[0] - 1, hip[1] - 6]], '#d3a8ff', 0); p.R(hip[0] - 1, hip[1] - 8, 8, 5, '#d3a8ff'); p.R(hip[0] - 1, hip[1] - 4, 8, 1, '#a878e0'); p.R(sh[0] + 3, sh[1] - 1, 3, 1, '#1b1424'); 
-        p.L(sh[0], sh[1] - 3, hip[0] - 2, hip[1] - 6, .6, .6, '#d8d6e6', 0); p.R(hip[0] - 7, hip[1] - 3, 14, 2, '#1f1c2a'); p.R(hip[0] + 3, hip[1] - 3, 3, 2, '#e4e2f0');
-      } else if (id === 'pug') {
-        p.E((sh[0] + hip[0]) / 2, (sh[1] + hip[1]) / 2 - 1, 8.4, 9.4, C.cue); p.E((sh[0] + hip[0]) / 2 + 3.5, (sh[1] + hip[1]) / 2, 4, 6.6, '#a09da8', 0); p.L(sh[0] - 5, sh[1] - 1, sh[0] + 5, sh[1], 1, 1, '#5c5965', 0);
-      } else {
-        p.E((sh[0] + hip[0]) / 2, (sh[1] + hip[1]) / 2, 8, 9, C.cue); p.E(sh[0] - 3, sh[1] + 2, 2.4, 3, '#ffd08a', 0); p.R(hip[0] + 1, hip[1] - 5, 1, 1, '#ffe2b0'); p.R(hip[0] - 2, hip[1] - 2, 1, 1, '#ffe2b0'); p.R(hip[0] + 4, hip[1] - 8, 1, 1, '#ffe2b0');
-      }
-    }
-    // cabeza
-    const [x, y] = hd;
-    if (id === 'dana') {
-      p.R(x - 2, y + 7, 5, 2, '#15101c'); p.E(x, y, 8, 8.4, C.piel);
-      p.P([[x - 9, y - 1], [x - 7, y - 8], [x, y - 11], [x + 6, y - 9], [x + 9, y - 3], [x + 5, y - 5], [x + 1, y - 5], [x - 2, y + 1], [x - 4, y + 7], [x - 8, y + 6]], '#4a2f3a');
-      p.L(x + 3, y - 9, x - 2, y - 1, 1.6, 1.8, '#f08ad8', 0); p.L(x - 2, y - 1, x - 4, y + 7, 1.8, 1.4, '#b98af0', 0); p.R(x + 7, y - 4, 2, 4, '#f08ad8'); p.R(x + 7, y, 2, 3, '#b98af0');
-      p.R(x + 2, y - 1, 2, 4, '#2b1530'); p.R(x + 6, y - 1, 2, 4, '#2b1530'); p.R(x + 2, y - 1, 1, 1, '#ffffff'); p.R(x + 6, y - 1, 1, 1, '#ffffff'); p.R(x + 1, y - 2, 3, 1, '#2b1530');
-      p.R(x + 1, y + 4, 1, 1, '#3a1a34'); p.R(x + 4, y + 5, 3, 1, '#c23a56');
-    } else if (id === 'pug') { // sin ropa: arrugas, hocico oscuro, un ojo café y otro azul
-      p.E(x, y - 1, 9.6, 9, C.piel); p.L(x + 1, y - 8, x + 6, y - 7, .6, .6, '#5c5965', 0); p.L(x + 2, y - 6, x + 5, y - 5, .6, .6, '#5c5965', 0);
-      p.E(x + 5, y + 4, 6, 4.4, '#48454f'); p.E(x + 7, y + 1, 2.4, 1.7, '#15101c', 0); p.R(x + 7, y, 1, 1, '#a8a5b2'); p.L(x + 3, y + 7, x + 9, y + 6, .6, .6, '#15101c', 0);
-      p.E(x + 2, y - 2, 2.8, 2.8, '#ffffff', 0); p.R(x + 2, y - 3, 3, 3, '#8a4a1e'); p.R(x + 3, y - 2, 1, 1, '#1b0a08'); p.R(x + 8, y - 4, 3, 4, '#ffffff'); p.R(x + 9, y - 3, 2, 3, '#3ac0ff'); p.R(x + 10, y - 2, 1, 1, '#0a1c3a');
-      p.P([[x - 5, y - 9], [x - 10, y - 7], [x - 11, y + 2], [x - 8, y + 4], [x - 4, y - 4]], '#55525e'); p.P([[x + 6, y - 9], [x + 10, y - 8], [x + 10, y - 5], [x + 7, y - 6]], '#55525e');
-    } else if (id === 'copi') { // gomita naranja con casco de carreras
-      p.E(x + 1, y + 1, 9.4, 8, C.piel); p.E(x + 1, y + 5, 5, 2, '#ffc061', 0);
-      p.E(x + 3, y, 2, 2.7, '#241018', 0); p.E(x + 8, y, 1.6, 2.7, '#241018', 0); p.R(x + 2, y - 2, 1, 1, '#ffffff'); p.R(x + 7, y - 2, 1, 1, '#ffffff'); p.L(x + 1, y - 4, x + 4, y - 3, .6, .6, '#a83a08', 0); p.L(x + 7, y - 3, x + 9, y - 4, .6, .6, '#a83a08', 0); p.R(x + 4, y + 5, 4, 1, '#a83a08');
-      p.P([[x - 11, y + 7], [x - 12, y - 4], [x - 8, y - 12], [x, y - 15], [x + 8, y - 12], [x + 12, y - 5], [x + 11, y - 3], [x + 3, y - 6], [x - 3, y - 4], [x - 5, y + 2], [x - 5, y + 8]], '#f0720f');
-      p.P([[x - 3, y - 14], [x + 4, y - 14], [x + 6, y - 6], [x - 1, y - 6]], '#fff0d0', 0); p.L(x + 2, y - 7, x + 2, y - 11, .6, .6, '#2b2433', 0); p.M(x - 1, y - 13, ['.oo.oo.', 'o..o..o', '..ooo..'], { o: '#2b2433' });
-      p.L(x + 12, y - 4, x + 3, y - 6, 1.3, 1.3, '#2b2433', 0); p.L(x + 3, y - 6, x - 3, y - 4, 1.3, 1.3, '#2b2433', 0); p.L(x - 3, y - 4, x - 5, y + 7, 1.3, 1.5, '#2b2433', 0); p.E(x - 9, y + 1, 1.8, 1.8, '#5d5a70', 0);
-    } else {
-      p.E(x + 1, y + 1, 7.6, 7.6, C.piel);
-      if (id === 'gomini') {
-        p.L(x - 6, y + 1, x - 6, y + 8, 2.4, 2, '#8d8a94');
-        p.P([[x - 4, y + 3], [x + 9, y + 3], [x + 9, y + 13], [x + 4, y + 23], [x - 1, y + 14]], '#96939e'); p.L(x + 2, y + 7, x + 3, y + 16, .6, .6, '#6a6773', 0); p.L(x + 5, y + 8, x + 5, y + 14, .6, .6, '#b8b5c0', 0);
-        p.L(x + 4, y + 4, x - 5, y + 5, 2, 1, '#c4c1cb'); p.L(x + 6, y + 4, x + 14, y + 4, 2, .8, '#c4c1cb'); p.E(x + 8, y + 1, 3, 2.7, '#ff9d9d');
-        p.R(x + 1, y - 3, 4, 4, '#7c5bd6'); p.R(x + 2, y - 2, 3, 3, '#ffffff'); p.R(x + 4, y - 2, 1, 2, '#17306b'); p.R(x + 1, y - 5, 5, 1, '#8d8a94');
-        p.E(x, y - 6, 14, 2.6, '#1f6c8c'); p.P([[x - 8, y - 7], [x - 5, y - 17], [x - 4, y - 25], [x, y - 25], [x + 6, y - 14], [x + 8, y - 7]], '#1f6c8c');
-        p.R(x - 7, y - 10, 15, 3, '#20304f'); p.B(x + 2, y - 11, 4, 4, '#f5c542', 0); p.M(x - 5, y - 17, ['..o..', 'ooooo', '.ooo.', '.o.o.'], { o: '#ffffff' });
-      }
-    }
-    // arma y brazo de enfrente
-    const G = (a, b = 0) => [sh[0] + 1 + m[0] * a - m[1] * b, sh[1] + 3 + m[1] * a + m[0] * b];
-    const g1 = G(8), g2 = G(21);
-    if (id === 'dana') { p.L(...G(5), ...G(17), 3.2, 3.2, '#ff2bb0'); p.L(...G(15), ...g2, 2, 2.4, '#fff0fa'); p.E(...G(10, -4), 3, 3, '#7CFF3A'); }
-    else if (id === 'pug') { p.L(...G(5), ...G(18), 3.6, 4.4, '#2aa8d8'); p.L(...G(18), ...g2, 4.4, 4.8, '#1a3f66'); p.E(...G(14, -5), 2.8, 2.8, '#d8ff3a'); }
-    else if (id === 'gomini') { p.L(...G(-2), ...G(20), 1.6, 1.8, '#9a6538'); p.E(...G(22), 4, 4, '#7CFF3A'); p.set(...G(21, -1).map(Math.round), [255, 255, 255]); }
-    else { p.L(...G(5), ...G(17), 3, 3, '#5d5a70'); p.L(...G(15), ...g2, 2.2, 2.2, '#cfd8e6'); p.E(...G(15, -3), 3.4, 3.4, '#2b2433'); p.E(...G(15, -3), 1.4, 1.4, '#ff8a1f', 0); }
-    const el = [(sh[0] + g1[0]) / 2 - 1, (sh[1] + g1[1]) / 2 + 3];
-    p.L(sh[0] - 1, sh[1] + 1, ...el, 3.8, 3.4, C.man); p.L(...el, ...g1, 3.4, 2.8, C.man); p.E(...g1, 2.6, 2.6, C.piel);
-  });
+  const c = document.createElement('canvas'), t = document.createElement('canvas'), H = HOJA[id]; c.width = t.width = HB.w; c.height = t.height = HB.h; if (!H.complete || !H.naturalWidth) return c;
+  const b = [H, (HFR[pose] + f) * HB.w, HAI.indexOf(aim) * HB.h, HB.w, HB.h], q = t.getContext('2d'), z = c.getContext('2d'); q.drawImage(...b, 0, 0, HB.w, HB.h); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#e6d4ff'; q.fillRect(0, 0, HB.w, HB.h);
+  for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) z.drawImage(t, x, y); z.drawImage(...b, 0, 0, HB.w, HB.h); return HEROC[k] = c;
 }
 
 /* ---------- enemigos ---------- */

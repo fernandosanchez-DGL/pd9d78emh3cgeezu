@@ -142,7 +142,7 @@ function lastima(p, d = 1, dx = 0) {
   if (p.hp <= 0) { p.vidas--; p.fuera = 90; explota(p.x, p.y - 18, 18, ['#ffffff', PAL.cian, PAL.mag]); SND.fx('muerte'); }
 }
 function dispara(p) {
-  const a = ANG[p.aim], c = Math.cos(a) * (p.dir), s = Math.sin(a), y0 = p.y - (p.cr ? 20 : 27), x = p.x + p.dir * 2 + c * 20, y = y0 + s * 20;
+  const a = ANG[p.aim], c = Math.cos(a) * (p.dir), s = Math.sin(a), pg = p.id === 'pug', y0 = p.y - (p.cr ? 20 : 27) - (pg ? 1 : 0), x = p.x + p.dir * (pg ? 9 : 2 + (p.aim === 'u' ? 10 : p.aim === 'fu' ? 5 : 0)) + c * (pg ? 14 : 20), y = y0 + s * (pg ? 17 : 20);
   const b = (o) => M.bl.push(Object.assign({ x, y, vx: c * 7, vy: s * 7, d: 1, r: 4, t: 70, p }, o)); let k = p.arma;
   M.fx.push({ x: x + c * 4, y: y + s * 4, vx: 0, vy: 0, t: 4, T: 4, bola: 6, c: '#ffffff', g: 0 });
   if (k) {
@@ -345,7 +345,7 @@ function pintaJ(p) {
   g.save(); g.translate(x - p.dir * r, Math.round(p.y)); g.scale(p.dir, 1); g.drawImage(im, -HB.cx, -HB.gy + 1); g.restore();
   if (p.act > 0) { const y = p.y - 37, w = p.act < 10 ? p.act / 10 : 1, x0 = x + p.dir * 10, x1 = p.dir > 0 ? W + 10 : -10; [[24, PAL.cian], [15, '#b0f6ff'], [7, '#ffffff']].forEach(([h, c]) => { h = Math.max(1, (h + Math.sin(M.t) * 3) * w); rr(g, Math.min(x0, x1), y - h / 2, Math.abs(x1 - x0), h, c); }); }
   pintaAyudas(p, x);
-  if (J.duo) txt(g, 'J' + (p.i + 1), x, p.y - 62 - (p.id === 'gomini' ? 14 : 0), p.i ? PAL.cian : PAL.lima, { a: 'c' });
+  if (J.duo) txt(g, 'J' + (p.i + 1), x, p.y - 62 - (p.id === 'gomini' ? 18 : 7), p.i ? PAL.cian : PAL.lima, { a: 'c' });
 }
 const VELO = .38; // cuánto se atenúa el fondo para que resalten los personajes (0 a 1)
 function mundo() {
@@ -438,7 +438,7 @@ function carta() {
 }
 /* final: cruce del portal, desenlace por personaje, créditos y puntos */
 const DESEN = {
-  dana: ["EN PA'LLÁ SÍ HABÍA TACOS.", 'PIDIÓ DIEZ.', 'NO COMPARTIÓ NINGUNO.'],
+  dana: ["EN PA'LLÁ SÍ HABÍA TACOS.", 'PIDIÓ DIEZ.', 'TE GUARDÓ UNO.'],
   pug: ['ENCONTRÓ SU PELOTA PERDIDA.', 'LA BUSCÓ DURANTE AÑOS.', 'YA NO SE LA PRESTA A NADIE.'],
   gomini: ['ABRIÓ EL PORTAL A LA PRIMERA.', 'NADIE SABE CÓMO LO HIZO.', 'ÉL TAMPOCO.'],
   copi: ['LLEGÓ EN PRIMER LUGAR.', 'NADIE MÁS ESTABA CORRIENDO.', 'IGUAL PIDIÓ SU TROFEO.']
