@@ -360,7 +360,7 @@ function mundo() {
   for (const e of M.en) { let im = bicho(e.t, e.f); if (e.fl > 0) im = blanco('b' + e.t + e.f, im); const V = ENE[e.t].v, y = Math.round(e.y - im.height + (V ? 6 : 1)) + (e.t === 'semaforo' ? 3 : 0); g.save(); g.translate(Math.round(e.x - cam), y); g.scale(-e.dir, 1); g.drawImage(im, -im.width / 2, 0); g.restore(); }
   M.js.forEach(pintaJ); pintaFrente(cam); M.bl.forEach(pintaBala); M.be.forEach(pintaBala);
   for (const q of M.fx) { const x = q.x - cam; if (q.on) { const k = 1 - q.t / q.T; g.strokeStyle = q.c; g.lineWidth = Math.max(1, 5 * (1 - k)); g.beginPath(); g.arc(x, q.y, Math.max(1, q.r * k), 0, 7); g.stroke(); } else if (q.bola) { g.fillStyle = q.t < 5 ? '#6a2a8a' : q.t > q.T * .7 ? '#ffffff' : q.c; g.beginPath(); g.arc(Math.round(x), Math.round(q.y), Math.max(1, q.bola * Math.min(1, q.t / q.T * 1.5)), 0, 7); g.fill(); } else rr(g, x, q.y, q.s, q.s, q.c); }
-  M.tx.forEach(q => txt(g, q.s, lim(q.x - cam, vx + 40, vx + V.w - 40), q.y, q.c, { a: 'c' })); g.restore(); if (V.p) avisos(cam + vx); if (M.flash > 0 && !REDUCE) { g.globalAlpha = Math.min(.55, M.flash / 14); rr(g, 0, 0, V.w, V.h, '#ffffff'); g.globalAlpha = 1; }
+  M.tx.forEach(q => { const m = Math.max(40, q.s.length * 3.3); txt(g, q.s, lim(q.x - cam, vx + m, vx + V.w - m), q.y, q.c, { a: 'c' }); }); g.restore(); if (V.p) avisos(cam + vx); if (M.flash > 0 && !REDUCE) { g.globalAlpha = Math.min(.55, M.flash / 14); rr(g, 0, 0, V.w, V.h, '#ffffff'); g.globalAlpha = 1; }
 }
 function avisos(x0) { // flechas hacia enemigos que quedan fuera del encuadre vertical
   const l = M.jefe && M.jefe.act ? [...M.en, { x: M.jefe.x, y: M.jefe.y - 30, w: 60, h: 0 }] : M.en, f = M.t % 24 < 16 ? PAL.mag : PAL.lim;

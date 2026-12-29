@@ -41,12 +41,14 @@ const COMIDA = {
   hamb: p => { p.E(13, 9, 11, 7, '#e8a04a'); p.L(3, 14, 23, 14, 1.8, 1.8, '#5ad83a'); p.L(4, 17, 22, 17, 2, 2, '#7a3a20'); p.L(5, 21, 21, 21, 2.4, 2.4, '#e8a04a'); for (const [a, b] of [[8, 4], [13, 3], [18, 5]]) p.R(a, b, 2, 1, '#fff4dc'); sonrie(p, 8, 7); },
   pizza: p => { p.P([[2, 6], [24, 6], [13, 25]], '#ffc23a'); p.L(3, 5, 23, 5, 2.4, 2.4, '#d08a4a'); p.E(18, 10, 2, 2, '#e8361f', 0); p.E(7, 9, 1.6, 1.6, '#e8361f', 0); sonrie(p, 9, 10, 6); },
   refres: p => { p.L(15, 6, 19, 0, 1, 1, '#ff2bd6'); p.P([[5, 6], [21, 6], [19, 25], [7, 25]], '#22c8e0'); p.L(5, 6, 21, 6, 1.6, 1.6, '#ffffff'); p.R(7, 18, 12, 3, '#F6FF3D'); sonrie(p, 8, 9); },
-  dona: p => { p.E(13, 13, 11.5, 11, '#d08a4a'); p.E(13, 12, 11, 9.4, '#ff7ac8', 0); p.E(13, 13, 3, 3, '#6a2a4a'); for (const [a, b, c] of [[6, 6, '#F6FF3D'], [18, 5, '#22E6FF'], [21, 13, '#ffffff'], [5, 14, '#7CFF3A']]) p.R(a, b, 2, 1, c); p.R(8, 9, 2, 3, PAL.tinta); p.R(16, 9, 2, 3, PAL.tinta); p.R(11, 19, 5, 1, PAL.tinta); },
+  dona: p => { p.E(13, 14, 11.6, 11, '#c98242'); p.E(13, 12, 11, 9, '#ff7ac8', 0); for (const [a, b] of [[5, 18], [11, 20], [17, 19], [21, 17]]) p.E(a, b, 1.9, 2.4, '#ff7ac8', 0); // glaseado que escurre, hoyo y chispas, sin cara
+    p.L(6, 7, 10, 4, .8, .8, '#ffd0ee', 0); p.E(13, 13, 4.6, 4, '#8a4a24'); for (let y = 0; y < 26; y++) for (let x = 0; x < 26; x++) if (((x - 13) / 3.2) ** 2 + ((y - 13) / 2.7) ** 2 <= 1) p.set(x, y, [0, 0, 0], 0);
+    for (const [a, b, w, h, c] of [[5, 10, 3, 1, '#F6FF3D'], [13, 5, 3, 1, '#22E6FF'], [19, 6, 1, 3, '#ffffff'], [21, 12, 1, 3, '#7CFF3A'], [4, 14, 1, 3, '#22E6FF'], [8, 17, 3, 1, '#ffffff'], [16, 18, 3, 1, '#F6FF3D'], [9, 7, 1, 2, '#7CFF3A']]) p.R(a, b, w, h, c); },
   rafaga: p => { p.L(13, 5, 13, 20, 5, 5, '#ffd24a'); for (let y = 2; y < 22; y += 3) for (const x of [9, 12, 15]) p.R(x, y, 2, 2, '#fff0a8'); p.P([[4, 10], [10, 15], [13, 25], [6, 21]], '#4fb83a'); p.P([[22, 10], [16, 15], [13, 25], [20, 21]], '#4fb83a'); sonrie(p, 9, 8, 6); },
   chile: p => { p.P([[5, 5], [17, 4], [21, 11], [18, 19], [8, 25], [13, 17], [9, 12]], '#ff3a2a'); p.E(11, 4, 5, 2.4, '#4fb83a'); p.L(11, 3, 9, 0, 1, 1, '#4fb83a'); sonrie(p, 10, 8, 5); }
 };
 const AYUDA = {
-  hamb: ['¡VIDA LLENA!', '#ff7ad8', p => { p.hp = p.H.hp; }], pizza: ['¡ESCUDO DE PIZZA!', '#ffd24a', p => { p.esc = 480; }], refres: ['¡TURBO!', '#22E6FF', p => { p.tur = 540; }], dona: ['¡DONA ALIADA!', '#ff9ad8', p => { p.don = 900; p.dx = p.x; p.dy = p.y - 60; }]
+  hamb: ['¡VIDA LLENA!', '#ff7ad8', p => { p.hp = p.H.hp; }], pizza: ['¡ESCUDO DE PIZZA!', '#ffd24a', p => { p.esc = 480; }], refres: ['¡TURBO!', '#22E6FF', p => { p.tur = 540; }], dona: ['¡LA DONA DISPARA CONTIGO!', '#ff9ad8', p => { p.don = 900; p.dx = p.x; p.dy = p.y - 60; }]
 };
 const DURA = { esc: ['pizza', 480], tur: ['refres', 540], don: ['dona', 900] };
 const azarPremio = () => pick(['taco', 'taco', 'rafaga', 'chile', 'rockola', 'cohete', 'estrella', 'esp', 'pizza', 'refres', 'dona', 'hamb']);
