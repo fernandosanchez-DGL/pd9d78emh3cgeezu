@@ -9,7 +9,7 @@ function pintaCorte() { // franja con la cara y el nombre del ataque
   g.globalAlpha = .35; for (let i = 0; i < 16; i++) { const L = 40 + i * 17 % 70, x = ((i * 97 + u * (REDUCE ? 0 : 15 + i % 5 * 4)) % (V.w + 160)) - 120; rr(g, d > 0 ? V.w - x - L : x, y + (i * 23) % 72, L, 2 + i % 3, i % 3 ? '#ffffff' : col[1]); } g.globalAlpha = 1;
   const s = 96, x0 = d > 0 ? 8 : V.w - s - 8, e = REDUCE ? 0 : Math.round((1 - Math.min(1, u / 9)) * 130) * -d; g.save(); g.translate(x0 + e + (d > 0 ? 0 : s), y + h / 2 - 45); g.scale(d, 1); if (RETR[c.p.id].complete) g.drawImage(RETR[c.p.id], 0, 0, s, s); g.restore(); g.restore();
   rr(g, 0, y - 3, V.w, 3, col[1]); rr(g, 0, y + h, V.w, 3, col[1]);
-  if (k > .8) { const cx = d > 0 ? (V.w + 100) / 2 : (V.w - 100) / 2; txt(g, c.p.H.n, cx, y + 16, '#ffffff', { a: 'c' }); txt(g, c.p.H.esp, cx, y + 34, col[1], { a: 'c', e: V.p ? 2 : 3 }); }
+  if (k > .8) { const cx = d > 0 ? (V.w + 100) / 2 : (V.w - 100) / 2; txt(g, c.p.H.n + (c.p.H.ap ? ' PÉREZ VILLAVICENCIO...' : ''), cx, y + 16, '#ffffff', { a: 'c' }); txt(g, c.p.H.esp, cx, y + 34, col[1], { a: 'c', e: V.p ? 2 : 3 }); }
 }
 const sueloX = (p, dx) => lim(p.x + dx, M.cam + 26, M.cam + W - 26);
 function lanzaEsp(p) {
@@ -51,7 +51,7 @@ function pintaPortal(b, x, y) {
   for (let i = 0; i < 16; i++) { const f = 1 - ((t * .02 + i / 16) % 1), a = i * 2.4 + f * 3, r = (44 + f * 64) * k; g.globalAlpha = 1 - f * .7; rr(g, x + Math.cos(a) * r, y + Math.sin(a) * r, i % 3 ? 2 : 4, i % 3 ? 2 : 4, i % 2 ? '#ffd24a' : PAL.lima); } g.globalAlpha = 1;
 }
 function cierraPortal(b) { explota(b.x, b.y, 56, [PAL.lima, '#ffffff', '#ffd24a']); for (let i = 0; i < 3; i++) onda(b.x, b.y, 70 + i * 45, [PAL.lima, '#ffffff', '#ffd24a'][i], 18 + i * 6); M.flash = 5; M.be = M.be.filter(q => Math.hypot(q.x - b.x, q.y - b.y) > 100); objetivos().forEach(q => { const [x, y, w, h] = caja(q); if (Math.hypot(lim(b.x, x, x + w) - b.x, lim(b.y, y, y + h) - b.y) < 78) hiere(q, 5); }); }
-/* auto del Copiloto */
+/* auto de Chibi-Gomi */
 function actAuto(p, c) { // sustituye al movimiento normal
   p.auto--; p.aim = 'f'; p.cr = false; if (p.auto < 2 && !haySuelo(p.x) && !(M.via && M.via.on)) p.auto = 2; p.inv = Math.max(p.inv, 40);
   if (p.x <= M.cam + 14 && p.dir < 0 || p.x >= M.cam + W - 16 && p.dir > 0 || M.via && p.mon && (p.x >= M.via.x + M.via.w - 10 && p.dir > 0 || p.x <= M.via.x + 10 && p.dir < 0)) { p.dir *= -1; p.vx = 0; SND.fx('golpe'); M.sac = 4; }

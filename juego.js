@@ -398,6 +398,15 @@ function tituloP() {
   ponLogo('h', c, 3); const y = 108 + (REDUCE ? 0 : Math.round(Math.sin(J.t / 30))); g.globalAlpha = .6; rr(g, 0, 103, V.w, 25, PAL.tinta); g.globalAlpha = 1; txt(g, 'OPERACIÓN', c - 95, y, '#FF2BD6', { e: 2, g: '#ff9af0' }); txt(g, "PA'LLÁ", c + 25, y, '#7CFF3A', { e: 2, g: '#F6FF3D' });
   rr(g, 0, 207, V.w, 44, PAL.tinta); rr(g, 0, 207, V.w, 17, J.op < 2 && J.t % 50 < 36 ? PAL.mag : '#a8148c'); txt(g, 'TOCA PARA JUGAR', c, 212, '#ffffff', { a: 'c' }); botonesP(0, 225, V.w, 14); txt(g, 'RÉCORD ' + J.rec, 6, 242, '#ffd0f0'); txt(g, 'MAYORES DE 18 AÑOS', V.w - 6, 242, '#ffd0f0', { a: 'd' });
 }
+/* regresar un paso; en pausa y al continuar, sale al inicio */
+const puedeAtras = () => ['dif', 'sel', 'logros', 'pausa', 'cont'].includes(J.est) || J.est === 'carta' && M.n === 0;
+function atras() {
+  if (!puedeAtras()) return; const e = J.est; if (e === 'pausa' || e === 'cont') return alInicio(); SND.fx('sel');
+  if (e === 'sel' && J.duo && (J.listo[0] || J.listo[1])) { J.listo = [0, 0]; J.t = 0; return; } // primero libera a los personajes ya elegidos
+  J.est = e === 'sel' ? 'dif' : e === 'carta' ? 'sel' : 'titulo'; J.t = e === 'logros' ? 3 : 0; if (e === 'carta') { M = null; SND.musica('titulo'); } J.listo = [0, 0]; mando(0); mando(1);
+}
+const xAtras = () => { if (!TACTIL) return 12; const r = vis.getBoundingClientRect(); return Math.max(12, Math.ceil((88 - r.left) * W / r.width)); }; // que no lo tapen los botones de la orilla
+function botonAtras(x, y, t = '< ATRÁS', w = 62, h = 24) { V.b = [x, y, w, h]; rr(g, x - 1, y - 1, w + 2, h + 2, PAL.tinta); rr(g, x, y, w, h, '#54208a'); rr(g, x, y, w, 2, '#8a45d0'); txt(g, t, x + w / 2, y + (h >> 1) - 3, '#ffffff', { a: 'c' }); }
 function dificultadP() {
   cuadros(); const c = V.w / 2; txt(g, 'ELIGE DIFICULTAD', c, 8, PAL.mag, { a: 'c', e: 2, g: PAL.lim }); V.z = [];
   DIFS.forEach((D, i) => {
@@ -405,22 +414,22 @@ function dificultadP() {
     const im = bicho(D.b, a && !REDUCE ? (J.t / 7 | 0) % 4 : 0), e = Math.min(1, 54 / im.width, 52 / im.height); g.drawImage(im, Math.round(x + 32 - im.width * e / 2), Math.round(y + 56 - im.height * e), Math.round(im.width * e), Math.round(im.height * e));
     txt(g, D.n, x + 70, y + 5, D.c, { e: 2 }); txt(g, 'VIDAS ' + D.vi, x + w - 6, y + 4, PAL.cian, { a: 'd' }); txt(g, 'PUNTOS X' + D.pts, x + w - 6, y + 14, PAL.cian, { a: 'd' }); D.d.forEach((l, k) => txt(g, l, x + 70, y + 26 + k * 11, a ? '#ffffff' : '#d8c0f0'));
   });
-  txt(g, 'TOCA UNA, O CRUZ Y BOTÓN A', c, 238, '#ffffff', { a: 'c' });
+  botonAtras(6, 231, '< ATRÁS', 62, 19); txt(g, 'TOCA UNA, O CRUZ Y BOTÓN A', 170, 238, '#ffffff', { a: 'c' });
 }
 function seleccionP() { // un personaje a la vez
   cuadros(); const c = V.w / 2, i = J.sel[0], h = HID[i], D = HEROES[h], x = 32, w = 206, y = 30; txt(g, 'ELIGE PERSONAJE', c, 7, PAL.mag, { a: 'c', e: 2, g: PAL.lim }); V.z = [[0, 26, 28, 200], [V.w - 28, 26, 28, 200], [x, y, w, 194]];
   rr(g, x - 2, y - 2, w + 4, 198, PAL.lima); rr(g, x, y, w, 194, PAL.tinta); rr(g, x + 2, y + 2, w - 4, 88, ['#c81e8a', '#2a7ad8', '#1f8a6a', '#c84a2a'][i]); for (let k = 0; k < 5; k++) rr(g, x + 2, y + 10 + k * 17, w - 4, 6, ['#a81a7a', '#2468b8', '#1a7458', '#a83c24'][i]);
   if (RETR[h].complete) g.drawImage(RETR[h], x + 10, y + 10); g.drawImage(hero(h, REDUCE ? 'idle' : 'run', REDUCE ? 0 : (J.t / 5 | 0) % 8, 'f'), x + 106, y + 2);
-  txt(g, D.n, c, y + 98, '#ffffff', { a: 'c', e: 2 }); txt(g, D.lema, c, y + 118, '#d8b0f0', { a: 'c' });
-  ['VEL', 'ATQ', 'RES'].forEach((t, k) => { const X = x + 10 + k * 65; txt(g, t, X, y + 136, '#ffffff'); for (let q = 0; q < 5; q++) rr(g, X + 22 + q * 6, y + 137, 5, 6, q < D.st[k] ? [PAL.cian, PAL.nar, '#ff4f8a'][k] : '#3a1a5a'); });
+  txt(g, D.n, c, y + (D.ap ? 91 : 98), '#ffffff', { a: 'c', e: 2 }); (D.ap || [D.lema]).forEach((l, k) => txt(g, l, c, y + (D.ap ? 109 : 118) + k * 10, D.ap ? '#ffd9b0' : '#d8b0f0', { a: 'c' }));
+  ['VEL', 'ATQ', 'RES'].forEach((t, k) => { const X = x + 10 + k * 65; const Y = y + (D.ap ? 142 : 136); txt(g, t, X, Y, '#ffffff'); for (let q = 0; q < 5; q++) rr(g, X + 22 + q * 6, Y + 1, 5, 6, q < D.st[k] ? [PAL.cian, PAL.nar, '#ff4f8a'][k] : '#3a1a5a'); });
   txt(g, D.arma, c, y + 156, PAL.lim, { a: 'c' }); txt(g, '★ ' + D.esp, c, y + 171, PAL.lima, { a: 'c' }); for (let k = 0; k < 4; k++) rr(g, c - 17 + k * 10, y + 185, 5, 5, k === i ? PAL.lima : '#5a3a7a');
   for (const d of [-1, 1]) { const X = d < 0 ? 15 : V.w - 15, o = REDUCE ? 0 : J.t % 40 < 20 ? d : 0; g.fillStyle = PAL.lima; g.beginPath(); g.moveTo(X + d * 8 + o, 126); g.lineTo(X - d * 6 + o, 114); g.lineTo(X - d * 6 + o, 138); g.fill(); }
-  txt(g, 'TÓCALO, O PRESIONA A', c, 236, '#ffffff', { a: 'c' });
+  botonAtras(6, 231, '< ATRÁS', 62, 19); txt(g, 'TÓCALO, O PRESIONA A', 170, 238, '#ffffff', { a: 'c' });
 }
 function cartaP() {
   const c = V.w / 2; rr(g, 0, 0, V.w, V.h, PAL.tinta); g.save(); g.beginPath(); g.rect(0, 24, V.w, 104); g.clip(); g.translate(0, -74); fondos(J.t * .8); g.restore(); rr(g, 0, 22, V.w, 3, PAL.mag); rr(g, 0, 127, V.w, 3, PAL.lima);
   txt(g, 'MISIÓN ' + (M.n + 1) + ' · ' + DF().n, c, 8, '#ffffff', { a: 'c' }); txt(g, M.L.n, c, 58, PAL.lim, { a: 'c', e: M.L.n.length * 18 > V.w - 12 ? 2 : 3, g: '#ffffff' }); txt(g, M.L.sub, c, 94, '#ffffff', { a: 'c' });
-  rr(g, c - 41, 136, 82, 82, '#1f8a6a'); if (RETR.gomini.complete) g.drawImage(RETR.gomini, c - 40, 137); let n = J.t * .7 | 0; M.L.d.forEach((l, i) => { txt(g, l.slice(0, Math.max(0, n)), c, 224 + i * 13, i ? '#ffffff' : PAL.lima, { a: 'c' }); n -= l.length; }); if (J.t % 50 < 32) txt(g, 'TOCA PARA SEGUIR >', c, 267, PAL.mag, { a: 'c' });
+  rr(g, c - 41, 136, 82, 82, '#1f8a6a'); if (RETR.gomini.complete) g.drawImage(RETR.gomini, c - 40, 137); let n = J.t * .7 | 0; M.L.d.forEach((l, i) => { txt(g, l.slice(0, Math.max(0, n)), c, 224 + i * 13, i ? '#ffffff' : PAL.lima, { a: 'c' }); n -= l.length; }); if (J.t % 50 < 32) txt(g, 'TOCA PARA SEGUIR >', c + 24, 267, PAL.mag, { a: 'c' }); V.z = []; if (puedeAtras()) botonAtras(6, 257, '< ATRÁS', 62, 20);
 }
 function titulo() {
   if (V.p) return tituloP();
@@ -437,7 +446,7 @@ function dificultad() {
     const x = 12 + i * 154, y = 44, a = J.dif === i; V.z.push([x, y, 148, 182]); rr(g, x - 2, y - 2, 152, 186, a ? D.c : PAL.tinta); rr(g, x, y, 148, 182, PAL.tinta); rr(g, x + 2, y + 2, 144, 80, a ? '#6a1f8a' : '#3a1560');
     const im = bicho(D.b, a && !REDUCE ? (J.t / 7 | 0) % 4 : 0), e = i === 2 ? 1 : 1.5; g.globalAlpha = .4; rr(g, x + 50, y + 74, 48, 4, PAL.tinta); g.globalAlpha = 1; g.drawImage(im, Math.round(x + 74 - im.width * e / 2), Math.round(y + 78 - im.height * e), im.width * e, im.height * e);
     txt(g, D.n, x + 74, y + 92, a ? D.c : '#c8a8e8', { a: 'c', e: 2 }); D.d.forEach((l, k) => txt(g, l, x + 74, y + 118 + k * 13, a ? '#ffffff' : '#c8a8e8', { a: 'c' })); txt(g, 'VIDAS ' + D.vi + '   PUNTOS X' + D.pts, x + 74, y + 166, a ? PAL.cian : '#c8a8e8', { a: 'c' });
-  }); txt(g, TACTIL ? 'TOCA UNA DIFICULTAD' : J.duo ? 'J1: A/D Y F    J2: FLECHAS Y I' : 'FLECHAS PARA MOVER · ENTER O J PARA ELEGIR', W / 2, 247, '#ffffff', { a: 'c' });
+  }); txt(g, TACTIL ? 'TOCA UNA DIFICULTAD' : J.duo ? 'J1: A/D Y F    J2: FLECHAS Y I' : 'FLECHAS PARA MOVER · ENTER O J PARA ELEGIR', W / 2, 247, '#ffffff', { a: 'c' }); botonAtras(xAtras(), 9);
 }
 function seleccion() {
   if (V.p) return seleccionP();
@@ -447,20 +456,21 @@ function seleccion() {
     if (RETR[h].complete) g.drawImage(RETR[h], x + 14, y + 4); txt(g, D.n, x + 54, y + 87, '#ffffff', { a: 'c' }); const im = hero(h, a || b ? 'run' : 'idle', a || b ? (J.t / 5 | 0) % 8 : 0, 'f'); g.drawImage(im, x - 14, y + 79);
     ['VEL', 'ATQ', 'RES'].forEach((t, k) => { txt(g, t, x + 58, y + 110 + k * 13, '#d8b0f0'); for (let q = 0; q < 5; q++) rr(g, x + 79 + q * 5, y + 111 + k * 13, 4, 5, q < D.st[k] ? [PAL.cian, PAL.nar, '#ff4f8a'][k] : '#3a1a5a'); }); txt(g, D.arma, x + 54, y + 167, PAL.lim, { a: 'c' }); txt(g, '★ ' + D.esp, x + 54, y + 178, PAL.lima, { a: 'c' });
     if (a) txt(g, J.listo[0] ? '¡LISTO!' : J.duo ? 'J1' : '', x + 6, y + 5, PAL.lima); if (b) txt(g, J.listo[1] ? '¡LISTO!' : 'J2', x + 102, y + 5, PAL.cian, { a: 'd' });
-  }); txt(g, TACTIL ? 'TOCA UN PERSONAJE PARA EMPEZAR' : J.duo ? 'J1: A/D Y F    J2: FLECHAS Y I' : 'FLECHAS PARA MOVER · ENTER O J PARA ELEGIR', c, V.p ? sy + 392 : 247, '#ffffff', { a: 'c' });
+  }); txt(g, TACTIL ? 'TOCA UN PERSONAJE PARA EMPEZAR' : J.duo ? 'J1: A/D Y F    J2: FLECHAS Y I' : 'FLECHAS PARA MOVER · ENTER O J PARA ELEGIR', c, 257, '#ffffff', { a: 'c' }); botonAtras(xAtras(), 8);
+  const k = [0, 1].find(i => (i === 0 || J.duo) && HEROES[HID[J.sel[i]]].ap); if (k !== undefined) { const D = HEROES[HID[J.sel[k]]]; [D.n + ' ' + D.ap[0], D.ap[1] + ' ' + D.ap[2]].forEach((l, i) => txt(g, l, c, 233 + i * 11, '#ffd9b0', { a: 'c' })); } // nombre completo
 }
 function carta() {
   if (V.p) return cartaP();
   rr(g, 0, 0, W, H, PAL.tinta); g.save(); g.beginPath(); g.rect(0, 40, W, 116); g.clip(); g.translate(0, -60); fondos(J.t * .8); g.restore(); rr(g, 0, 38, W, 3, PAL.mag); rr(g, 0, 155, W, 3, PAL.lima);
   txt(g, 'MISIÓN ' + (M.n + 1) + ' · ' + DF().n, W / 2, 14, '#ffffff', { a: 'c' }); txt(g, M.L.n, W / 2, 78, PAL.lim, { a: 'c', e: 4, g: '#ffffff' }); txt(g, M.L.sub, W / 2, 120, '#ffffff', { a: 'c' });
-  rr(g, 24, 170, 82, 82, '#1f8a6a'); if (RETR.gomini.complete) g.drawImage(RETR.gomini, 25, 171); let n = J.t * .7 | 0; M.L.d.forEach((l, i) => { txt(g, l.slice(0, Math.max(0, n)), 120, 184 + i * 17, i ? '#ffffff' : PAL.lima); n -= l.length; }); if (J.t % 50 < 32) txt(g, TACTIL ? 'TOCA PARA SEGUIR >' : 'ENTER >', W - 12, 250, PAL.mag, { a: 'd' });
+  rr(g, 24, 170, 82, 82, '#1f8a6a'); if (RETR.gomini.complete) g.drawImage(RETR.gomini, 25, 171); let n = J.t * .7 | 0; M.L.d.forEach((l, i) => { txt(g, l.slice(0, Math.max(0, n)), 120, 184 + i * 17, i ? '#ffffff' : PAL.lima); n -= l.length; }); if (J.t % 50 < 32) txt(g, TACTIL ? 'TOCA PARA SEGUIR >' : 'ENTER >', W - 12, 250, PAL.mag, { a: 'd' }); V.z = []; if (puedeAtras()) botonAtras(xAtras(), 7);
 }
 /* final: cruce del portal, desenlace por personaje, créditos y puntos */
 const DESEN = {
   dana: ["EN PA'LLÁ SÍ HABÍA TACOS.", 'PIDIÓ DIEZ.', 'TE GUARDÓ UNO.'],
   pug: ['ENCONTRÓ SU PELOTA PERDIDA.', 'LA BUSCÓ DURANTE AÑOS.', 'YA NO SE LA PRESTA A NADIE.'],
   gomini: ['ABRIÓ EL PORTAL A LA PRIMERA.', 'NADIE SABE CÓMO LO HIZO.', 'ÉL TAMPOCO.'],
-  copi: ['LLEGÓ EN PRIMER LUGAR.', 'NADIE MÁS ESTABA CORRIENDO.', 'IGUAL PIDIÓ SU TROFEO.']
+  copi: ['LLEGÓ EN PRIMER LUGAR.', 'NADIE MÁS ESTABA CORRIENDO.', 'EN EL TROFEO NO CUPO SU NOMBRE.']
 };
 const ELENCO = [['reloj', 'DESPERTADOR', 'POR FIN SE CALLÓ'], ['aviso', 'NOTIFICACIÓN', 'AHORA ESTÁ EN SILENCIO'], ['bocina', 'BOCINA ESCANDALOSA', 'LOS VECINOS LO AGRADECEN'], ['nube', 'NUBE GRIS', 'YA SALIÓ EL SOL'], ['impresora', 'IMPRESORA', 'SE LE ATORÓ EL PAPEL'], ['semaforo', 'SEMÁFORO', 'POR FIN SE PUSO EN VERDE'], ['mareo', 'GLOBO DEL MAREO', 'TODO DEJÓ DE GIRAR'], ['checador', 'RELOJ CHECADOR', 'HOY SALIÓ TEMPRANO'], ['archivero', 'ARCHIVERO', 'CASO CERRADO'], ['mosco', 'MOSCO', 'YA PUEDES DORMIR'], ['sombrilla', 'SOMBRILLA', 'SE LA LLEVÓ EL VIENTO'], ['maleta', 'MALETA', 'LLEGÓ A OTRO AEROPUERTO']];
 const JEFEL = [['EL DESPERTADOR GIGANTE', 'POSPUESTO PARA SIEMPRE', () => jefeDespertador(2)], ['EL CARRUSEL', 'YA NO DA VUELTAS', () => jefeCarrusel(0)], ['LA ENVASADORA', 'APAGADA Y DESCONECTADA', () => jefeMaq(0)], ['EL LUNES', 'YA ES VIERNES', () => jefeLunes(2)], ['EL GUARDIÁN DEL PORTAL', 'ESE SÍ NOS DEJÓ PASAR', () => jefeGuardian(1)]];
@@ -537,20 +547,21 @@ function alInicio() { // a media partida pide confirmar
 }
 function pausa(f) { J.sal = 0; if (J.est === 'juego') { J.est = 'pausa'; SND.musica(null); } else if (J.est === 'pausa' && !f) { J.est = 'juego'; SND.musica(M.jefe && !M.fin ? 'jefe' : 'n' + M.n); } }
 function menu() { // un paso de menús
-  J.t++; const ent = NUE.Enter || NUE.NumpadEnter, c1 = mando(0), c2 = J.duo ? mando(1) : null, ok = ent || c1.n.fu || c1.n.sa || c1.n.st;
+  J.t++; const ent = NUE.Enter || NUE.NumpadEnter, c1 = mando(0), c2 = J.duo ? mando(1) : null; if (NUE.Backspace || NUE.Escape && J.est !== 'pausa' && J.est !== 'cont' || V.p && c1.n.fu && ['dif', 'sel', 'logros'].includes(J.est)) return atras(); // en la consola, B regresa
+  const ok = ent || c1.n.fu || c1.n.sa || c1.n.st;
   if (J.est === 'titulo') {
     if (J.t === 2) SND.musica('titulo'); const m = (c1.n.ab || NUE.ArrowDown ? 1 : 0) - (c1.n.ar || NUE.ArrowUp ? 1 : 0), O = TACTIL ? [0, 2, 3] : [0, 1, 2, 3]; if (m) { J.op = O[(O.indexOf(J.op) + m + O.length) % O.length]; SND.fx('sel'); }
     if (ok && J.op === 3) { J.duo = false; iniTuto(1); mando(0); }
     else if (ok) { if (J.op === 2) { J.est = 'logros'; J.pag = 0; } else { J.duo = J.op === 1; J.est = 'dif'; } J.t = 0; SND.fx('ok'); mando(0); mando(1); }
   }
-  else if (J.est === 'logros') { const m = (c1.n.de || NUE.ArrowRight ? 1 : 0) - (c1.n.iz || NUE.ArrowLeft ? 1 : 0); if (m) { J.pag = (J.pag + m + PAGS()) % PAGS(); SND.fx('sel'); } if (J.t > 8 && ok || NUE.Escape || NUE.Backspace) { J.est = 'titulo'; J.t = 3; SND.fx('ok'); } }
+  else if (J.est === 'logros') { const m = (c1.n.de || NUE.ArrowRight ? 1 : 0) - (c1.n.iz || NUE.ArrowLeft ? 1 : 0); if (m) { J.pag = (J.pag + m + PAGS()) % PAGS(); SND.fx('sel'); } if (J.t > 8 && ok ) atras(); }
   else if (J.est === 'dif') {
     if (V.p) { c1.n.de = c1.n.de || c1.n.ab; c1.n.iz = c1.n.iz || c1.n.ar; } const m = [c1, c2].reduce((s, c) => s + (c ? (c.n.de ? 1 : 0) - (c.n.iz ? 1 : 0) : 0), 0); if (m) { J.dif = lim(J.dif + sgn(m), 0, 2); SND.fx('sel'); }
-    if (J.t > 8 && (ok || (c2 && (c2.n.fu || c2.n.sa)))) aSel(); if (NUE.Escape || NUE.Backspace) { J.est = 'titulo'; J.t = 0; }
+    if (J.t > 8 && (ok || (c2 && (c2.n.fu || c2.n.sa)))) aSel(); 
   }
   else if (J.est === 'sel') {
     [c1, c2].forEach((c, i) => { if (!c) return; if (!J.listo[i] && (c.n.iz || c.n.de)) { J.sel[i] = (J.sel[i] + (c.n.de ? 1 : 3)) % 4; SND.fx('sel'); } if (J.t > 8 && (c.n.fu || c.n.sa || (i === 0 && ent) || (i === 1 && ent && J.listo[0]))) { J.listo[i] = 1; SND.fx('ok'); } });
-    if (J.listo[0] && (!J.duo || J.listo[1])) empieza(); if (NUE.Escape || NUE.Backspace) { J.est = 'dif'; J.t = 0; }
+    if (J.listo[0] && (!J.duo || J.listo[1])) empieza();
   } else if (J.est === 'carta') { if (J.t === 1) SND.musica('titulo'); if ((ok && J.t > 14) || J.t > 420) { J.est = 'juego'; SND.musica('n' + M.n); } }
   else if (J.est === 'pausa') { if (ent || c1.n.st) pausa(); }
   else if (J.est === 'cont') { if (ok && J.t > 40) { const n = J.niv, k = M.ck; J.pts = Math.floor(J.pts / 2); M = null; if (k) k.v = (k.v || 0) + 1; cargaNivel(n, k); J.int = J.intN === n ? J.int + 1 : 1; J.intN = n; M.js.forEach(p => { p.vidas += Math.min(3, J.int); }); J.est = 'juego'; SND.musica('n' + n); } else if (J.t > 660) { J.est = 'titulo'; J.t = 0; M = null; } }
@@ -560,9 +571,10 @@ function menu() { // un paso de menús
   }
 }
 function pinta() {
-  vista();
+  vista(); V.b = null;
   if (document.body.dataset.est !== J.est) { document.body.dataset.est = J.est; bPau.children[1].textContent = J.est === 'juego' ? 'Pausa' : ['titulo', 'dif', 'sel'].includes(J.est) ? 'Empezar' : J.est === 'logros' ? 'Volver' : 'Seguir'; const k = a => a.map(([t, s]) => `<kbd>${t}</kbd> ${s}`).join(' &nbsp;'); document.getElementById('ayuda').innerHTML = J.duo && J.est !== 'titulo' ? 'J1: ' + k([['W A S D', 'mover'], ['F', 'disparo'], ['G', 'salto'], ['T', 'brócoli'], ['H', 'especial']]) + '<br>J2: ' + k([['← ↑ ↓ →', 'mover'], ['I', 'disparo'], ['O', 'salto'], ['U', 'brócoli'], ['P', 'especial']]) : k([['← ↑ ↓ →', 'mover y apuntar'], ['J', 'disparo'], ['K', 'salto'], ['I', 'brócoli explosivo'], ['L', 'especial'], ['Esc', 'pausa']]); }
-  if (J.est === 'titulo') titulo(); else if (J.est === 'dif') dificultad(); else if (J.est === 'sel') seleccion(); else if (J.est === 'logros') logros(); else if (J.est === 'carta') carta(); else if (J.est === 'final') final(); else { mundo(); marcador(); pintaTuto(); pintaCorte(); if (J.est === 'pausa' && J.sal) tapa(.82, '¿SALIR?', ['SE PIERDE ESTA PARTIDA', 'INICIO OTRA VEZ PARA SALIR', 'TOCA AQUÍ PARA SEGUIR JUGANDO']); else if (J.est === 'pausa') tapa(.72, 'PAUSA', ['DIFICULTAD ' + DF().n, TACTIL ? 'TOCA PARA SEGUIR' : 'ENTER O ESC PARA SEGUIR']); if (J.est === 'cont') tapa(.82, '¿SEGUIMOS?', ['QUEDAN ' + Math.max(0, 10 - (J.t / 60 | 0)) + ' SEGUNDOS', TACTIL ? 'TOCA PARA CONTINUAR' : 'ENTER PARA CONTINUAR', 'PUNTOS ' + J.pts + '  (SE PIERDE LA MITAD)']); }
+  if (J.est === 'titulo') titulo(); else if (J.est === 'dif') dificultad(); else if (J.est === 'sel') seleccion(); else if (J.est === 'logros') logros(); else if (J.est === 'carta') carta(); else if (J.est === 'final') final(); else { mundo(); marcador(); pintaTuto(); pintaCorte(); if (J.est === 'pausa' && J.sal) tapa(.82, '¿SALIR?', ['SE PIERDE ESTA PARTIDA', TACTIL ? 'TOCA LA PANTALLA PARA SEGUIR JUGANDO' : 'ENTER PARA SEGUIR JUGANDO']); else if (J.est === 'pausa') tapa(.72, 'PAUSA', ['DIFICULTAD ' + DF().n, TACTIL ? 'TOCA PARA SEGUIR' : 'ENTER O ESC PARA SEGUIR']); if (J.est === 'cont') tapa(.82, '¿SEGUIMOS?', ['QUEDAN ' + Math.max(0, 10 - (J.t / 60 | 0)) + ' SEGUNDOS', TACTIL ? 'TOCA PARA CONTINUAR' : 'ENTER PARA CONTINUAR', 'PUNTOS ' + J.pts + '  (SE PIERDE LA MITAD)']); }
+  if (J.est === 'pausa' || J.est === 'cont') botonAtras(Math.round(V.w / 2) - 70, 194, J.sal && J.est === 'pausa' ? 'SÍ, SALIR' : 'SALIR AL INICIO', 140, 28);
   pintaLogro();
 }
 function tic() { logroTic(); if (J.est === 'juego') { if (!corteTic()) paso(); if (memo[0].st && !J.stp) pausa(); J.stp = memo[0].st; } else menu(); for (const k in NUE) delete NUE[k]; }
@@ -572,6 +584,7 @@ function cuadro(t) { requestAnimationFrame(cuadro); acu += Math.min(100, t - ult
 /* ---------- toques y botones ---------- */
 vis.addEventListener('pointerdown', e => {
   SND.abre(); const r = vis.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * V.w, y = (e.clientY - r.top) / r.height * V.h, zona = V.z.findIndex(([a, b, w, h]) => x >= a - 3 && x <= a + w + 3 && y >= b - 3 && y <= b + h + 3);
+  if (V.b && x >= V.b[0] - 6 && x <= V.b[0] + V.b[2] + 6 && y >= V.b[1] - 3 && y <= V.b[1] + V.b[3] + 5) return atras();
   if (J.est === 'titulo') { if (V.p ? y > 224 : y > H - 22 && x > 98 && x < 324) { J.op = x < (V.p ? V.w / 2 : 211) ? 2 : 3; NUE.Enter = 1; } else { if (y > 135 && y < 173) J.op = y > 155 ? 1 : 0; if (TACTIL) J.op = 0; if (y > 135 && y < 173 || TACTIL) NUE.Enter = 1; } }
   else if (J.est === 'logros') { if (zona === 0) NUE.Enter = 1; else if (zona > 0) NUE[zona === 1 ? 'ArrowLeft' : 'ArrowRight'] = 1; }
   else if (J.est === 'dif') { const i = zona; if (i >= 0 && i < 3 && J.t > 8) { J.dif = i; aSel(); } }
