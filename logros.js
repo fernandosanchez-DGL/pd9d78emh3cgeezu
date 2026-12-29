@@ -17,7 +17,7 @@ const HOJAS = [
 const LOG = { l: [], h: [], p: [] }; try { const d = JSON.parse(localStorage.getItem('palla-logros')); for (const k in LOG) if (d && Array.isArray(d[k])) LOG[k] = d[k].filter(q => typeof q === 'string'); } catch (e) { }
 const guardaLog = () => { try { localStorage.setItem('palla-logros', JSON.stringify(LOG)); } catch (e) { } };
 const AVISOL = [], tengo = k => LOG.l.includes(k), nHojas = n => LOG.h.filter(q => n === undefined || q[0] === String(n)).length;
-function logro(k) { if (tengo(k)) return; LOG.l.push(k); guardaLog(); AVISOL.push({ q: LOGROS.find(q => q[0] === k), t: 210 }); }
+function logro(k) { if (tengo(k) || M && M.tut) return; LOG.l.push(k); guardaLog(); AVISOL.push({ q: LOGROS.find(q => q[0] === k), t: 210 }); }
 function logroTic() { const a = AVISOL[0]; if (!a) return; if (a.t === 210) SND.fx('logro'); if (--a.t <= 0) AVISOL.shift(); }
 
 COMIDA.dorada = p => p.M(4, 1, [ // hoja sencilla, con vena y tallo
