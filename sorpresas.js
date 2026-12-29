@@ -81,7 +81,8 @@ function toldo(p, y1) { // rebote; devuelve si rebotó
 const FIJA = { caja: 1, pirot: 1, jaula: 1 }, dura = o => FIJA[o.k] && !o.ido;
 function abre(o, p) {
   o.ido = 1; if (o.k === 'caja') { explota(o.x, o.y - 10, 14, ['#c9803a', '#7a3a10']); suelta(o.x, o.y - 8, azarPremio()); return; }
-  if (o.k === 'jaula') { J.res = (J.res || 0) + 1; explota(o.x, o.y - 12, 16, ['#cfd8e6', '#ffffff', PAL.lima]); SND.fx('ok'); suma(300); letra(o.x, o.y - 48, '¡LIBRE!', PAL.lima); suelta(o.x, o.y - 10, o.c); return; }
+  if (o.k === 'maceta') { explota(o.x, o.y - 10, 14, ['#c8562a', '#2f9a4a']); sacaHoja(o.x, o.y - 8, o.id); return; }
+  if (o.k === 'jaula') { J.res = (J.res || 0) + 1; (J.ra = J.ra || new Set()).add(M.n + ':' + o.x); { const de = n => [...J.ra].filter(q => +q.split(':')[0] === n).length; if (de(M.n) >= M.L.ob.filter(q => q[2] === 'jaula').length) logro('mesa'); if (J.ra.size >= JAULAS) logro('banq'); } explota(o.x, o.y - 12, 16, ['#cfd8e6', '#ffffff', PAL.lima]); SND.fx('ok'); suma(300); letra(o.x, o.y - 48, '¡LIBRE!', PAL.lima); suelta(o.x, o.y - 10, o.c); return; }
   explota(o.x, o.y - 12, 34); letra(o.x, o.y - 44, '¡COHETONES!', PAL.lim); for (let i = 0; i < 8; i++) M.bl.push({ k: 'cohete', x: o.x, y: o.y - 20, vx: (i - 3.5) * 1.1, vy: -4 - i % 3, g: .1, guia: 1, d: 4, r: 6, t: 48 + i * 5, exp: 34, p });
 }
 

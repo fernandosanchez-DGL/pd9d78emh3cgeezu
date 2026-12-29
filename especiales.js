@@ -80,7 +80,7 @@ function explotaBroco(b) {
   const V3 = ['#7CFF3A', '#4fae22', '#d4ff3a']; explota(b.x, b.y, 40, [...V3, '#ffffff']); SND.fx('bajo'); M.sac = Math.max(M.sac, 8); onda(b.x, b.y, RADIO + 14, '#7CFF3A', 16); onda(b.x, b.y, RADIO + 34, '#d4ff3a', 22);
   for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; M.fx.push({ x: b.x, y: b.y - 6, vx: Math.cos(a) * rnd(2, 4), vy: Math.sin(a) * rnd(2, 4) - 2, t: 38, T: 38, flo: 1, c: V3[i % 2], s: 4, g: .18 }); }
   const cerca2 = (x, y, w, h) => Math.hypot(lim(b.x, x, x + w) - b.x, lim(b.y, y, y + h) - b.y) < RADIO;
-  objetivos().forEach(e => { if (enPant(e) && !e.muerto && cerca2(...caja(e))) hiere(e, 7); }); M.be = M.be.filter(q => Math.hypot(q.x - b.x, q.y - b.y) > RADIO);
+  const vivos = M.en.filter(e => !e.muerto).length; objetivos().forEach(e => { if (enPant(e) && !e.muerto && cerca2(...caja(e))) hiere(e, 7); }); if (vivos - M.en.filter(e => !e.muerto).length >= 3) logro('broco'); M.be = M.be.filter(q => Math.hypot(q.x - b.x, q.y - b.y) > RADIO);
   for (const o of M.ob) if (dura(o) && cerca2(o.x - 13, o.y - 26, 26, 26)) { o.hp = 0; abre(o, b.p); }
 }
 function brocoPiso(b, y0) { // rebota también en plataformas

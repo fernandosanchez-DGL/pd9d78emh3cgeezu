@@ -24,6 +24,7 @@ const SND = (() => {
     resorte: t => { tono(t, 180, .22, 'triangle', .3, 720); tono(t + .05, 360, .16, 'square', .06, 980); }, riel: t => soplo(t, .04, .1, 'bandpass', 2600), ola: t => soplo(t, 1.1, .32, 'lowpass', 400, 1800),
     salto: t => tono(t, 220, .13, 'square', .08, 480), golpe: t => tono(t, 200, .05, 'square', .06, 90), dolor: t => { tono(t, 420, .22, 'sawtooth', .2, 90); }, toma: t => [0, .06, .12].forEach((d, i) => tono(t + d, hz(76 + i * 4), .1, 'square', .1)),
     vida: t => [0, .07, .14, .21].forEach((d, i) => tono(t + d, hz([72, 76, 79, 84][i]), .13, 'triangle', .25)), pop: t => { soplo(t, .16, .28, 'lowpass', 1800, 200); tono(t, 300, .1, 'square', .1, 60); }, boom: t => { soplo(t, .55, .6, 'lowpass', 1200, 60); tono(t, 130, .4, 'sine', .5, 32); },
+    logro: t => { [523, 659, 784, 1046].forEach((f, i) => tono(t + i * .09, f, i === 3 ? .4 : .12, 'square', .09)); },
     bajo: t => { tono(t, 95, .4, 'sine', .5, 34); tono(t, 190, .16, 'square', .08, 60); soplo(t, .12, .2, 'lowpass', 900, 200); },
     carga: t => { tono(t, 160, .36, 'sawtooth', .08, 1300); tono(t, 320, .36, 'sine', .1, 2200); },
     rayo: t => { tono(t, 900, 1, 'sawtooth', .09, 240); tono(t, 70, 1, 'square', .08, 110); soplo(t, 1, .16, 'bandpass', 2600, 700); },
