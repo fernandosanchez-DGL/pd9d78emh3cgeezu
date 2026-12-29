@@ -315,6 +315,7 @@ const obj = (k) => spr('o' + k, 26, 26, p => {
     rockola: () => orb('#FF2BD6', () => { p.L(11, 17, 11, 8, 1, 1, '#ffffff', 0); p.L(11, 8, 17, 7, 1, 1, '#ffffff', 0); p.L(17, 7, 17, 15, 1, 1, '#ffffff', 0); p.E(9, 17, 2.4, 2, '#ffffff', 0); p.E(15, 15, 2.4, 2, '#ffffff', 0); }),
     cohete: () => orb('#22E6FF', () => { p.L(9, 17, 16, 10, 2, 2, '#d81e4a', 0); p.R(16, 7, 3, 3, '#ffffff'); p.R(7, 17, 3, 3, '#F6FF3D'); }),
     estrella: () => p.M(6, 6, ['......o......', '.....oyo.....', '.....oyo.....', 'ooooooyoooooo'.slice(0, 13), '.oyyyyyyyyyo.', '..oyyyyyyyo..', '...oyyyyyo...', '..oyyyoyyyo..', '..oyoo.ooyo..', '..oo.....oo..'], { o: PAL.tinta, y: '#F6FF3D' }),
+    pirot: () => { for (const [x, c] of [[6, '#ff2b6a'], [12, '#7CFF3A'], [18, '#22E6FF']]) { p.B(x - 2, 3, 5, 12, c); p.R(x - 1, 1, 3, 2, '#fff4dc'); } p.B(1, 11, 24, 14, '#d81e4a'); p.R(2, 13, 22, 2, '#F6FF3D'); p.R(2, 22, 22, 2, '#F6FF3D'); p.M(9, 15, ['..oo....', '.oooo...', '..oooooo', '.oooo...', '..oo....'], { o: '#fff4dc' }); },
     caja: () => { p.B(2, 4, 22, 21, '#c9803a'); p.B(4, 6, 18, 17, '#9a5a28', 0); p.L(5, 7, 20, 21, 1.4, 1.4, '#c9803a', 0); p.L(20, 7, 5, 21, 1.4, 1.4, '#c9803a', 0); p.B(9, 10, 8, 8, '#F6FF3D', 0); p.M(11, 11, ['.oo.', 'oooo', 'oooo', '.oo.'], { o: '#7a3a10' }); }
   })[k]();
 });
