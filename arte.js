@@ -105,7 +105,7 @@ function txt(g, s, x, y, c = '#ffffff', o = {}) {
 /* ---------- héroes ---------- */
 const HEROES = {
   dana: { n: 'NIKI', lema: '¡YO PRIMERO!', arma: 'LANZAGOMAS', esp: 'BAJO A TOPE', vel: 2.05, sal: 6.3, hp: 5, st: [5, 3, 3] },
-  pug: { n: 'PUGCHECO', lema: 'EL ORÁCULO DISOCIADO', arma: 'PELOTAZO', esp: 'OJO AZUL', vel: 2.2, sal: 6.6, hp: 4, st: [5, 4, 2] },
+  pug: { n: 'PUGCHECO', lema: 'EL ORÁCULO DISOCIADO', arma: 'LANZAPELOTAS', esp: 'OJO AZUL', vel: 2.2, sal: 6.6, hp: 4, st: [5, 4, 2] },
   gomini: { n: 'EL GRAN GOMINI', lema: 'YA MERITO LLEGA', arma: 'BASTÓN ESTELAR', esp: "¡PA'LLÁ!", vel: 1.6, sal: 6, hp: 7, st: [2, 4, 5] },
   copi: { n: 'EL COPILOTO', lema: 'SIEMPRE LISTO PARA EL VIAJE', arma: 'LANZALLANTAS', esp: '¡A FONDO!', vel: 1.85, sal: 6.4, hp: 5, st: [4, 4, 3] }
 };

@@ -142,7 +142,7 @@ function lastima(p, d = 1, dx = 0) {
   if (p.hp <= 0) { p.vidas--; p.fuera = 90; explota(p.x, p.y - 18, 18, ['#ffffff', PAL.cian, PAL.mag]); SND.fx('muerte'); }
 }
 function dispara(p) {
-  const a = ANG[p.aim], c = Math.cos(a) * (p.dir), s = Math.sin(a), pg = p.id === 'pug', y0 = p.y - (p.cr ? 20 : 27) - (pg ? 1 : 0), x = p.x + p.dir * (pg ? 9 : 2 + (p.aim === 'u' ? 10 : p.aim === 'fu' ? 5 : 0)) + c * (pg ? 14 : 20), y = y0 + s * (pg ? 17 : 20);
+  const a = ANG[p.aim], c = Math.cos(a) * (p.dir), s = Math.sin(a), y0 = p.y - (p.cr ? 20 : 27), x = p.x + p.dir * (2 + (p.aim === 'u' ? 10 : p.aim === 'fu' ? 5 : 0)) + c * 20, y = y0 + s * 20;
   const b = (o) => M.bl.push(Object.assign({ x, y, vx: c * 7, vy: s * 7, d: 1, r: 4, t: 70, p }, o)); let k = p.arma;
   M.fx.push({ x: x + c * 4, y: y + s * 4, vx: 0, vy: 0, t: 4, T: 4, bola: 6, c: '#ffffff', g: 0 });
   if (k) {
