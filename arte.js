@@ -340,11 +340,11 @@ const FONDOS = [
         const casas = [['ABARROTES', '#e8463a', '#ffb03a'], ['FLORES', '#1f9aa8', '#7CFF3A'], ['TLAPALERÍA', '#d8a02a', '#22E6FF'], ['PELUQUERÍA', '#c23a9a', '#F6FF3D'], ['DISCOS', '#4a5ad8', '#FF2BD6']];
         casas.forEach(([t, c, n], i) => {
           const x = i * 240 + 8, w = 180, b = 138 - (i % 2) * 14, d = '#' + mez(hex(c), [42, 11, 74], .42).map(v => v.toString(16).padStart(2, '0')).join(''), d2 = mezH(d);
-          rr(g, x, b, w, 90, d); rr(g, x, b, w, 4, c); rr(g, x, b + 86 - 22, w, 24, d2); for (let k = 0; k < 14; k++) rr(g, x + r() * w, b + 8 + r() * 50, 6, 2, d2);
-          rr(g, x + 14, b + 32, 52, 60, '#1b0633'); for (let k = 0; k < 9; k++) rr(g, x + 14, b + 34 + k * 6, 52, 2, '#4a3a6a'); // cortina metálica
+          const pie = 234; /* todas llegan al piso, sin importar su altura */ rr(g, x, b, w, pie - b, d); rr(g, x, b, w, 4, c); rr(g, x, 202, w, pie - 202, d2); for (let k = 0; k < 14; k++) rr(g, x + r() * w, b + 8 + r() * 50, 6, 2, d2);
+          rr(g, x + 14, b + 32, 52, pie - b - 32, '#1b0633'); for (let y = b + 34; y < 226; y += 6) rr(g, x + 14, y, 52, 2, '#4a3a6a'); // cortina metálica
           rr(g, x + 84, b + 34, 46, 32, '#ffd06a'); rr(g, x + 86, b + 36, 20, 28, '#ff9a4a'); rr(g, x + 108, b + 36, 20, 28, '#ffb86a'); rr(g, x + 80, b + 66, 54, 4, c);
           for (let k = 0; k < 9; k++) rr(g, x + 76 + k * 7, b + 26, 7, 8, k % 2 ? '#fff4dc' : n);
-          rr(g, x + 146, b + 36, 22, 54, d2); rr(g, x + 149, b + 40, 16, 20, '#22557a'); letrero(g, x + 20, b + 9, t, n);
+          rr(g, x + 146, b + 36, 22, pie - b - 36, d2); rr(g, x + 149, b + 40, 16, 20, '#22557a'); letrero(g, x + 20, b + 9, t, n);
           rr(g, x + 208, 96, 3, 132, '#2a0b4a'); rr(g, x + 196, 98, 27, 3, '#2a0b4a'); g.globalAlpha = .13; g.fillStyle = '#F6FF3D'; g.beginPath(); g.moveTo(x + 192, 104); g.lineTo(x + 228, 104); g.lineTo(x + 244, 228); g.lineTo(x + 176, 228); g.fill(); g.globalAlpha = 1; rr(g, x + 200, 100, 19, 4, '#F6FF3D');
         });
         // papel picado
