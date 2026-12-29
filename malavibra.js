@@ -44,6 +44,7 @@ const COMIDA = {
   dona: p => { p.E(13, 14, 11.6, 11, '#c98242'); p.E(13, 12, 11, 9, '#ff7ac8', 0); for (const [a, b] of [[5, 18], [11, 20], [17, 19], [21, 17]]) p.E(a, b, 1.9, 2.4, '#ff7ac8', 0); // glaseado que escurre, hoyo y chispas, sin cara
     p.L(6, 7, 10, 4, .8, .8, '#ffd0ee', 0); p.E(13, 13, 4.6, 4, '#8a4a24'); for (let y = 0; y < 26; y++) for (let x = 0; x < 26; x++) if (((x - 13) / 3.2) ** 2 + ((y - 13) / 2.7) ** 2 <= 1) p.set(x, y, [0, 0, 0], 0);
     for (const [a, b, w, h, c] of [[5, 10, 3, 1, '#F6FF3D'], [13, 5, 3, 1, '#22E6FF'], [19, 6, 1, 3, '#ffffff'], [21, 12, 1, 3, '#7CFF3A'], [4, 14, 1, 3, '#22E6FF'], [8, 17, 3, 1, '#ffffff'], [16, 18, 3, 1, '#F6FF3D'], [9, 7, 1, 2, '#7CFF3A']]) p.R(a, b, w, h, c); },
+  broco: p => { p.L(8, 13, 12, 18, 2, 2, '#9fd050'); p.L(18, 13, 14, 18, 2, 2, '#9fd050'); p.L(13, 14, 13, 23, 4, 3.4, '#b9e86a'); p.E(6, 11, 5, 4.6, '#3f9a22'); p.E(20, 11, 5, 4.6, '#3f9a22'); p.E(13, 8, 7, 6, '#4fae22'); for (const [a, b] of [[9, 6], [14, 4], [17, 8], [4, 10], [20, 10], [11, 10]]) p.R(a, b, 2, 1, '#a4f05a'); p.R(10, 15, 7, 3, '#d81e4a'); p.R(10, 15, 7, 1, '#ff7a9a'); p.L(19, 4, 22, 1, .8, .8, '#cfd8e6'); },
   rafaga: p => { p.L(13, 5, 13, 20, 5, 5, '#ffd24a'); for (let y = 2; y < 22; y += 3) for (const x of [9, 12, 15]) p.R(x, y, 2, 2, '#fff0a8'); p.P([[4, 10], [10, 15], [13, 25], [6, 21]], '#4fb83a'); p.P([[22, 10], [16, 15], [13, 25], [20, 21]], '#4fb83a'); sonrie(p, 9, 8, 6); },
   chile: p => { p.P([[5, 5], [17, 4], [21, 11], [18, 19], [8, 25], [13, 17], [9, 12]], '#ff3a2a'); p.E(11, 4, 5, 2.4, '#4fb83a'); p.L(11, 3, 9, 0, 1, 1, '#4fb83a'); sonrie(p, 10, 8, 5); }
 };
@@ -51,7 +52,7 @@ const AYUDA = {
   hamb: ['¡VIDA LLENA!', '#ff7ad8', p => { p.hp = p.H.hp; }], pizza: ['¡ESCUDO DE PIZZA!', '#ffd24a', p => { p.esc = 480; }], refres: ['¡TURBO!', '#22E6FF', p => { p.tur = 540; }], dona: ['¡LA DONA DISPARA CONTIGO!', '#ff9ad8', p => { p.don = 900; p.dx = p.x; p.dy = p.y - 60; }]
 };
 const DURA = { esc: ['pizza', 480], tur: ['refres', 540], don: ['dona', 900] };
-const azarPremio = () => pick(['taco', 'taco', 'rafaga', 'chile', 'rockola', 'cohete', 'estrella', 'esp', 'pizza', 'refres', 'dona', 'hamb']);
+const azarPremio = () => pick(['taco', 'taco', 'rafaga', 'chile', 'rockola', 'cohete', 'estrella', 'esp', 'pizza', 'refres', 'dona', 'hamb', 'broco', 'broco']);
 function ayudas(p) { // cada cuadro
   if (p.esc > 0) p.esc--; if (p.tur > 0) { p.tur--; if (p.tur % 2) p.cd--; if (Math.abs(p.vx) > 1 && M.t % 4 === 0) M.fx.push({ x: p.x - p.dir * 10, y: p.y - rnd(6, 34), vx: -p.dir, vy: 0, t: 10, c: '#22E6FF', s: 3, g: 0 }); }
   if (p.don > 0) { p.don--; p.dx += (p.x - p.dir * 26 - p.dx) * .12; p.dy += (p.y - 58 + Math.sin(M.t / 11) * 5 - p.dy) * .12; if (p.don % 24 === 0) { let m = null, d = 230; for (const e of objetivos()) if (enPant(e) && !e.muerto && !e.inm) { const [x, y, w, h] = caja(e), q = Math.hypot(x + w / 2 - p.dx, y + h / 2 - p.dy); if (q < d) { d = q; m = Math.atan2(y + h / 2 - p.dy, x + w / 2 - p.dx); } } if (m !== null) { SND.fx('goma'); M.bl.push({ k: 'goma', x: p.dx, y: p.dy, vx: Math.cos(m) * 6.5, vy: Math.sin(m) * 6.5, d: 1, r: 4, t: 50, col: '#ff9ad8', p }); } } if (p.don === 0) chispa(p.dx, p.dy, ['#ff9ad8', '#ffffff'], 12); }

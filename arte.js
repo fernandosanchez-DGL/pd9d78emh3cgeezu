@@ -112,8 +112,8 @@ const HEROES = {
 const HID = Object.keys(HEROES);
 const ANG = { f: 0, u: -Math.PI / 2, d: Math.PI / 2, fu: -Math.PI / 4, fd: Math.PI / 4 };
 const HB = { w: 92, h: 88, cx: 40, gy: 84 };
-const HEROC = {}, HOJA = {}, HFR = { idle: 0, run: 2, jump: 10, crouch: 11 }, HAI = ['f', 'fu', 'u', 'fd', 'd'];
-for (const k of HID) { HOJA[k] = new Image(); HOJA[k].src = 'heroes/' + k + '.png'; } // hojas dibujadas desde el arte oficial: 12 cuadros x 5 direcciones
+const HEROC = {}, HOJA = {}, HFR = { idle: 0, run: 2, jump: 10, crouch: 11, fall: 12, hurt: 13 }, HAI = ['f', 'fu', 'u', 'fd', 'd'];
+for (const k of HID) { HOJA[k] = new Image(); HOJA[k].src = 'heroes/' + k + '.png'; } // hojas dibujadas desde el arte oficial: 14 cuadros x 5 direcciones
 function hero(id, pose, f, aim) { // con contorno claro para que no se pierdan en el fondo
   const k = id + pose + f + aim; if (HEROC[k]) return HEROC[k];
   const c = document.createElement('canvas'), t = document.createElement('canvas'), H = HOJA[id]; c.width = t.width = HB.w; c.height = t.height = HB.h; if (!H.complete || !H.naturalWidth) return c;
