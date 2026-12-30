@@ -561,7 +561,7 @@ function alInicio() { // a media partida pide confirmar
 }
 function pausa(f) { J.sal = 0; if (J.est === 'juego') { J.est = 'pausa'; SND.musica(null); } else if (J.est === 'pausa' && !f) { J.est = 'juego'; SND.musica(M.jefe && !M.fin ? 'jefe' : 'n' + M.id); } }
 function menu() { // un paso de menús
-  if (cajaT) return; J.t++; const ent = NUE.Enter || NUE.NumpadEnter, c1 = mando(0), c2 = J.duo ? mando(1) : null; if (NUE.Backspace || NUE.Escape && J.est !== 'pausa' && J.est !== 'cont' || V.p && c1.n.fu && ['modo', 'reto', 'ropa', 'sigue', 'dif', 'sel', 'logros'].includes(J.est)) return atras(); // en la consola, B regresa
+  if (cajaT) return; J.t++; const ent = NUE.Enter || NUE.NumpadEnter, c1 = mando(0), c2 = J.duo ? mando(1) : null; if (NUE.Backspace || NUE.Escape && J.est !== 'pausa' && J.est !== 'cont' || TACTIL && c1.n.fu && ['modo', 'reto', 'ropa', 'sigue', 'dif', 'sel', 'logros'].includes(J.est)) return atras(); // en la consola, B regresa
   if (sePresume() && c1.n.es) return presume();
   const ok = ent || c1.n.fu || c1.n.sa || c1.n.st;
   if (J.est === 'titulo') {
