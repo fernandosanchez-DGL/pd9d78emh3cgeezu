@@ -21,7 +21,7 @@ function lanzaEsp(p) {
 const PULSO = [16, 40, 64];
 function pasoEsp() {
   const L = M.esps; if (!L) return;
-  for (const e of L) { e.t++; const vx = e.v !== null && M.via ? M.via.x - e.v : 0, i = PULSO.indexOf(e.t); e.dx = vx;
+  for (const e of L) { e.t++; const vx = M.L.moto ? (e.mx = (e.mx || 0) + M.av) : e.v !== null && M.via ? M.via.x - e.v : 0, i = PULSO.indexOf(e.t); e.dx = vx;
     if (i >= 0) { SND.fx('bajo'); M.sac = 9; M.be = []; M.flash = 3; for (const x of e.xs) for (let q = 0; q < 2; q++) M.fx.push({ x: x + vx, y: e.y - 34, r: 260 + q * 60, c: [PAL.mag, PAL.lima, PAL.cian, PAL.lim][(i + q * 2) % 4], t: 22 + q * 7, T: 22 + q * 7, on: 1 }); objetivos().forEach(q => { if (!enPant(q)) return; if (!q.jefe && !ENE[q.t].v) q.vy = -3; hiere(q, i ? 3 : 4); }); }
     if (e.t > 12 && e.t < 84 && e.t % 6 === 0) for (const x of e.xs) M.no = (M.no || []), M.no.push({ x: x + vx + rnd(-10, 10), y: e.y - 50, t: 40, d: rnd(-.8, .8), c: pick([PAL.mag, PAL.lima, PAL.cian, PAL.lim]) }); }
   M.esps = L.filter(e => e.t < 100); if (M.no) M.no = M.no.filter(n => { n.y -= 1.3; n.x += n.d + Math.sin(n.t / 5) * .6; return --n.t > 0; });

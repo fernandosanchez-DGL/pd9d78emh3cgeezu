@@ -97,6 +97,7 @@ function ambiente() {
   if (n === 3) { if (A.t % 260 === 40) for (let i = 0; i < 3; i++) A.a.push({ k: 'ave', x: W + 20 + i * 22, y: 50 + r() * 50, vx: -1.5, c: ['#ff4f4a', '#22b8e0', '#ffb02a'][i] }); if (A.t % 30 === 0) A.a.push({ k: 'petalo', x: r() * W + 60, y: -6, c: r() > .5 ? '#ff9ab8' : '#ffe27a' }); }
   if (n === 4) { if (A.t % 60 === 0) A.a.push({ k: 'vapor', x: r() * W, y: 200, t: 80 }); }
   if (n === 5) { if (A.t % 300 === 60) for (let i = 0; i < 4; i++) A.a.push({ k: 'ave', x: W + 20 + i * 18, y: 60 + r() * 90, vx: -2, c: '#fff4dc' }); }
+  if ((n === 6 || n === 7) && A.t % 330 === 60) for (let i = 0; i < 3; i++) A.a.push({ k: 'ave', x: W + 20 + i * 18, y: 40 + r() * 60, vx: -1.8, c: '#ffffff' });
   for (const a of A.a) { if (a.vx) a.x += a.vx; if (a.t) a.t--; if (a.k === 'vapor') a.y -= .8; if (a.k === 'cubo') { a.v += .06; a.y += a.v; } if (a.k === 'petalo') { a.y += .7; a.x += Math.sin(a.y / 16) - .5; } if (a.t === 0 || a.x < -120 || a.x > W + 120 || a.y > 230) a.z = 1; } if (A.t % 20 === 0) A.a = A.a.filter(a => !a.z);
 }
 function pintaAmbiente() {
