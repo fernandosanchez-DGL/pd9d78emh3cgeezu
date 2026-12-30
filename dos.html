@@ -31,7 +31,7 @@ kbd{font:inherit;color:var(--tinta);background:var(--lima);padding:0 6px;box-sha
 #acc [data-a=es]{width:56px;height:56px;left:56px;top:0;background:#22E6FF;box-shadow:inset 0 -5px 0 #1098b0;font-size:13px}
 #acc [data-a=gr]{width:52px;height:52px;left:0;top:4px;background:#d4ff3a;box-shadow:inset 0 -5px 0 #8ab01a;font-size:12px;padding:0}
 #acc button:active{filter:brightness(1.25)}
-#acc [data-a=sa]{--k:#7dff3a}#acc [data-a=fu]{--k:#ff5ad8}#acc [data-a=gr]{--k:#4fd8ff}#acc [data-a=es]{--k:#ffd24a}
+#acc [data-a=sa]{--k:#4fd8ff}#acc [data-a=fu]{--k:#ff5ad8}#acc [data-a=gr]{--k:#6fe046}#acc [data-a=es]{--k:#ffd24a}
 @media(pointer:coarse){#tactil{display:flex}#ayuda{display:none}#juego{width:100%}
  body:not([data-est=juego]) #tactil{opacity:.45}}
 body[data-v=h] #ayuda,body[data-v=p] #ayuda{display:none}
@@ -66,7 +66,7 @@ body[data-v=p] #acc{flex:none;width:176px;height:182px}
 /* cápsula inclinada con A y B; debajo, en diagonal, brócoli y magia */
 body[data-v=p] #acc button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;right:auto;bottom:auto;width:68px;height:68px;padding:0;font-size:14px;line-height:1;color:#fff;background:#1f0d33;box-shadow:0 5px 0 #12041f}
 body[data-v=p] #acc button::after{content:'';position:absolute;inset:-5px;border-radius:50%}
-body[data-v=p] #acc b{display:block;font:900 34px/1 Arial,Helvetica,sans-serif;color:var(--k)}
+body[data-v=p] #acc svg{display:block;width:38px;height:38px;pointer-events:none}
 body[data-v=p] #acc [data-a=sa]{left:54px;top:108px}
 body[data-v=p] #acc [data-a=fu]{left:108px;top:54px}
 body[data-v=p] #acc [data-a=gr]{left:0px;top:54px}
@@ -99,7 +99,7 @@ body[data-v=p] #rejilla{display:block;position:absolute;left:24px;bottom:16px;wi
  body[data-v=h] #acc{position:absolute;right:1px;bottom:42px;width:114px;height:118px}
  body[data-v=h] #acc button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;right:auto;bottom:auto;width:46px;height:46px;padding:0;font-size:9.8px;line-height:1;color:#fff;background:#1f0d33;box-shadow:0 4px 0 #12041f}
  body[data-v=h] #acc button::after{content:'';position:absolute;inset:-4px;border-radius:50%}
- body[data-v=h] #acc b{display:block;font:900 24px/1 Arial,Helvetica,sans-serif;color:var(--k)}
+ body[data-v=h] #acc svg{display:block;width:27px;height:27px;pointer-events:none}
  body[data-v=h] #acc [data-a=sa]{left:34px;top:68px}
  body[data-v=h] #acc [data-a=fu]{left:68px;top:34px}
  body[data-v=h] #acc [data-a=gr]{left:0px;top:34px}
@@ -147,7 +147,7 @@ body[data-v=p] #senal{top:calc(2px + env(safe-area-inset-top));bottom:auto;left:
 <div id="senal">Señal: …</div><div id="aviso" role="status" hidden>Esperando a tu amigo…</div>
 <main id="marco">
   <div id="bisel"><p id="tira" aria-hidden="true">Operación Pa'llá</p><canvas id="juego" role="img" aria-label="Operación Pa'llá, de California Leaf, juego arcade de acción lateral"></canvas></div>
-  <div id="tactil"><div id="izq"><div id="marca"><img src="logo-pixel.png" alt="California Leaf"></div><div id="palanca" aria-label="Palanca de movimiento"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 11l9 12H51zM60 109l9-12H51zM11 60l12-9v18zM109 60l-12-9v18z" fill="#c79bf5"/></svg><i></i></div></div><div id="acc"><button data-a="gr" aria-label="X: Brócoli"><b>X</b></button><button data-a="es" aria-label="Y: Magia"><b>Y</b></button><button data-a="fu" aria-label="B: Disparo"><b>B</b></button><button data-a="sa" aria-label="A: Salto"><b>A</b></button></div></div>
+  <div id="tactil"><div id="izq"><div id="marca"><img src="logo-pixel.png" alt="California Leaf"></div><div id="palanca" aria-label="Palanca de movimiento"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 11l9 12H51zM60 109l9-12H51zM11 60l12-9v18zM109 60l-12-9v18z" fill="#c79bf5"/></svg><i></i></div></div><div id="acc"><button data-a="gr" aria-label="Brócoli"></button><button data-a="es" aria-label="Magia"></button><button data-a="fu" aria-label="Disparo"></button><button data-a="sa" aria-label="Salto"></button></div></div>
   <div id="barra">
     <p id="ayuda"><kbd>← ↑ ↓ →</kbd> mover y apuntar &nbsp;<kbd>J</kbd> disparo &nbsp;<kbd>K</kbd> salto &nbsp;<kbd>I</kbd> brócoli explosivo &nbsp;<kbd>L</kbd> especial</p>
     <div class="bot"><button id="b-son"><span class="largo">Silenciar</span><span class="corto">Silenciar</span></button><button id="b-pau"><span class="largo">Pausa</span><span class="corto">Empezar</span></button><button id="b-ini">Inicio</button><button id="b-ful">Pantalla completa</button></div>
@@ -161,14 +161,14 @@ body[data-v=p] #senal{top:calc(2px + env(safe-area-inset-top));bottom:auto;left:
 <script src="malavibra.js?v=22"></script>
 <script src="especiales.js?v=24"></script>
 <script src="logros.js?v=22"></script>
-<script src="vehiculos.js?v=26"></script>
+<script src="vehiculos.js?v=29"></script>
 <script src="rutas.js?v=22"></script>
 <script src="cielos.js?v=22"></script>
 <script src="metro.js?v=22"></script>
 <script src="jefes.js?v=24"></script>
-<script src="tutorial.js?v=26"></script>
+<script src="tutorial.js?v=29"></script>
 <script src="modos.js?v=42"></script>
-<script src="juego.js?v=28"></script>
+<script src="juego.js?v=29"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="peerjs.min.js?v=1"></script>
 <script src="dos.js?v=4"></script>

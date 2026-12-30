@@ -1,7 +1,16 @@
 /* Práctica de unos 30 segundos: seis pasos, cada uno espera a que lo hagas. Se puede saltar. */
+/* Iconos de los botones del celular: color y trazo, por capas. Los usan los botones y la ayuda de la pausa */
+const ICO = {
+  sa: ['#4fd8ff', 'M11.500 0L21.500 10.500H15.500V17H7.500V10.500H1.500zM4 20.500h15V24H4z'],
+  fu: ['#ff5ad8', 'M10.500 0h3v3.700a8.500 8.500 0 0 1 6.800 6.800H24v3h-3.700a8.500 8.500 0 0 1-6.800 6.800V24h-3v-3.700a8.500 8.500 0 0 1-6.800-6.800H0v-3h3.700a8.500 8.500 0 0 1 6.800-6.800zM12 6.500a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11zM12 9.400a2.600 2.600 0 1 1 0 5.200 2.600 2.600 0 0 1 0-5.200z'],
+  gr: ['#d9f2a0', 'M8.500 12h6v3l3.500-2 1.500 2.600-5 3.400V24h-6v-5l-5-3.400L5 13l3.500 2z', '#62d13a', 'M5.500 14.500a4.200 4.200 0 0 1-2.700-7.500A4.200 4.200 0 0 1 7.400 3.200a4.800 4.800 0 0 1 8.200 0A4.200 4.200 0 0 1 20.200 7a4.200 4.200 0 0 1-2.700 7.500 4.200 4.200 0 0 1-3.600-1.700 4 4 0 0 1-4.800 0A4.200 4.200 0 0 1 5.500 14.500z', '#b9f78e', 'M7.300 5.800a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3zM12.500 3.300a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3zM16.300 7.300a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3zM11.300 8.600a1.300 1.300 0 1 1 0 2.600 1.300 1.300 0 0 1 0-2.600z'],
+  es: ['#ffd24a', 'M9.500 3l2.600 7.400L19.500 13l-7.400 2.600L9.500 23l-2.600-7.400L-.5 13l7.400-2.600zM19 0l1.300 3.200L23.500 4.500l-3.200 1.300L19 9l-1.300-3.200L14.500 4.500l3.200-1.300zM19.500 16.500l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z'] };
+const trazos = k => ICO[k].flatMap((c, i, a) => i % 2 ? [] : [[c, a[i + 1]]]);
+for (const k in ICO) document.querySelector(`#acc [data-a=${k}]`).innerHTML = `<svg viewBox="-.5 0 24 24" aria-hidden="true">${trazos(k).map(([c, d]) => `<path fill="${c}" fill-rule="evenodd" d="${d}"/>`).join('')}</svg>`;
+const icono = (k, x, y, s) => { g.save(); g.translate(x, y); g.scale(s / 24, s / 24); for (const [c, d] of trazos(k)) { g.fillStyle = c; g.fill(new Path2D(d), 'evenodd'); } g.restore(); };
 const TUT = { n: 'PRÁCTICA', lar: 99999, suelo: [[0, 99999]], pl: [], ob: [], zo: [] };
 let vistoT = false; try { vistoT = localStorage.getItem('palla-tuto') === '1'; } catch (e) { }
-const TECLA = () => TACTIL ? ['CON LA PALANCA', 'CON EL BOTÓN A', 'CON EL BOTÓN B', 'PALANCA HACIA ARRIBA Y BOTÓN B', 'CON EL BOTÓN X', 'CON EL BOTÓN Y']
+const TECLA = () => TACTIL ? ['CON LA PALANCA', 'CON EL BOTÓN DE SALTO', 'CON EL BOTÓN DE DISPARO', 'PALANCA HACIA ARRIBA Y DISPARO', 'CON EL BOTÓN DEL BRÓCOLI', 'CON EL BOTÓN DE MAGIA']
   : J.duo ? ['J1: A Y D    J2: FLECHAS', 'J1: G    J2: O', 'J1: F    J2: I', 'J1: W Y F    J2: FLECHA ARRIBA E I', 'J1: T    J2: U', 'J1: H    J2: P'] : ['CON LAS FLECHAS', 'CON LA TECLA K', 'CON LA TECLA J', 'FLECHA ARRIBA Y J', 'CON LA TECLA I', 'CON LA TECLA L'];
 const PASOS = [['CAMINA', 'pal'], ['SALTA', 'sa'], ['DISPARA', 'fu'], ['DISPARA HACIA ARRIBA', 'fu pal'], ['LANZA UN BRÓCOLI', 'gr'], ['USA TU ESPECIAL', 'es']];
 function iniTuto(menu) { // menu: se abrió desde la portada, así que regresa ahí
