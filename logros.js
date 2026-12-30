@@ -5,7 +5,10 @@ const LOGROS = [ // clave, nombre, cómo se gana, dibujo
   ['broco', 'TRES DE UN JALÓN', 'ELIMINA A 3 CON UN SOLO BRÓCOLI', 'broco'], ['mesa', 'MESA SERVIDA', 'RESCATA LA COMIDA DE UN NIVEL', 'taco'],
   ['banq', 'BANQUETE', 'RESCATA TODA LA COMIDA DEL JUEGO', 'hamb'], ['fin', "LLEGUÉ PA'LLÁ", 'TERMINA EL JUEGO', 'refres'],
   ['pica', 'AGUANTO EL PICANTE', 'TERMINA EL JUEGO EN PICANTE', 'chile'], ['equipo', 'EQUIPO COMPLETO', 'TERMÍNALO CON LOS 4 PERSONAJES', 'pizza'],
-  ['hoja', 'BUEN OJO', 'ENCUENTRA UNA HOJA DORADA', 'maceta'], ['hojas', 'NADA SE ME VA', 'HALLA TODAS LAS HOJAS DORADAS', 'dorada']
+  ['hoja', 'BUEN OJO', 'ENCUENTRA UNA HOJA DORADA', 'maceta'], ['hojas', 'NADA SE ME VA', 'HALLA TODAS LAS HOJAS DORADAS', 'dorada'],
+  ['reto', 'RETO CUMPLIDO', 'LOGRA UN RETO DEL DÍA', 'estrella'], ['reto7', 'SEMANA COMPLETA', '7 RETOS EN 7 DÍAS SEGUIDOS', 'dona'],
+  ['ola10', 'AQUÍ ME QUEDO', 'LLEGA A LA OLEADA 10', 'rockola'], ['ola20', 'NADIE ME MUEVE', 'LLEGA A LA OLEADA 20', 'chile'],
+  ['traje', 'ESTRENANDO', 'PONTE UN TRAJE GANADO', 'esp'], ['trajes', 'GUARDARROPA LLENO', 'GANA TODOS LOS TRAJES', 'dorada']
 ];
 /* por nivel: una flota muy alto, otra está en una maceta y otra bajo un destello del piso */
 const HOJAS = [
@@ -16,10 +19,10 @@ const HOJAS = [
   [[3180, 56], [2140, GY], [4130, GY]],
   [[2250, 62], [3440, 214], [4990, 120]]
 ]; // van por id de nivel, no por orden
-const LOG = { l: [], h: [], p: [] }; try { const d = JSON.parse(localStorage.getItem('palla-logros')); for (const k in LOG) if (d && Array.isArray(d[k])) LOG[k] = d[k].filter(q => typeof q === 'string'); } catch (e) { }
+const LOG = { l: [], h: [], p: [], u: [] }; try { const d = JSON.parse(localStorage.getItem('palla-logros')); for (const k in LOG) if (d && Array.isArray(d[k])) LOG[k] = d[k].filter(q => typeof q === 'string'); } catch (e) { }
 const guardaLog = () => { try { localStorage.setItem('palla-logros', JSON.stringify(LOG)); } catch (e) { } };
 const AVISOL = [], tengo = k => LOG.l.includes(k), nHojas = n => LOG.h.filter(q => n === undefined || q[0] === String(n)).length;
-function logro(k) { if (tengo(k) || M && M.tut) return; LOG.l.push(k); guardaLog(); AVISOL.push({ q: LOGROS.find(q => q[0] === k), t: 210 }); }
+function logro(k) { if (tengo(k) || M && M.tut) return; LOG.l.push(k); guardaLog(); AVISOL.push({ q: LOGROS.find(q => q[0] === k), t: 210 }); revisaRopa(); }
 function logroTic() { const a = AVISOL[0]; if (!a) return; if (a.t === 210) SND.fx('logro'); if (--a.t <= 0) AVISOL.shift(); }
 
 COMIDA.dorada = p => p.M(4, 1, [ // hoja sencilla, con vena y tallo
@@ -34,7 +37,7 @@ function ponHojas(n, ck) { // al cargar un nivel
 const sacaHoja = (x, y, id) => { M.ob.push({ k: 'dorada', id, x, y, vy: -3.4, t: -1e6 }); SND.fx('ok'); chispa(x, y - 10, ['#ffe98a', '#ffc21a', '#ffffff'], 18, 3); };
 function tomaHoja(o) {
   SND.fx('esp'); onda(o.x, o.y - 12, 50, '#ffe98a', 20); chispa(o.x, o.y - 12, ['#ffe98a', '#ffc21a', '#ffffff'], 24, 3.4); suma(1000);
-  if (!LOG.h.includes(o.id)) { LOG.h.push(o.id); guardaLog(); logro('hoja'); if (nHojas() >= NIV.length * 3) logro('hojas'); } letra(o.x, o.y - 26, 'HOJA DORADA ' + nHojas(M.id) + ' DE 3', '#ffe98a');
+  if (!LOG.h.includes(o.id)) { LOG.h.push(o.id); revisaRopa(); guardaLog(); logro('hoja'); if (nHojas() >= NIV.length * 3) logro('hojas'); } letra(o.x, o.y - 26, 'HOJA DORADA ' + nHojas(M.id) + ' DE 3', '#ffe98a');
 }
 function pasoHojas() { // agacharse sobre el destello
   for (const s of M.sec) { const q = M.js.some(p => !p.fuera && (M.L.vuela || M.L.gra0 ? Math.hypot(p.x - s.x, p.y - 20 - s.y) < (M.L.gra0 ? 34 : 28) : p.cr && Math.abs(p.x - s.x) < (p.rob ? 28 : p.gi ? 10 * p.gi : corre() ? 26 : 16) && Math.abs(p.y - s.y) < 4)); s.t = q ? s.t + 1 : 0; if (q && s.t % 6 === 0) chispa(s.x, s.y - 2, '#ffe98a', 2, 1.8); if (s.t > (corre() ? 1 : M.L.vuela || M.L.gra0 ? 14 : 36)) { s.ido = 1; sacaHoja(s.x, s.y - 6, s.id); } }
@@ -48,10 +51,10 @@ function pintaHojas(cam) {
 /* anuncio de logro */
 function pintaLogro() {
   const a = AVISOL[0]; if (!a) return; const k = REDUCE ? 1 : Math.min(1, (210 - a.t) / 10, a.t / 10), w = Math.max(150, a.q[1].length * 6 + 48), x = Math.round((V.w - w) / 2), y = Math.round((V.p ? (V.oy ? V.oy + 6 : 28) : 26) - (1 - k) * 60);
-  rr(g, x - 2, y - 2, w + 4, 34, '#ffc21a'); rr(g, x, y, w, 30, PAL.tinta); g.drawImage(obj(a.q[3]), x + 6, y + 2); txt(g, 'LOGRO NUEVO', x + 38, y + 5, '#ffe98a'); txt(g, a.q[1], x + 38, y + 17, '#ffffff');
+  rr(g, x - 2, y - 2, w + 4, 34, '#ffc21a'); rr(g, x, y, w, 30, PAL.tinta); g.drawImage(obj(a.q[3]), x + 6, y + 2); txt(g, a.h || 'LOGRO NUEVO', x + 38, y + 5, '#ffe98a'); txt(g, a.q[1], x + 38, y + 17, '#ffffff');
 }
 /* pantalla de logros: el botón de abajo regresa, las flechas cambian de página */
-const PAGS = () => V.p ? 3 : 2;
+const PAGS = () => V.p ? 4 : 3;
 function logros() {
   cuadros(); V.z = []; J.pag = lim(J.pag || 0, 0, PAGS() - 1); const c = V.w / 2, por = V.p ? 6 : 12, ult = J.pag === PAGS() - 1; txt(g, ult ? 'HOJAS DORADAS' : 'LOGROS', c, 8, ult ? '#ffc21a' : PAL.mag, { a: 'c', e: 2, g: ult ? '#fff6c0' : PAL.lim });
   if (!ult) LOGROS.slice(J.pag * por, J.pag * por + por).forEach(([k, n, d, o], i) => {

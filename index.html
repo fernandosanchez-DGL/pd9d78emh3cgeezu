@@ -85,6 +85,11 @@ body:not([data-v=p]) #b-ini{display:none!important}body[data-v=p] #b-ful{display
 body[data-v=p] #rejilla{display:block;position:absolute;left:24px;bottom:16px;width:50px;height:36px;background:radial-gradient(circle at 5px 5px,var(--sombra) 5px,transparent 5.5px) 0 0/20px 10px repeat-x,linear-gradient(90deg,var(--sombra) 10px,transparent 10px) 0 5px/20px 26px repeat-x,radial-gradient(circle at 5px 5px,var(--sombra) 5px,transparent 5.5px) 0 26px/20px 10px repeat-x;pointer-events:none}
 @media(max-width:374px){body[data-v=p] #tactil{padding:4px 8px 0}body[data-v=p] #acc{zoom:.92}body[data-v=p] #palanca{width:134px;height:134px}body[data-v=p] #palanca i{width:114px;height:114px}body[data-v=p] #barra{padding:0 18px 4px 66px}body[data-v=p] #rejilla{left:14px}}
 @media(min-width:400px) and (min-height:740px){body[data-v=p] #acc{zoom:1.1}body[data-v=p] #palanca{width:160px;height:160px}body[data-v=p] #palanca i{width:138px;height:138px}}
+/* tarjeta para presumir */
+#tarjeta{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:rgba(27,6,51,.94);touch-action:auto}
+#tarjeta img,#tarjeta canvas{min-height:0;flex:0 1 auto;max-width:min(100%,460px);max-height:calc(100dvh - 130px);object-fit:contain;image-rendering:pixelated;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}#tarjeta p{margin:0;min-height:22px;font-size:15px;text-align:center}
+body #tarjeta .bot button.bot,body #tarjeta .bot button{display:block;width:auto!important;min-width:96px;min-height:46px;padding:0 16px!important;font-size:16px;line-height:1.2;color:#fff;background:#54208a!important;box-shadow:0 3px 0 var(--tinta)!important;opacity:1!important}#tarjeta .bot button:first-child{background:#1f7a30!important}
+@media(orientation:landscape) and (max-height:500px){#tarjeta{flex-direction:row}#tarjeta img,#tarjeta canvas{max-height:calc(100dvh - 32px)}#tarjeta .bot{flex-direction:column}#tarjeta p{max-width:130px}}
 </style>
 </head>
 <body data-est="titulo" data-edad="1">
@@ -115,6 +120,7 @@ body[data-v=p] #rejilla{display:block;position:absolute;left:24px;bottom:16px;wi
 <script src="metro.js"></script>
 <script src="jefes.js"></script>
 <script src="tutorial.js"></script>
+<script src="modos.js"></script>
 <script src="juego.js"></script>
 </body>
 </html>

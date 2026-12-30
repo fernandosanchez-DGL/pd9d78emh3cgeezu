@@ -113,10 +113,10 @@ const HID = Object.keys(HEROES);
 const ANG = { f: 0, u: -Math.PI / 2, d: Math.PI / 2, fu: -Math.PI / 4, fd: Math.PI / 4 };
 const HB = { w: 92, h: 88, cx: 40, gy: 84 };
 const HEROC = {}, HOJA = {}, HFR = { idle: 0, run: 2, jump: 10, crouch: 11, fall: 12, hurt: 13 }, HAI = ['f', 'fu', 'u', 'fd', 'd'];
-for (const k of HID) { HOJA[k] = new Image(); HOJA[k].src = 'heroes/' + k + '.png'; } // hojas dibujadas desde el arte oficial: 14 cuadros x 5 direcciones
-function hero(id, pose, f, aim) { // con contorno claro para que no se pierdan en el fondo
-  const k = id + pose + f + aim; if (HEROC[k]) return HEROC[k];
-  const c = document.createElement('canvas'), t = document.createElement('canvas'), H = HOJA[id]; c.width = t.width = HB.w; c.height = t.height = HB.h; if (!H.complete || !H.naturalWidth) return c;
+const TRA = {}, hojaDe = k => { if (!HOJA[k]) { HOJA[k] = new Image(); HOJA[k].src = 'heroes/' + k + '.png'; } return HOJA[k]; }; /* TRA: la ropa que lleva puesta cada quien */ for (const k of HID) { TRA[k] = ''; hojaDe(k); } // hojas dibujadas desde el arte oficial: 14 cuadros x 5 direcciones
+function hero(id, pose, f, aim, ro = TRA[id]) { // con contorno claro para que no se pierdan en el fondo
+  const n = ro ? id + '-' + ro : id, k = n + pose + f + aim; if (HEROC[k]) return HEROC[k];
+  const c = document.createElement('canvas'), t = document.createElement('canvas'), H = hojaDe(n); if (ro && !H.naturalWidth) return hero(id, pose, f, aim, ''); c.width = t.width = HB.w; c.height = t.height = HB.h; if (!H.complete || !H.naturalWidth) return c;
   const b = [H, (HFR[pose] + f) * HB.w, HAI.indexOf(aim) * HB.h, HB.w, HB.h], q = t.getContext('2d'), z = c.getContext('2d'); q.drawImage(...b, 0, 0, HB.w, HB.h); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#e6d4ff'; q.fillRect(0, 0, HB.w, HB.h);
   for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) z.drawImage(t, x, y); z.drawImage(...b, 0, 0, HB.w, HB.h); return HEROC[k] = c;
 }
@@ -331,4 +331,4 @@ const PLAT = [
 ];
 function plataforma(g, n, x, y, w) { rr(g, x, y, w, 9, PAL.tinta); const c = PLAT[n](g, x, y, w); rr(g, x + 5, y + 9, 3, 6, c); rr(g, x + w - 8, y + 9, 3, 6, c); }
 
-const RETR = {}; for (const k of HID) { RETR[k] = new Image(); RETR[k].src = 'retratos/' + k + '.png'; }
+const RETR = {}, RETI = {}, retDe = k => { if (!RETI[k]) { RETI[k] = new Image(); RETI[k].src = 'retratos/' + k + '.png'; } return RETI[k]; }; for (const k of HID) { retDe(k); Object.defineProperty(RETR, k, { enumerable: true, get() { const r = TRA[k] && retDe(k + '-' + TRA[k]); return r && r.naturalWidth ? r : RETI[k]; } }); }

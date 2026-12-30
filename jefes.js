@@ -1,7 +1,7 @@
 /* Operación Pa'llá · reglas de los jefes: dos barras de vida, modo berserker y zona segura. También la curva de dificultad */
 
 /* ---------- curva: cada nivel aprieta un poco más que el anterior ---------- */
-const cur = () => M.n / (NIV.length - 1), apuro = () => .82 + .4 * cur(), duroE = () => .8 + .45 * cur(), veloB = () => (.84 + .26 * cur()) * (M.jefe && M.jefe.bk ? 1.06 : 1);
+const cur = () => M.L.arena ? curA() : M.n / (NIV.length - 1), apuro = () => .82 + .4 * cur(), duroE = () => .8 + .45 * cur(), veloB = () => (.84 + .26 * cur()) * (M.jefe && M.jefe.bk ? 1.06 : 1);
 /* resistencia de cada jefe (suma de sus dos barras), en el orden de los niveles; cambia según la fuerza que llevas: moto, robot, gigante... */
 const VIDAJ = [165, 205, 220, 260, 1120, 340, 1330, 440, 500, 500];
 const velJefe = e => (.84 + .2 * cur() + (e.bk ? .1 + .12 * cur() : 0)) * [.92, 1, 1.06][J.dif];
@@ -12,7 +12,7 @@ const FIJOS = ['impresora', 'semaforo', 'archivero', 'checador', 'torni', 'alarm
 /* ---------- pelea ---------- */
 const GRITO = { despertador: '¡SONÓ LA SEGUNDA ALARMA!', carrusel: '¡YA NO HAY FRENOS!', caseta: '¡TARIFA NOCTURNA!', maquina: '¡PRODUCCIÓN AL TRIPLE!', turno: '¡DOBLE TURNO!', tormenta: '¡AHORA SÍ ES HURACÁN!', torre: '¡CIERRE DE MES!', satelite: '¡TRANSMISIÓN EN VIVO!', cruda: '¡ESTO ES CRUDA DE DOS DÍAS!', lunes: '¡LUNES SIN CAFÉ!' };
 const TFUR = 150;
-function ponVidas(e) { const T = VIDAJ[M.n] * DF().je * (J.duo ? 1.5 : 1); e.hp = e.max = T * .46; e.h2 = T * .54; }
+function ponVidas(e) { const T = (M.L.arena ? vidaA() : VIDAJ[M.n]) * DF().je * (J.duo ? 1.5 : 1); e.hp = e.max = T * .46; e.h2 = T * .54; }
 function iniFuria(e) { // se acabó la primera barra
   Object.assign(e, { bk: 1, tr: TFUR, inm: 1, hp: .1, la: null, br: 0, ang: 0, apa: 0, eco: null, pu: 0, giro: 0, f: 1 }); M.be = []; M.ray = []; M.zs = null; M.en.forEach(q => { q.muerto = 1; explota(q.x, q.y - 14, 14); }); M.js.forEach(p => { p.inv = Math.max(p.inv, TFUR + 40); }); M.pausaT = 8; M.sac = 8; SND.musica(null); SND.fx('boom');
 }
