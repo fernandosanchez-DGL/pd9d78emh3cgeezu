@@ -13,7 +13,7 @@ function pintaCorte() { // franja con la cara y el nombre del ataque
 }
 const sueloX = (p, dx) => lim(p.x + dx, M.cam + 26, M.cam + W - 26);
 function lanzaEsp(p) {
-  if (p.id === 'dana') (M.esps = M.esps || []).push({ k: 'bocinas', p, t: 0, y: M.L.gra0 ? GY : M.L.drag ? dorso0(p.x) : p.suelo ? p.y : GY, xs: [sueloX(p, -62), sueloX(p, 62)], v: p.mon && M.via ? M.via.x : null });
+  if (p.id === 'dana') (M.esps = M.esps || []).push({ k: 'bocinas', p, t: 0, y: M.L.gra0 ? GY : p.suelo ? p.y : GY, xs: [sueloX(p, -62), sueloX(p, 62)], v: p.mon && M.via ? M.via.x : null });
   if (p.id === 'pug') { p.act = 86; SND.fx('carga'); }
   if (p.id === 'gomini') { M.bl.push({ k: 'portal', x: lim(p.x + p.dir * 100, M.cam + 50, M.cam + W - 50), y: M.L.vuela || M.L.gra0 ? p.y - 20 : Math.min(p.y - 46, GY - 50), vx: p.dir * .25, vy: 0, t: 160, d: .22, r: 34, per: 1, p }); SND.fx('portal'); }
   if (p.id === 'copi') { p.auto = 120; p.inv = Math.max(p.inv, 150); p.act = 0; SND.fx('motor'); chispa(p.x, p.y, ['#ffffff', '#fff0d0', '#ff9626'], 16, 3); }
@@ -53,7 +53,7 @@ function pintaPortal(b, x, y) {
 function cierraPortal(b) { explota(b.x, b.y, 56, [PAL.lima, '#ffffff', '#ffd24a']); for (let i = 0; i < 3; i++) onda(b.x, b.y, 70 + i * 45, [PAL.lima, '#ffffff', '#ffd24a'][i], 18 + i * 6); M.flash = 5; M.be = M.be.filter(q => Math.hypot(q.x - b.x, q.y - b.y) > 100); objetivos().forEach(q => { const [x, y, w, h] = caja(q); if (Math.hypot(lim(b.x, x, x + w) - b.x, lim(b.y, y, y + h) - b.y) < 78) hiere(q, 5); }); }
 /* auto de Chibi-Gomi */
 function actAuto(p, c) { // sustituye al movimiento normal
-  p.auto--; p.aim = 'f'; p.cr = false; if (p.auto < 2 && !M.L.vuela && !M.L.gra0 && !M.L.drag && !haySuelo(p.x) && !(M.via && M.via.on)) p.auto = 2; p.inv = Math.max(p.inv, 40);
+  p.auto--; p.aim = 'f'; p.cr = false; if (p.auto < 2 && !M.L.vuela && !M.L.gra0 && !haySuelo(p.x) && !(M.via && M.via.on)) p.auto = 2; p.inv = Math.max(p.inv, 40);
   if (p.x <= M.cam + 14 && p.dir < 0 || p.x >= M.cam + W - 16 && p.dir > 0 || M.via && p.mon && (p.x >= M.via.x + M.via.w - 10 && p.dir > 0 || p.x <= M.via.x + 10 && p.dir < 0)) { p.dir *= -1; p.vx = 0; SND.fx('golpe'); M.sac = 4; }
   p.vx += (p.dir * 5.2 - p.vx) * .16; p.fr += .5; M.sac = Math.max(M.sac, 1);
   if (p.auto % 2 === 0) M.fx.push({ x: p.x - p.dir * 34, y: p.y - rnd(4, 12), vx: -p.dir * rnd(.5, 2), vy: rnd(-.6, 0), t: 20, T: 20, bola: rnd(3, 6), c: p.auto % 4 ? '#ffffff' : '#ffb95a', g: 0 }); if (p.auto % 24 === 0) SND.fx('motor');

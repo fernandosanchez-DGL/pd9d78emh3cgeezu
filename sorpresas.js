@@ -10,7 +10,7 @@ function pasoNuevo(e, dx, ver, dif) {
   if (e.t === 'sombrilla') { const c = e.t0 % 220; e.inm = c >= 100 && c < 165 ? 1 : 0; if (c === 185 && ver) { SND.fx('disparo'); for (let i = 0; i < 5; i++) tiro(e.x + e.dir * 12, e.y - 30, e.dir * (1 + i * .55), -3.4 + i * .5, 'grano', { g: .1, r: 3 }); } return c < 100 ? .85 * dif : 0; }
   if (e.t === 'mareo') { if (e.suelo && e.t0 % 70 === 0) e.vy = -5.4; return 1 * dif; }
   if (e.t === 'mareito') { if (e.suelo && e.t0 % 26 === 0) e.vy = -4.6; return 1.7 * dif; }
-  if (e.t === 'checador') { const m = ENE.checador.hp * DF().en * .5; if (!e.sin && e.hp <= m) { e.sin = 1; e.vy = -4; letra(e.x, e.y - 60, '¡SE ENOJÓ!', PAL.lim); SND.fx('sello'); M.fx.push({ x: e.x, y: e.y - 50, vx: rnd(-2, 2), vy: -5, t: 60, c: '#cfd8e6', s: 9, g: .2 }); } return (e.sin ? 1.9 : .8) * dif; }
+  if (e.t === 'checador') { const m = ENE.checador.hp * DF().en * duroE() * .5; if (!e.sin && e.hp <= m) { e.sin = 1; e.vy = -4; letra(e.x, e.y - 60, '¡SE ENOJÓ!', PAL.lim); SND.fx('sello'); M.fx.push({ x: e.x, y: e.y - 50, vx: rnd(-2, 2), vy: -5, t: 60, c: '#cfd8e6', s: 9, g: .2 }); } return (e.sin ? 1.9 : .8) * dif; }
   if (e.t === 'maleta') { if (e.suelo && e.t0 % 105 === 0 && ver) { e.vy = -7.6; e.sx = lim(dx / 48, -2.6, 2.6); SND.fx('salto'); } return 0; }
 }
 function caeNueva(e) { M.sac = Math.max(M.sac, 4); SND.fx('sello'); chispa(e.x, e.y, ['#f0a82a', '#fff4dc'], 10, 3); for (const [a, b] of [[-2.2, -2.6], [-1, -3.6], [1, -3.6], [2.2, -2.6]]) tiro(e.x, e.y - 20, a, b, 'hoja', { g: .1, r: 4 }); }
@@ -97,7 +97,7 @@ function ambiente() {
   if (n === 3) { if (A.t % 260 === 40) for (let i = 0; i < 3; i++) A.a.push({ k: 'ave', x: W + 20 + i * 22, y: 50 + r() * 50, vx: -1.5, c: ['#ff4f4a', '#22b8e0', '#ffb02a'][i] }); if (A.t % 30 === 0) A.a.push({ k: 'petalo', x: r() * W + 60, y: -6, c: r() > .5 ? '#ff9ab8' : '#ffe27a' }); }
   if (n === 4) { if (A.t % 60 === 0) A.a.push({ k: 'vapor', x: r() * W, y: 200, t: 80 }); }
   if (n === 5) { if (A.t % 300 === 60) for (let i = 0; i < 4; i++) A.a.push({ k: 'ave', x: W + 20 + i * 18, y: 60 + r() * 90, vx: -2, c: '#fff4dc' }); }
-  if (n === 9 && A.t % 80 === 0) A.a.push({ k: 'fuego', x: 40 + r() * 400, y: 30 + r() * 70, t: 60, c: ['#ffd24a', '#ff4f8a', '#22c8d8', '#7CFF3A'][r() * 4 | 0] });
+  if (n === 9 && !M.tun && A.t % 150 === 0) A.a.push({ k: 'fuego', x: 40 + r() * 400, y: 30 + r() * 70, t: 60, c: ['#ffd24a', '#ff4f8a', '#22c8d8', '#7CFF3A'][r() * 4 | 0] });
   if ((n === 6 || n === 7) && A.t % 330 === 60) for (let i = 0; i < 3; i++) A.a.push({ k: 'ave', x: W + 20 + i * 18, y: 40 + r() * 60, vx: -1.8, c: '#ffffff' });
   for (const a of A.a) { if (a.vx) a.x += a.vx; if (a.t) a.t--; if (a.k === 'vapor') a.y -= .8; if (a.k === 'cubo') { a.v += .06; a.y += a.v; } if (a.k === 'petalo') { a.y += .7; a.x += Math.sin(a.y / 16) - .5; } if (a.t === 0 || a.x < -120 || a.x > W + 120 || a.y > 230) a.z = 1; } if (A.t % 20 === 0) A.a = A.a.filter(a => !a.z);
 }

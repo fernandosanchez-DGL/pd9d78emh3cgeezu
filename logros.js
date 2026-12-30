@@ -37,7 +37,7 @@ function tomaHoja(o) {
   if (!LOG.h.includes(o.id)) { LOG.h.push(o.id); guardaLog(); logro('hoja'); if (nHojas() >= NIV.length * 3) logro('hojas'); } letra(o.x, o.y - 26, 'HOJA DORADA ' + nHojas(M.id) + ' DE 3', '#ffe98a');
 }
 function pasoHojas() { // agacharse sobre el destello
-  for (const s of M.sec) { const q = M.js.some(p => !p.fuera && (M.L.vuela || M.L.gra0 ? Math.hypot(p.x - s.x, p.y - 20 - s.y) < (M.L.gra0 ? 34 : 28) : p.cr && Math.abs(p.x - s.x) < (p.rob ? 28 : p.gi ? 10 * p.gi : corre() ? 26 : 16) && Math.abs(p.y - s.y) < (M.L.drag ? 34 : 4))); s.t = q ? s.t + 1 : 0; if (q && s.t % 6 === 0) chispa(s.x, s.y - 2, '#ffe98a', 2, 1.8); if (s.t > (corre() ? 1 : M.L.vuela || M.L.gra0 ? 14 : 36)) { s.ido = 1; sacaHoja(s.x, s.y - 6, s.id); } }
+  for (const s of M.sec) { const q = M.js.some(p => !p.fuera && (M.L.vuela || M.L.gra0 ? Math.hypot(p.x - s.x, p.y - 20 - s.y) < (M.L.gra0 ? 34 : 28) : p.cr && Math.abs(p.x - s.x) < (p.rob ? 28 : p.gi ? 10 * p.gi : corre() ? 26 : 16) && Math.abs(p.y - s.y) < 4)); s.t = q ? s.t + 1 : 0; if (q && s.t % 6 === 0) chispa(s.x, s.y - 2, '#ffe98a', 2, 1.8); if (s.t > (corre() ? 1 : M.L.vuela || M.L.gra0 ? 14 : 36)) { s.ido = 1; sacaHoja(s.x, s.y - 6, s.id); } }
   M.sec = M.sec.filter(s => !s.ido);
 }
 function pintaHojas(cam) {
