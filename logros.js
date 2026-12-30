@@ -5,15 +5,17 @@ const LOGROS = [ // clave, nombre, cómo se gana, dibujo
   ['broco', 'TRES DE UN JALÓN', 'ELIMINA A 3 CON UN SOLO BRÓCOLI', 'broco'], ['mesa', 'MESA SERVIDA', 'RESCATA LA COMIDA DE UN NIVEL', 'taco'],
   ['banq', 'BANQUETE', 'RESCATA TODA LA COMIDA DEL JUEGO', 'hamb'], ['fin', "LLEGUÉ PA'LLÁ", 'TERMINA EL JUEGO', 'refres'],
   ['pica', 'AGUANTO EL PICANTE', 'TERMINA EL JUEGO EN PICANTE', 'chile'], ['equipo', 'EQUIPO COMPLETO', 'TERMÍNALO CON LOS 4 PERSONAJES', 'pizza'],
-  ['hoja', 'BUEN OJO', 'ENCUENTRA UNA HOJA DORADA', 'maceta'], ['hojas', 'NADA SE ME VA', 'ENCUENTRA LAS 12 HOJAS DORADAS', 'dorada']
+  ['hoja', 'BUEN OJO', 'ENCUENTRA UNA HOJA DORADA', 'maceta'], ['hojas', 'NADA SE ME VA', 'HALLA TODAS LAS HOJAS DORADAS', 'dorada']
 ];
 /* por nivel: una flota muy alto, otra está en una maceta y otra bajo un destello del piso */
 const HOJAS = [
   [[3124, 42], [1625, GY], [2553, 128]],
   [[1010, 52], [1375, GY], [3752, 130]],
   [[1640, 50], [2510, GY], [964, 126]],
-  [[826, 50], [1235, GY], [3942, 126]]
-];
+  [[826, 50], [1235, GY], [3942, 126]],
+  [[3180, 56], [2140, GY], [4130, GY]],
+  [[2250, 62], [3440, 214], [4990, 120]]
+]; // van por id de nivel, no por orden
 const LOG = { l: [], h: [], p: [] }; try { const d = JSON.parse(localStorage.getItem('palla-logros')); for (const k in LOG) if (d && Array.isArray(d[k])) LOG[k] = d[k].filter(q => typeof q === 'string'); } catch (e) { }
 const guardaLog = () => { try { localStorage.setItem('palla-logros', JSON.stringify(LOG)); } catch (e) { } };
 const AVISOL = [], tengo = k => LOG.l.includes(k), nHojas = n => LOG.h.filter(q => n === undefined || q[0] === String(n)).length;
@@ -27,15 +29,15 @@ COMIDA.maceta = p => { for (const [x, y, a] of [[6, 5, 4], [13, 3, 4.6], [20, 5,
 FIJA.maceta = 1;
 
 function ponHojas(n, ck) { // al cargar un nivel
-  M.sec = []; M.limpio = !ck; HOJAS[n].forEach(([x, y], i) => { const id = n + '-' + i; if (ck && x <= ck.x + 40) return; if (i === 0) M.ob.push({ k: 'dorada', id, x, y, fijo: 1, t: 0 }); if (i === 1) M.ob.push({ k: 'maceta', id, x, y, hp: 3, fijo: 1, t: 0 }); if (i === 2) M.sec.push({ id, x, y, t: 0 }); });
+  M.sec = []; M.limpio = !ck; HOJAS[M.id].forEach(([x, y], i) => { const id = M.id + '-' + i; if (ck && x <= ck.x + 40) return; if (i === 0) M.ob.push({ k: 'dorada', id, x, y, fijo: 1, t: 0 }); if (i === 1) M.ob.push({ k: 'maceta', id, x, y, hp: 3, fijo: 1, t: 0 }); if (i === 2) M.sec.push({ id, x, y, t: 0 }); });
 }
 const sacaHoja = (x, y, id) => { M.ob.push({ k: 'dorada', id, x, y, vy: -3.4, t: -1e6 }); SND.fx('ok'); chispa(x, y - 10, ['#ffe98a', '#ffc21a', '#ffffff'], 18, 3); };
 function tomaHoja(o) {
   SND.fx('esp'); onda(o.x, o.y - 12, 50, '#ffe98a', 20); chispa(o.x, o.y - 12, ['#ffe98a', '#ffc21a', '#ffffff'], 24, 3.4); suma(1000);
-  if (!LOG.h.includes(o.id)) { LOG.h.push(o.id); guardaLog(); logro('hoja'); if (nHojas() >= 12) logro('hojas'); } letra(o.x, o.y - 26, 'HOJA DORADA ' + nHojas(M.n) + ' DE 3', '#ffe98a');
+  if (!LOG.h.includes(o.id)) { LOG.h.push(o.id); guardaLog(); logro('hoja'); if (nHojas() >= NIV.length * 3) logro('hojas'); } letra(o.x, o.y - 26, 'HOJA DORADA ' + nHojas(M.id) + ' DE 3', '#ffe98a');
 }
 function pasoHojas() { // agacharse sobre el destello
-  for (const s of M.sec) { const q = M.js.some(p => !p.fuera && p.cr && Math.abs(p.x - s.x) < 16 && Math.abs(p.y - s.y) < 4); s.t = q ? s.t + 1 : 0; if (q && s.t % 6 === 0) chispa(s.x, s.y - 2, '#ffe98a', 2, 1.8); if (s.t > 36) { s.ido = 1; sacaHoja(s.x, s.y - 6, s.id); } }
+  for (const s of M.sec) { const q = M.js.some(p => !p.fuera && (M.L.vuela ? Math.hypot(p.x - s.x, p.y - 20 - s.y) < 28 : p.cr && Math.abs(p.x - s.x) < (p.rob ? 28 : 16) && Math.abs(p.y - s.y) < 4)); s.t = q ? s.t + 1 : 0; if (q && s.t % 6 === 0) chispa(s.x, s.y - 2, '#ffe98a', 2, 1.8); if (s.t > (M.L.vuela ? 14 : 36)) { s.ido = 1; sacaHoja(s.x, s.y - 6, s.id); } }
   M.sec = M.sec.filter(s => !s.ido);
 }
 function pintaHojas(cam) {
@@ -57,8 +59,8 @@ function logros() {
     if (s) g.drawImage(obj(o), x + 4, y + 2); else { rr(g, x + 5, y + 4, 22, 21, '#32145a'); txt(g, '?', x + 16, y + 11, '#a88ac8', { a: 'c' }); } txt(g, n, x + 32, y + 5, s ? '#ffe98a' : '#d8c0f0'); txt(g, d, x + 32, y + 17, s ? '#ffffff' : '#b89ad8');
   });
   else {
-    NIV.forEach((L, n) => { const w = V.p ? 254 : 300, x = Math.round(c - w / 2), y = 29 + n * 32, s = nHojas(n) === 3; rr(g, x, y, w, 29, s ? '#ffc21a' : PAL.tinta); rr(g, x + 1, y + 1, w - 2, 27, s ? '#4a1a7a' : '#1f0a3c'); txt(g, L.n, x + 10, y + 11, s ? '#ffe98a' : '#ffffff'); for (let i = 0; i < 3; i++) { const X = x + w - 92 + i * 29; if (LOG.h.includes(n + '-' + i)) g.drawImage(obj('dorada'), X, y + 1); else { rr(g, X + 3, y + 5, 20, 19, '#32145a'); txt(g, '?', X + 13, y + 11, '#a88ac8', { a: 'c' }); } } });
-    ['UNA FLOTA MUY ALTO. OTRA, EN UNA MACETA.', 'LA ÚLTIMA: AGÁCHATE DONDE BRILLA EL PISO.', 'CON LAS 12, EMPIEZAS CON OTRO ESPECIAL.'].forEach((l, i) => txt(g, l, c, 164 + i * 14, i === 2 ? PAL.lima : '#ffffff', { a: 'c' }));
+    const co = Math.ceil(NIV.length / 2), al = V.p ? 21 : 26; NIV.forEach((L, i0) => { const n = L.id, w = V.p ? 254 : 234, x = V.p ? 8 : 4 + (i0 / co | 0) * 238, y = 29 + (V.p ? i0 : i0 % co) * al, s = nHojas(n) === 3; rr(g, x, y, w, al - 2, s ? '#ffc21a' : PAL.tinta); rr(g, x + 1, y + 1, w - 2, al - 4, s ? '#4a1a7a' : '#1f0a3c'); txt(g, (i0 + 1) + ' ' + L.n, x + 8, y + (al >> 1) - 5, s ? '#ffe98a' : '#ffffff'); for (let i = 0; i < 3; i++) { const X = x + w - 66 + i * 21; if (LOG.h.includes(n + '-' + i)) g.drawImage(obj('dorada'), X, y + (al - 20 >> 1), 18, 18); else { rr(g, X + 1, y + 3, 16, al - 8, '#32145a'); txt(g, '?', X + 9, y + (al >> 1) - 5, '#a88ac8', { a: 'c' }); } } });
+    ['UNA FLOTA MUY ALTO. OTRA, EN UNA MACETA.', 'LA ÚLTIMA BRILLA: AGÁCHATE O QUÉDATE AHÍ.', 'CON 12 HOJAS, EMPIEZAS CON OTRO ESPECIAL.'].forEach((l, i) => txt(g, l, c, 164 + i * 14, i === 2 ? PAL.lima : '#ffffff', { a: 'c' }));
   }
   const y = V.h - 27; [[c - 50, 100, 'VOLVER', PAL.mag], [c - 96, 38, '<', '#54208a'], [c + 58, 38, '>', '#54208a']].forEach(([x, w, t, k]) => { rr(g, x - 1, y - 1, w + 2, 22, PAL.tinta); rr(g, x, y, w, 20, k); txt(g, t, x + w / 2, y + 7, '#ffffff', { a: 'c' }); V.z.push([x, y, w, 20]); });
   txt(g, (J.pag + 1) + '/' + PAGS(), c + 100, y + 7, '#d8b0f0');

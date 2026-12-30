@@ -82,7 +82,7 @@ const FIJA = { caja: 1, pirot: 1, jaula: 1 }, dura = o => FIJA[o.k] && !o.ido;
 function abre(o, p) {
   o.ido = 1; if (o.k === 'caja') { explota(o.x, o.y - 10, 14, ['#c9803a', '#7a3a10']); suelta(o.x, o.y - 8, azarPremio()); return; }
   if (o.k === 'maceta') { explota(o.x, o.y - 10, 14, ['#c8562a', '#2f9a4a']); sacaHoja(o.x, o.y - 8, o.id); return; }
-  if (o.k === 'jaula') { J.res = (J.res || 0) + 1; (J.ra = J.ra || new Set()).add(M.n + ':' + o.x); { const de = n => [...J.ra].filter(q => +q.split(':')[0] === n).length; if (de(M.n) >= M.L.ob.filter(q => q[2] === 'jaula').length) logro('mesa'); if (J.ra.size >= JAULAS) logro('banq'); } explota(o.x, o.y - 12, 16, ['#cfd8e6', '#ffffff', PAL.lima]); SND.fx('ok'); suma(300); letra(o.x, o.y - 48, '¡LIBRE!', PAL.lima); suelta(o.x, o.y - 10, o.c); return; }
+  if (o.k === 'jaula') { J.res = (J.res || 0) + 1; (J.ra = J.ra || new Set()).add(M.id + ':' + o.x); { const de = n => [...J.ra].filter(q => +q.split(':')[0] === n).length; if (de(M.id) >= M.L.ob.filter(q => q[2] === 'jaula').length) logro('mesa'); if (J.ra.size >= JAULAS) logro('banq'); } explota(o.x, o.y - 12, 16, ['#cfd8e6', '#ffffff', PAL.lima]); SND.fx('ok'); suma(300); letra(o.x, o.y - 48, '¡LIBRE!', PAL.lima); suelta(o.x, o.y - 10, o.c); return; }
   explota(o.x, o.y - 12, 34); letra(o.x, o.y - 44, '¡COHETONES!', PAL.lim); for (let i = 0; i < 8; i++) M.bl.push({ k: 'cohete', x: o.x, y: o.y - 20, vx: (i - 3.5) * 1.1, vy: -4 - i % 3, g: .1, guia: 1, d: 4, r: 6, t: 48 + i * 5, exp: 34, p });
 }
 
@@ -90,11 +90,13 @@ function pintaJaula(o, cam) { const x = Math.round(o.x - cam), y = o.y; txt(g, M
 
 /* ---------- ambiente (detrás del velo, para no estorbar) ---------- */
 function ambiente() {
-  const A = M.amb, r = Math.random, n = M.n; A.t++;
+  const A = M.amb, r = Math.random, n = M.id; A.t++;
   if (n === 0) { if (A.t % 520 === 60) A.a.push({ k: 'combi', x: -90, vx: 2.1, c: r() * 3 | 0 }); if (A.t % 700 === 300) A.a.push({ k: 'gato', x: W + 20, vx: -.8 }); }
   if (n === 1) { if (A.t % 95 === 0) A.a.push({ k: 'fuego', x: 40 + r() * 400, y: 36 + r() * 60, t: 60, c: ['#ffd24a', '#ff4f8a', '#22c8d8', '#7CFF3A'][r() * 4 | 0] }); if (A.t % 400 === 120) A.a.push({ k: 'ave', x: -20, y: 40 + r() * 40, vx: 1.1, c: '#fff4dc' }); }
   if (n === 2) { if (A.t % 46 === 0) A.a.push({ k: 'vapor', x: r() * W, y: 190, t: 80 }); if (A.t % 34 === 0) A.a.push({ k: 'cubo', x: r() * W, y: -10, v: 0, c: ['#ff4f8a', '#ff8a1f', '#5ad83a', '#22b8e0', '#f0d02a'][r() * 5 | 0] }); }
   if (n === 3) { if (A.t % 260 === 40) for (let i = 0; i < 3; i++) A.a.push({ k: 'ave', x: W + 20 + i * 22, y: 50 + r() * 50, vx: -1.5, c: ['#ff4f4a', '#22b8e0', '#ffb02a'][i] }); if (A.t % 30 === 0) A.a.push({ k: 'petalo', x: r() * W + 60, y: -6, c: r() > .5 ? '#ff9ab8' : '#ffe27a' }); }
+  if (n === 4) { if (A.t % 60 === 0) A.a.push({ k: 'vapor', x: r() * W, y: 200, t: 80 }); }
+  if (n === 5) { if (A.t % 300 === 60) for (let i = 0; i < 4; i++) A.a.push({ k: 'ave', x: W + 20 + i * 18, y: 60 + r() * 90, vx: -2, c: '#fff4dc' }); }
   for (const a of A.a) { if (a.vx) a.x += a.vx; if (a.t) a.t--; if (a.k === 'vapor') a.y -= .8; if (a.k === 'cubo') { a.v += .06; a.y += a.v; } if (a.k === 'petalo') { a.y += .7; a.x += Math.sin(a.y / 16) - .5; } if (a.t === 0 || a.x < -120 || a.x > W + 120 || a.y > 230) a.z = 1; } if (A.t % 20 === 0) A.a = A.a.filter(a => !a.z);
 }
 function pintaAmbiente() {

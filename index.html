@@ -35,7 +35,7 @@ kbd{font:inherit;color:var(--tinta);background:var(--lima);padding:0 6px;box-sha
 @media(pointer:coarse) and (orientation:landscape){#marco{position:relative;padding:0;gap:0}#juego{width:min(100vw,calc(100dvh*16/9));box-shadow:none}
  #tactil{position:absolute;inset:auto 0 0 0;padding:0 max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));opacity:.72;pointer-events:none}#tactil>*{pointer-events:auto}
  body:not([data-est=juego]) #tactil{display:none}
- #barra{position:absolute;top:4px;left:0;right:0;margin:0}.bot button{min-height:44px;opacity:.75;font-size:13px}body[data-est=juego] #b-son,body[data-est=juego] #b-ful{display:none}
+ #barra{position:absolute;top:4px;left:0;right:0;margin:0}.bot button{min-height:44px;opacity:.75;font-size:13px}body[data-est=juego] #b-son,body[data-est=juego] #b-ful,body[data-est=logros]:not([data-v=p]) #b-son,body[data-est=logros]:not([data-v=p]) #b-ful{display:none}
  body:not([data-est=juego]) #barra{left:4px;right:auto;width:78px}body:not([data-est=juego]) .bot button{width:78px;padding:4px;opacity:1;line-height:1.1}body:not([data-est=juego]):not([data-est=pausa]) #b-pau{display:none}}
 #edad{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding:20px;background:var(--noche);text-align:center;overflow:auto}
 body[data-edad] #edad{display:grid}body[data-edad] #marco{visibility:hidden}
@@ -109,6 +109,7 @@ body[data-v=p] #rejilla{display:block;position:absolute;left:24px;bottom:16px;wi
 <script src="malavibra.js"></script>
 <script src="especiales.js"></script>
 <script src="logros.js"></script>
+<script src="vehiculos.js"></script>
 <script src="tutorial.js"></script>
 <script src="juego.js"></script>
 </body>

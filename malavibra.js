@@ -66,7 +66,7 @@ function ponJaulas(N) { // la Mala Vibra encerró la comida
   const C = [['hamb', 'dona', 'refres', 'pizza', 'rafaga'], ['pizza', 'refres', 'dona', 'hamb', 'chile'], ['dona', 'pizza', 'hamb', 'refres', 'rafaga'], ['refres', 'hamb', 'pizza', 'dona', 'chile']], X = [[330, 1330, 1900, 2590, 3400], [300, 1130, 1840, 3850, 4180], [330, 1080, 1800, 2420, 3440], [300, 1200, 1890, 3680, 4180]];
   N.forEach((L, n) => X[n].forEach((x, i) => { while (!L.suelo.some(([a, b]) => x > a + 20 && x < b - 20) || L.ob.some(o => o[1] > 200 && Math.abs(o[0] - x) < 30)) x += 10; L.ob.push([x, 226, 'jaula', C[n][i]]); }));
 }
-const JAULAS = 20;
+let JAULAS = 20; // se cuenta al armar los niveles
 function pintaComida(k, x, y) { g.drawImage(obj(k), x, y); }
 function balaVibra(b, x, y) { // devuelve si la dibujó
   const T = PAL.tinta, c = b.k, gira = a => { g.save(); g.translate(x, y); g.rotate(a); };
