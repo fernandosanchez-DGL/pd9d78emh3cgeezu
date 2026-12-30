@@ -85,6 +85,35 @@ body:not([data-v=p]) #b-ini{display:none!important}body[data-v=p] #b-ful{display
 body[data-v=p] #rejilla{display:block;position:absolute;left:24px;bottom:16px;width:50px;height:36px;background:radial-gradient(circle at 5px 5px,var(--sombra) 5px,transparent 5.5px) 0 0/20px 10px repeat-x,linear-gradient(90deg,var(--sombra) 10px,transparent 10px) 0 5px/20px 26px repeat-x,radial-gradient(circle at 5px 5px,var(--sombra) 5px,transparent 5.5px) 0 26px/20px 10px repeat-x;pointer-events:none}
 @media(max-width:374px){body[data-v=p] #tactil{padding:4px 8px 0}body[data-v=p] #acc{zoom:.92}body[data-v=p] #palanca{width:134px;height:134px}body[data-v=p] #palanca i{width:114px;height:114px}body[data-v=p] #barra{padding:0 18px 4px 66px}body[data-v=p] #rejilla{left:14px}}
 @media(min-width:400px) and (min-height:740px){body[data-v=p] #acc{zoom:1.1}body[data-v=p] #palanca{width:160px;height:160px}body[data-v=p] #palanca i{width:138px;height:138px}}
+/* celular acostado: consola con los controles a los lados, sin tapar el juego */
+@media(pointer:coarse) and (orientation:landscape){
+ body[data-v=h]{--pn:116px;--casco:#7434b8;--sombra:#4a1a80;--luz:#a868ea}
+ body[data-v=h]:is([data-est=juego],[data-est=pausa]),body[data-v=h]:is([data-est=juego],[data-est=pausa]) #marco{background:var(--casco);overflow:hidden}
+ body[data-v=h]:is([data-est=juego],[data-est=pausa]) #juego{width:max(min(400px,100%),min(100dvh*16/9 - 14px,100% - var(--pn)*2 - 16px));box-shadow:0 0 0 6px var(--tinta),0 0 0 8px var(--luz)}
+ body[data-v=h]:is([data-est=juego],[data-est=pausa]) #tactil{display:flex;inset:0;padding:0;opacity:1;align-items:flex-end}
+ body[data-v=h][data-est=pausa] #tactil :is(#palanca,#acc){pointer-events:none;opacity:.5}body[data-v=h][data-est=pausa] #b-pau .largo{display:none}body[data-v=h][data-est=pausa] #b-pau .corto{display:inline}
+ body[data-v=h] #palanca{position:absolute;left:3px;bottom:44px;width:114px;height:114px;border-radius:24px;background:#6529a4;box-shadow:inset 0 0 0 3px var(--luz),inset 0 5px 0 3px var(--sombra)}
+ body[data-v=h] #palanca i{width:98px;height:98px;border-radius:0;background:none;box-shadow:none;transform:perspective(300px) rotateY(calc(var(--dx,0)*16deg)) rotateX(calc(var(--dy,0)*-16deg))}
+ body[data-v=h] #palanca svg{display:block;width:100%;height:100%}
+ body[data-v=h] #acc{position:absolute;right:2px;bottom:32px;width:114px;height:156px}
+ body[data-v=h] #acc::before{content:'';position:absolute;left:-5px;top:14px;width:126px;height:72px;border-radius:36px;transform:rotate(-37deg);background:#6529a4;box-shadow:inset 0 0 0 3px var(--luz),inset 0 5px 0 3px var(--sombra);pointer-events:none}
+ body[data-v=h] #acc button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;right:auto;bottom:auto;width:56px;height:56px;padding:0 0 4px;font-size:12px;line-height:1}
+ body[data-v=h] #acc b{display:block;font:900 21px/1 Arial,Helvetica,sans-serif}
+ body[data-v=h] #acc canvas{display:block;width:22px;height:22px;image-rendering:pixelated}
+ body[data-v=h] #acc [data-a=fu]{left:57px;top:0}
+ body[data-v=h] #acc [data-a=sa]{left:0;top:44px}
+ body[data-v=h] #acc :is([data-a=gr],[data-a=es]){width:50px;height:50px;gap:0;font-size:11px;color:#fff;background:#2b1546;box-shadow:inset 0 -4px 0 #12032a,0 0 0 3px var(--luz)}
+ body[data-v=h] #acc [data-a=gr]{left:16px;top:106px}
+ body[data-v=h] #acc [data-a=es]{left:63px;top:70px}
+ body[data-v=h] #acc button:active{translate:0 2px}
+ body[data-v=h][data-est=juego] #barra{left:0;right:auto;top:6px;width:var(--pn);z-index:1}
+ body[data-v=h][data-est=juego] #b-pau{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:72px;min-height:48px;padding:12px 4px 0;background:none;box-shadow:none;opacity:1;color:#fff}
+ body[data-v=h][data-est=juego] #b-pau::before{content:'';width:46px;height:12px;border-radius:7px;background:var(--tinta);box-shadow:0 0 0 3px #5f279c,inset 0 2px 0 #54308a;transform:rotate(-28deg)}
+ body[data-v=h]:is([data-est=juego],[data-est=pausa]) #marca{display:block;position:absolute;right:6px;top:8px;width:104px;height:74px}
+}
+@media(pointer:coarse) and (orientation:landscape) and (min-width:840px){body[data-v=h]{--pn:130px}body[data-v=h] :is(#palanca,#acc){zoom:1.12}}
+@media(pointer:coarse) and (orientation:landscape) and (min-width:1000px){body[data-v=h]{--pn:156px}body[data-v=h] :is(#palanca,#acc){zoom:1.34}}
+@media(pointer:coarse) and (orientation:landscape) and (max-width:640px){body[data-v=h]{--pn:84px}body[data-v=h] :is(#palanca,#acc){zoom:.86;opacity:.9}body[data-v=h] #tactil #marca{width:74px;right:4px;height:56px}}
 /* tarjeta para presumir */
 #tarjeta{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:rgba(27,6,51,.94);touch-action:auto}
 #tarjeta img,#tarjeta canvas{min-height:0;flex:0 1 auto;max-width:min(100%,460px);max-height:calc(100dvh - 130px);object-fit:contain;image-rendering:pixelated;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}#tarjeta p{margin:0;min-height:22px;font-size:15px;text-align:center}
