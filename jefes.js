@@ -7,6 +7,9 @@ const VIDAJ = [165, 205, 220, 260, 1120, 340, 1330, 440, 500, 500];
 const velJefe = e => (.84 + .2 * cur() + (e.bk ? .1 + .12 * cur() : 0)) * [.92, 1, 1.06][J.dif];
 /* gente por nivel: quita uno de cada tantos al principio y agrega al final */
 function gente(cola, n) { const D = [-4, -5, 0, 0, 0, 9, 7, 6, 5, 4][n] || 0; if (D < 0) return cola.filter((q, i) => i % -D !== -D - 1); if (!D) return cola; return cola.flatMap((q, i) => i % D === D - 1 && !FIJOS.includes(q.t) && ENE[q.t].hp < 12 ? [q, { ...q, x: q.x + 34 }] : [q]); }
+/* entre dos: uno de cada tres enemigos ligeros llega acompañado y cada oleada trae uno más */
+const ligero = t => !FIJOS.includes(t) && ENE[t].hp < 12;
+function masGente() { let k = 0; M.cola = M.cola.flatMap(q => ligero(q.t) && ++k % 3 === 0 ? [q, { ...q, x: q.x + 34 }] : [q]); M.zo = M.zo.map(([x, o]) => [x, o.map(w => { const t = w.find(ligero); return t ? [...w, t] : w; })]); }
 const FIJOS = ['impresora', 'semaforo', 'archivero', 'checador', 'torni', 'alarma', 'camion'];
 
 /* ---------- pelea ---------- */

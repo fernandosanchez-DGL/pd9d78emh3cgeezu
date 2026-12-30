@@ -113,6 +113,7 @@ function cargaNivel(n, ck) {
   if (J.dif === 0) M.cola = M.cola.filter((q, i) => i % 4 !== 3 || !suelto(q.t));
   if (J.dif === 2) M.cola = M.cola.flatMap((q, i) => i % 5 === 1 && suelto(q.t) ? [q, { ...q, x: q.x + 30 }] : [q]);
   M.zo = L.zo.map(([x, o]) => [x, o.map((w, i) => J.dif === 0 && w.length > 2 ? w.slice(0, -1) : J.dif === 2 && i === o.length - 1 ? [...w, w.find(suelto) || 'reloj'] : w)]);
+  if (J.duo) masGente();
   L.ob.forEach(([x, y, k, c]) => M.ob.push({ k, c, x, y, hp: 3, fijo: 1, t: rnd(99) }));
   if (ck) { M.cam = ck.x; M.zi = ck.zi; M.ck = ck; M.cola = M.cola.filter(q => q.x > ck.x + W - 60); M.ob = M.ob.filter(o => o.x > ck.x); let x = ck.x + 70; while (!L.vuela && (!haySuelo(x - 14) || !haySuelo(x + 14))) x += 8; M.js.forEach((p, i) => { p.x = p.segx = x - i * 12; suelta(x + (L.moto ? 230 : 60) + i * 26, 120, i ? 'cohete' : 'rafaga'); }); }
   if (L.vuela) M.js.forEach((p, i) => { p.x = M.cam + 110 - i * 30; p.y = 120 + i * 50; }); ponHojas(n, ck); iniSorpresas(L); iniVeh(L, ck);
