@@ -29,7 +29,7 @@ function pasoFuria(e) {
 function pasoJefe(e) {
   e.t0++; e.fl--; if (e.tr > 0) return pasoFuria(e);
   e.ac = (e.ac || 0) + velJefe(e); while (e.ac >= 1) { e.ac--; e.D.act(e); } pasoZona(e);
-  if (e.bk && !REDUCE && M.t % 5 === 0) { const [x, y, w, h] = centroJ(e); M.fx.push({ x: x + rnd(-w, w) * .5, y: y - h * .3 + rnd(-10, 20), vx: rnd(-.4, .4), vy: rnd(-2, -1), t: 24, T: 24, bola: rnd(3, 6), c: pick(['#ff2b4a', PAL.nar]), g: 0 }); }
+  if (e.bk && (!REDUCE || J.red) && M.t % 5 === 0) { const [x, y, w, h] = centroJ(e); M.fx.push({ x: x + rnd(-w, w) * .5, y: y - h * .3 + rnd(-10, 20), vx: rnd(-.4, .4), vy: rnd(-2, -1), t: 24, T: 24, bola: rnd(3, 6), c: pick(['#ff2b4a', PAL.nar]), g: 0 }); }
 }
 function pintaJefe(e, cam) {
   if (!e.bk) return e.D.pinta(e); const [X, y, w, h] = centroJ(e), x = X - cam, t = TFUR - e.tr, tr = e.tr > 0, k = tr ? lim((t - 46) / 42, 0, 1) : 1;

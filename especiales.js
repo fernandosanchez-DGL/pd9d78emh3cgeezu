@@ -1,5 +1,5 @@
 /* Ataques especiales: presentación, bocinas, ojo azul, portal y auto */
-const CORTE = () => REDUCE ? 20 : 38;
+const CORTE = () => REDUCE && !J.red ? 20 : 38; // con dos celulares debe durar igual en ambos
 function presenta(p) { M.corte = { p, t: CORTE(), T: CORTE() }; }
 function corteTic() { const c = M.corte; if (!c) return false; if (--c.t <= 0) M.corte = null; return true; }
 function pintaCorte() { // franja con la cara y el nombre del ataque
