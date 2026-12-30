@@ -1,7 +1,8 @@
 /* Prueba: dos celulares, un nivel. Cada celular corre la partida y solo se mandan los botones. */
 (() => {
-  const $ = i => document.getElementById(i), PRE = 'cl2p-', RET = 4, BITS = [...ACC, 'st', 'ok'];
+  const $ = i => document.getElementById(i), PRE = 'cl2p-', BITS = [...ACC, 'st', 'ok'];
   const R = window.RED = { on: false, yo: 0, f: 0, mio: {}, suyo: {}, ms: 0, msS: 0, msN: 0, esp: 0, par: 0, desf: 0, hm: {}, hs: {} };
+  let ret = 4, tope = 3, rec = 3, ack = 3, rap = null, retO = 4, cO = 9, vel = 1, cub = [9, 9], tCub = 0, holg = 0; // margen de botones, que se ajusta solo según el wifi
   let peer = null, con = null, elegido = -1, otro = -1, pOk = 0, pSt = 0, ultMs = 0, listoMio = false, latido = 0;
 
   /* ---------- pantallas ---------- */
@@ -27,13 +28,18 @@
   }
   function entra() { ver('esp'); $('e-m').textContent = 'Uniendo los celulares…'; R.yo = 1; peer = new Peer(OP); peer.on('error', error); peer.on('open', () => { une(peer.connect(PRE + sala, { reliable: false, serialization: 'json' })); lento(); }); }
   function une(c) {
-    con = c; c.on('open', () => { c.send({ k: 'hola', p: elegido }); }); c.on('data', llega);
+    con = c; c.on('open', () => { try { rap = c.peerConnection.createDataChannel('b', { negotiated: true, id: 77, ordered: false, maxRetransmits: 0 }); rap.onmessage = e => { try { botones(JSON.parse(e.data)); } catch (x) { } }; } catch (e) { rap = null; } c.send({ k: 'hola', p: elegido }); }); c.on('data', llega);
     c.on('close', () => { if (c === con) falla('Tu amigo salió', 'Se cortó la conexión entre los celulares.'); }); c.on('error', () => { if (c === con) falla('Se cortó la conexión', 'Inténtenlo otra vez.'); });
   }
   const manda = m => { if (con && con.open) con.send(m); };
+  /* botones: [recibidos, primero, margen que me queda, mi retraso, ...valores]; repite lo que el otro no ha confirmado, así un paquete perdido no detiene nada */
+  const mandaB = () => { const i = Math.max(ack + 1, tope - 59), m = [rec, i, Math.min(...cub), ret]; for (let f = i; f <= tope; f++) m.push(R.mio[f]); if (rap && rap.readyState === 'open') try { rap.send(JSON.stringify(m)); return; } catch (e) { } manda({ k: 'b', b: m }); };
+  function botones(m) {
+    if (!R.on || !Array.isArray(m)) return; latido = performance.now(); ack = Math.max(ack, m[0] | 0); cO = +m[2]; retO = m[3] | 0; for (let i = 4; i < m.length; i++) { const f = m[1] + i - 4; if (f > rec && f < R.f + 200) R.suyo[f] = m[i] | 0; } while (rec + 1 in R.suyo) rec++;
+  }
   function llega(m) {
     latido = performance.now();
-    if (m.k === 'b') { for (const f in m.b) if (+f >= R.f) R.suyo[f] = m.b[f] | 0; }
+    if (m.k === 'b') botones(m.b);
     else if (m.k === 'h') { R.hs[m.f] = m.h; compara(m.f); }
     else if (m.k === 'pi') manda({ k: 'po', t: m.t });
     else if (m.k === 'po') { R.ms = performance.now() - m.t; R.msS += R.ms; R.msN++; }
@@ -46,9 +52,9 @@
   /* ---------- la partida ---------- */
   const mundoFijo = f => { const v = { ...V, z: V.z }; Object.assign(V, { p: false, w: W, h: H, x: 0, oy: 0 }); AZAR.on = true; try { f(); } finally { AZAR.on = false; Object.assign(V, v); } };
   function empiezaRed(s, a, b) {
-    Object.assign(R, { on: true, f: 0, mio: {}, suyo: Object.keys(R.suyo).length ? R.suyo : {}, esp: 0 }); for (let i = 0; i < RET; i++) R.mio[i] = R.suyo[i] = 0; AZAR.s = s; latido = performance.now();
+    Object.assign(R, { on: true, f: 0, mio: {}, suyo: {}, esp: 0, trab: 0, lento: 0 }); ret = retO = 4; tope = rec = ack = 3; cO = 9; cub = [9, 9]; vel = 1; holg = 0; for (let i = 0; i < 4; i++) R.mio[i] = R.suyo[i] = 0; AZAR.s = s; latido = performance.now();
     J.red = 1; try { history.pushState({ juego: 1 }, ''); } catch (e) { } try { navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { }
-    mundoFijo(() => { J.duo = true; J.sel = [a, b]; J.listo = [1, 1]; J.modo = 'h'; J.dif = 1; empieza(); J.est = 'carta'; J.t = 0; for (const m of memo) for (const k in m) delete m[k]; }); acu = 0; pOk = pSt = 0; ver('jue');
+    mundoFijo(() => { J.duo = true; J.sel = [a, b]; J.listo = [1, 1]; J.modo = 'h'; J.dif = 1; empieza(); J.est = 'carta'; J.t = 0; for (const m of memo) for (const k in m) delete m[k]; }); acu = 0; pOk = pSt = 0; alista(); ver('jue');
   }
   const mandoOri = mando, bitsYa = [0, 0];
   const lee = () => { let v = 0; const d = J.duo; J.duo = false; const m = { ...memo[0] }, o = mandoOri(0); Object.assign(memo[0], m); J.duo = d; ACC.forEach((a, i) => { if (o[a]) v |= 1 << i; }); if (o.st || pSt) v |= 1 << 8; if (pOk || NUE.Enter || NUE.NumpadEnter) v |= 1 << 9; pOk = pSt = 0; for (const k in NUE) delete NUE[k]; return v; };
@@ -73,18 +79,27 @@
     const f = R.f; if (!(f in R.suyo)) return false; const a = [R.mio[f], R.suyo[f]]; if (R.yo) a.reverse(); const ant = bitsYa.slice(); bitsYa[0] = a[0]; bitsYa[1] = a[1];
     const ok = (a[0] | a[1]) >> 9 & 1, sa2 = J.est !== 'juego' && J.est !== 'pausa' && (a[1] & ~ant[1]) & (1 << ACC.indexOf('sa') | 1 << ACC.indexOf('fu')), st2 = (a[1] & ~ant[1]) >> 8 & 1; if (J.est === 'juego') { if ((a[0] & ~ant[0]) >> 8 & 1) R.quien = 0; else if (st2) R.quien = 1; }
     mundoFijo(() => { if (ok && J.est !== 'juego' || sa2) NUE.Enter = 1; if (st2) pausaOri(); pulsoOri(); });
-    delete R.mio[f - 30]; delete R.suyo[f]; R.f++; if (R.f % 60 === 0 && M) { const h = huella(); R.hm[R.f] = h; manda({ k: 'h', f: R.f, h }); compara(R.f); }
-    if (M && M.n > 0 || !M) { const t = Math.round(R.msS / Math.max(1, R.msN)); R.acabo = true; R.on = false; SND.musica(null); setTimeout(cierra, 1500); msj('¡Nivel terminado!', `${J.pts} puntos entre los dos. Señal: ${t} ms en promedio. Esperas: ${R.par}.`, 'Jugar otra vez'); }
+    delete R.mio[f - 240]; delete R.suyo[f]; R.f++; if (R.f % 60 === 0 && M) { const h = huella(); R.hm[R.f] = h; manda({ k: 'h', f: R.f, h }); compara(R.f); }
+    if (M && M.n > 0 || !M) { const t = Math.round(R.msS / Math.max(1, R.msN)); R.acabo = true; for (let i = 1; i < 24; i++) setTimeout(mandaB, i * 50); R.on = false; SND.musica(null); setTimeout(cierra, 1500); msj('¡Nivel terminado!', `${J.pts} puntos entre los dos. Señal: ${t} ms en promedio. Trabones: ${R.par}, ${(R.trab / 1000).toFixed(1)} s en total${R.lento > 60 ? '. A este celular le costó trabajo' : ''}.`, 'Jugar otra vez'); }
     return true;
   }
-  const NIVEL = () => { if (R.on) { const t = performance.now(), b = {}, n = R.f + RET; if (!(n in R.mio)) R.mio[n] = lee(); for (let i = Math.max(0, n - 5); i <= n; i++) if (i in R.mio) b[i] = R.mio[i]; manda({ k: 'b', b }); if (t - ultMs > 1000) { ultMs = t; manda({ k: 'pi', t }); $('senal').textContent = 'Señal: ' + (R.msN ? Math.round(R.ms) + ' ms' : '…'); } } };
+  function ajusta(t) { // cada medio segundo: más margen si llegan justos, menos si sobra; y quien va adelante afloja tantito
+    if (t - tCub < 500) return; tCub = t; const mia = Math.min(...cub); cub = [cub[1], 9]; if (cO < 1) { ret = Math.min(10, ret + Math.min(3, Math.ceil(1 - cO))); holg = 0; cO = 9; } else if (cO > 2 && cO < 9) { if (++holg > 7 && ret > 3) { ret--; holg = 0; } } else holg = 0;
+    const ade = cO < 9 && mia < 9 ? (retO - mia - (ret - cO)) / 2 : 0; vel = ade > 1.5 ? .95 : ade > .6 ? .98 : 1;
+  }
+  /* deja listos los dibujos desde la presentación, para que no den tirones a media partida */
+  let cola = []; const alista = () => { cola = []; const L = Object.keys(HFR); for (const i of J.sel) for (const a of HAI) for (const p of L) for (let f = 0; f < (p === 'run' ? 8 : p === 'idle' ? 2 : 1); f++) cola.push(() => hero(HID[i], p, f, a)); for (const t of Object.keys(BICHO).slice(0, 12)) for (let f = 0; f < 4; f++) cola.push(() => bicho(t, f)); };
+  const captura = () => { const n = R.f + ret; if (tope < n) { const v = lee(); while (tope < n) R.mio[++tope] = v; } };
+  let ultB = 0, ruta = '';
+  const senal = t => { if (t - ultMs < 1000) return; ultMs = t; manda({ k: 'pi', t: performance.now() }); $('senal').textContent = R.msN ? 'Señal: ' + Math.round(R.ms) + ' ms' + ruta : 'Señal: …'; if (!ruta && R.msN > 2) { ruta = ' '; try { con.peerConnection.getStats().then(s => { s.forEach(q => { if (q.type === 'candidate-pair' && q.nominated && q.state === 'succeeded') { const l = s.get(q.localCandidateId), o = s.get(q.remoteCandidateId); ruta = [l, o].some(c => c && c.candidateType === 'relay') ? ' · indirecta' : ' · directa'; } }); }); } catch (e) { } } };
   cuadro = t => {
     requestAnimationFrame(cuadro); if (!R.on) { ult = t; return; }
-    acu += Math.min(100, t - ult || 0); ult = t; let n = 0, falta = false;
-    while (R.on && acu >= 1000 / 60 && n < 5) { NIVEL(); if (!avanza()) { falta = true; acu = Math.min(acu, 1000 / 30); break; } acu -= 1000 / 60; n++; }
-    if (n === 5) acu = 0; if (falta) { if (!R.esp) R.esp = t; } else if (n) R.esp = 0;
-    const largo = R.esp && t - R.esp > 400; if (largo && $('aviso').hidden) R.par++; $('aviso').hidden = !largo; if (R.on && largo && performance.now() - latido > 30000) return falla('Se perdió a tu amigo', 'Pasaron 30 segundos sin señal del otro celular.');
-    if (n && R.on) { pinta(); V.tj = null; }
+    const dt = t - ult || 0; if (dt > 45) R.lento++; acu += Math.min(100, dt) * vel; ult = t; let n = 0, falta = false;
+    while (R.on && acu >= 1000 / 60 && n < 5) { captura(); const c = rec - R.f; cub[1] = Math.min(cub[1], c < 0 ? -Math.max(1, Math.round((R.esp ? t - R.esp : 0) / 17)) : c); if (!avanza()) { falta = true; acu = Math.min(acu, 1000 / 60); break; } acu -= 1000 / 60; n++; }
+    if (n === 5) acu = 0; if (R.on && t - ultB > 12) { ultB = t; mandaB(); senal(t); ajusta(t); }
+    if (falta) { if (!R.esp) R.esp = t; } else if (n && R.esp) { const e = t - R.esp; if (e > 60) { R.par++; R.trab += e; } R.esp = 0; }
+    const largo = R.esp && t - R.esp > 600; $('aviso').hidden = !largo; if (R.on && largo && performance.now() - latido > 30000) return falla('Se perdió a tu amigo', 'Pasaron 30 segundos sin señal del otro celular.');
+    if (n && R.on) { pinta(); V.tj = null; if (J.est === 'carta') for (let i = 0; i < 2 && cola.length; i++) try { cola.pop()(); } catch (e) { } }
   };
   vis.addEventListener('pointerdown', e => { if (!R.on) return; const r = vis.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * V.w, y = (e.clientY - r.top) / r.height * V.h, b = V.b; e.stopImmediatePropagation(); SND.abre(); if (b && x >= b[0] - 6 && x <= b[0] + b[2] + 6 && y >= b[1] - 3 && y <= b[1] + b[3] + 5) return atras(); if (J.est !== 'juego') pOk = 1; }, true);
   addEventListener('popstate', () => { if (R.on) try { history.pushState({ juego: 1 }, ''); } catch (e) { } }); // el gesto de regresar de Android no saca de la partida
