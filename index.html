@@ -63,9 +63,10 @@ body[data-v=p] #palanca::before{content:'';position:absolute;inset:-14px;border-
 body[data-v=p] #palanca svg{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 body[data-v=p] #acc{flex:none;width:176px;height:182px}
 /* cápsula inclinada con A y B; debajo, en diagonal, brócoli y magia */
-body[data-v=p] #acc button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;right:auto;bottom:auto;width:68px;height:68px;padding:0 0 4px;font-size:13px;line-height:1;color:#fff;background:#1f0d33;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--k) 60%,transparent),0 5px 0 #12041f}
+body[data-v=p] #acc button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;right:auto;bottom:auto;width:68px;height:68px;padding:0 0 3px;font-size:14px;line-height:1;color:#fff;background:#1f0d33;box-shadow:inset 0 0 0 2px var(--k),0 5px 0 #12041f}
 body[data-v=p] #acc button::after{content:'';position:absolute;inset:-5px;border-radius:50%}
-body[data-v=p] #acc b{display:block;font:900 25px/1 Arial,Helvetica,sans-serif;color:var(--k)}
+#acc em{display:flex;align-items:center;justify-content:center;font-style:normal}#acc em svg{display:none;fill:#fff}#acc span{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-weight:700;letter-spacing:-.01em}
+body[data-v=p] #acc em{gap:4px;height:26px}body[data-v=p] #acc b{display:block;font:900 26px/1 Arial,Helvetica,sans-serif;color:var(--k)}body[data-v=p] #acc em svg{display:block;width:20px;height:20px}
 body[data-v=p] #acc [data-a=sa]{left:54px;top:108px}
 body[data-v=p] #acc [data-a=fu]{left:108px;top:54px}
 body[data-v=p] #acc [data-a=gr]{left:0px;top:54px}
@@ -96,9 +97,9 @@ body[data-v=p] #rejilla{display:block;position:absolute;left:24px;bottom:16px;wi
  body[data-v=h] #palanca::before{content:'';position:absolute;inset:-14px;border-radius:50%}
  body[data-v=h] #palanca svg{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
  body[data-v=h] #acc{position:absolute;right:1px;bottom:42px;width:114px;height:118px}
- body[data-v=h] #acc button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;right:auto;bottom:auto;width:46px;height:46px;padding:0 0 3px;font-size:10.5px;line-height:1;color:#fff;background:#1f0d33;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--k) 60%,transparent),0 4px 0 #12041f}
+ body[data-v=h] #acc button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;right:auto;bottom:auto;width:46px;height:46px;padding:0 0 3px;font-size:9.8px;line-height:1;color:#fff;background:#1f0d33;box-shadow:inset 0 0 0 2px var(--k),0 4px 0 #12041f}
  body[data-v=h] #acc button::after{content:'';position:absolute;inset:-4px;border-radius:50%}
- body[data-v=h] #acc b{display:block;font:900 18px/1 Arial,Helvetica,sans-serif;color:var(--k)}
+ body[data-v=h] #acc span{letter-spacing:-.03em}body[data-v=h] #acc em{gap:2px;height:18px}body[data-v=h] #acc b{display:block;font:900 18px/1 Arial,Helvetica,sans-serif;color:var(--k)}body[data-v=h] #acc em svg{display:block;width:15px;height:15px}
  body[data-v=h] #acc [data-a=sa]{left:34px;top:68px}
  body[data-v=h] #acc [data-a=fu]{left:68px;top:34px}
  body[data-v=h] #acc [data-a=gr]{left:0px;top:34px}
@@ -127,7 +128,7 @@ body #tarjeta .bot button.bot,body #tarjeta .bot button{display:block;width:auto
 </script>
 <main id="marco">
   <div id="bisel"><p id="tira" aria-hidden="true">Operación Pa'llá</p><canvas id="juego" role="img" aria-label="Operación Pa'llá, de California Leaf, juego arcade de acción lateral"></canvas></div>
-  <div id="tactil"><div id="izq"><div id="marca"><img src="logo-pixel.png" alt="California Leaf"></div><div id="palanca" aria-label="Palanca de movimiento"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 11l9 12H51zM60 109l9-12H51zM11 60l12-9v18zM109 60l-12-9v18z" fill="#c79bf5"/></svg><i></i></div></div><div id="acc"><button data-a="gr"><b aria-hidden="true">X</b><span>Brócoli</span></button><button data-a="es"><b aria-hidden="true">Y</b><span>Magia</span></button><button data-a="fu"><b aria-hidden="true">B</b><span>Disparo</span></button><button data-a="sa"><b aria-hidden="true">A</b><span>Salto</span></button></div></div>
+  <div id="tactil"><div id="izq"><div id="marca"><img src="logo-pixel.png" alt="California Leaf"></div><div id="palanca" aria-label="Palanca de movimiento"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 11l9 12H51zM60 109l9-12H51zM11 60l12-9v18zM109 60l-12-9v18z" fill="#c79bf5"/></svg><i></i></div></div><div id="acc"><button data-a="gr"><em aria-hidden="true"><b>X</b><svg viewBox="0 0 24 24"><path fill="#d9f2a0" d="M9 13h6v3l3-2 1.500 2.500L15 19.500V24H9v-4.500L4.500 16.500 6 14l3 2z"/><path fill="#62d13a" d="M6 14.500a4 4 0 0 1-2.600-7.200A4 4 0 0 1 8 3.600a4.600 4.600 0 0 1 8 0 4 4 0 0 1 4.600 3.700A4 4 0 0 1 18 14.500a4 4 0 0 1-3.500-1.600 4 4 0 0 1-5 0A4 4 0 0 1 6 14.500z"/><g fill="#b6f58a"><circle cx="8" cy="7.500" r="1.400"/><circle cx="13" cy="5.200" r="1.400"/><circle cx="16.500" cy="9" r="1.400"/><circle cx="11.500" cy="10" r="1.200"/></g></svg></em><span>Brócoli</span></button><button data-a="es"><em aria-hidden="true"><b>Y</b><svg viewBox="0 0 24 24"><path d="M10 3l2.300 6.700L19 12l-6.700 2.300L10 21l-2.300-6.700L1 12l6.700-2.300z"/><path d="M19 1l1.200 2.800L23 5l-2.800 1.200L19 9l-1.200-2.800L15 5l2.800-1.200zM19 16l.9 2.100 2.100.9-2.100.9L19 22l-.9-2.100-2.100-.9 2.100-.9z"/></svg></em><span>Magia</span></button><button data-a="fu"><em aria-hidden="true"><b>B</b><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.500 0h3v3.700a8.500 8.500 0 0 1 6.800 6.800H24v3h-3.700a8.500 8.500 0 0 1-6.800 6.800V24h-3v-3.700a8.500 8.500 0 0 1-6.800-6.800H0v-3h3.700a8.500 8.500 0 0 1 6.800-6.800zM12 6.500a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11z"/><circle cx="12" cy="12" r="2.600"/></svg></em><span>Disparo</span></button><button data-a="sa"><em aria-hidden="true"><b>A</b><svg viewBox="0 0 24 24"><path d="M12 2l9 9h-5.500v5h-7v-5H3z"/><path d="M5 19h14v3H5z"/></svg></em><span>Salto</span></button></div></div>
   <div id="barra">
     <p id="ayuda"><kbd>← ↑ ↓ →</kbd> mover y apuntar &nbsp;<kbd>J</kbd> disparo &nbsp;<kbd>K</kbd> salto &nbsp;<kbd>I</kbd> brócoli explosivo &nbsp;<kbd>L</kbd> especial</p>
     <div class="bot"><button id="b-son"><span class="largo">Silenciar</span><span class="corto">Silenciar</span></button><button id="b-pau"><span class="largo">Pausa</span><span class="corto">Empezar</span></button><button id="b-ini">Inicio</button><button id="b-ful">Pantalla completa</button></div>
