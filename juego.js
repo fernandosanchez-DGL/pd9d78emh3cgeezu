@@ -620,6 +620,12 @@ const muevePal = e => { const r = pal.getBoundingClientRect(), dx = (e.clientX -
 pal.addEventListener('pointerdown', e => { SND.abre(); pid = e.pointerId; pal.setPointerCapture(pid); muevePal(e); }); pal.addEventListener('pointermove', e => { if (e.pointerId === pid) muevePal(e); });
 const sueltaPal = () => { pid = null; pal.style.removeProperty('--dx'); pal.style.removeProperty('--dy'); TOQUE.iz = TOQUE.de = TOQUE.ar = TOQUE.ab = 0; }; pal.addEventListener('pointerup', sueltaPal); pal.addEventListener('pointercancel', sueltaPal);
 document.querySelectorAll('[data-a]').forEach(b => { b.addEventListener('pointerdown', e => { e.preventDefault(); SND.abre(); clearTimeout(b.fin); b.t0 = performance.now(); TOQUE[b.dataset.a] = 1; }); for (const k of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(k, () => { clearTimeout(b.fin); b.fin = setTimeout(() => { TOQUE[b.dataset.a] = 0; }, Math.max(0, 50 - performance.now() + (b.t0 || 0))); }); });
+/* iPhone: dos toques seguidos o dos dedos no deben acercar la página */
+let ultT = 0, ultB = null; document.addEventListener('touchend', e => {
+  const q = e.target, n = performance.now(), dos = n - ultT < 450; ultT = n; if (!e.cancelable || !q.closest || q.closest('#tarjeta,#edad')) return; const b = q.closest('.bot button');
+  const ig = b === ultB; ultB = b; if (b) { if (dos) { e.preventDefault(); if (ig) b.click(); } } else if (dos || q.closest('#juego,#tactil')) e.preventDefault();
+}, { passive: false });
+for (const k of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(k, e => { if (!(e.target.closest && e.target.closest('#tarjeta'))) e.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', e => { if (e.target.closest('#marco') && !e.target.closest('#tarjeta')) e.preventDefault(); });
 const bSon = document.getElementById('b-son'), bPau = document.getElementById('b-pau'), bFul = document.getElementById('b-ful');
 function botonSon() { const m = SND.mudo(!SND.mudo()); bSon.children[0].textContent = m ? 'Activar sonido' : 'Silenciar'; bSon.children[1].textContent = m ? 'Con sonido' : 'Silenciar'; }
