@@ -13,15 +13,15 @@ function pintaCorte() { // franja con la cara y el nombre del ataque
 }
 const sueloX = (p, dx) => lim(p.x + dx, M.cam + 26, M.cam + W - 26);
 function lanzaEsp(p) {
-  if (p.id === 'dana') (M.esps = M.esps || []).push({ k: 'bocinas', p, t: 0, y: p.suelo ? p.y : GY, xs: [sueloX(p, -62), sueloX(p, 62)], v: p.mon && M.via ? M.via.x : null });
+  if (p.id === 'dana') (M.esps = M.esps || []).push({ k: 'bocinas', p, t: 0, y: M.L.gra0 ? GY : M.L.drag ? dorso0(p.x) : p.suelo ? p.y : GY, xs: [sueloX(p, -62), sueloX(p, 62)], v: p.mon && M.via ? M.via.x : null });
   if (p.id === 'pug') { p.act = 86; SND.fx('carga'); }
-  if (p.id === 'gomini') { M.bl.push({ k: 'portal', x: lim(p.x + p.dir * 100, M.cam + 50, M.cam + W - 50), y: M.L.vuela ? p.y - 20 : Math.min(p.y - 46, GY - 50), vx: p.dir * .25, vy: 0, t: 160, d: .22, r: 34, per: 1, p }); SND.fx('portal'); }
+  if (p.id === 'gomini') { M.bl.push({ k: 'portal', x: lim(p.x + p.dir * 100, M.cam + 50, M.cam + W - 50), y: M.L.vuela || M.L.gra0 ? p.y - 20 : Math.min(p.y - 46, GY - 50), vx: p.dir * .25, vy: 0, t: 160, d: .22, r: 34, per: 1, p }); SND.fx('portal'); }
   if (p.id === 'copi') { p.auto = 120; p.inv = Math.max(p.inv, 150); p.act = 0; SND.fx('motor'); chispa(p.x, p.y, ['#ffffff', '#fff0d0', '#ff9626'], 16, 3); }
 }
 const PULSO = [16, 40, 64];
 function pasoEsp() {
   const L = M.esps; if (!L) return;
-  for (const e of L) { e.t++; const vx = M.L.moto ? (e.mx = (e.mx || 0) + M.av) : e.v !== null && M.via ? M.via.x - e.v : 0, i = PULSO.indexOf(e.t); e.dx = vx;
+  for (const e of L) { e.t++; const vx = corre() ? (e.mx = (e.mx || 0) + M.av) : e.v !== null && M.via ? M.via.x - e.v : 0, i = PULSO.indexOf(e.t); e.dx = vx;
     if (i >= 0) { SND.fx('bajo'); M.sac = 9; M.be = []; M.flash = 3; for (const x of e.xs) for (let q = 0; q < 2; q++) M.fx.push({ x: x + vx, y: e.y - 34, r: 260 + q * 60, c: [PAL.mag, PAL.lima, PAL.cian, PAL.lim][(i + q * 2) % 4], t: 22 + q * 7, T: 22 + q * 7, on: 1 }); objetivos().forEach(q => { if (!enPant(q)) return; if (!q.jefe && !ENE[q.t].v) q.vy = -3; hiere(q, i ? 3 : 4); }); }
     if (e.t > 12 && e.t < 84 && e.t % 6 === 0) for (const x of e.xs) M.no = (M.no || []), M.no.push({ x: x + vx + rnd(-10, 10), y: e.y - 50, t: 40, d: rnd(-.8, .8), c: pick([PAL.mag, PAL.lima, PAL.cian, PAL.lim]) }); }
   M.esps = L.filter(e => e.t < 100); if (M.no) M.no = M.no.filter(n => { n.y -= 1.3; n.x += n.d + Math.sin(n.t / 5) * .6; return --n.t > 0; });
@@ -53,7 +53,7 @@ function pintaPortal(b, x, y) {
 function cierraPortal(b) { explota(b.x, b.y, 56, [PAL.lima, '#ffffff', '#ffd24a']); for (let i = 0; i < 3; i++) onda(b.x, b.y, 70 + i * 45, [PAL.lima, '#ffffff', '#ffd24a'][i], 18 + i * 6); M.flash = 5; M.be = M.be.filter(q => Math.hypot(q.x - b.x, q.y - b.y) > 100); objetivos().forEach(q => { const [x, y, w, h] = caja(q); if (Math.hypot(lim(b.x, x, x + w) - b.x, lim(b.y, y, y + h) - b.y) < 78) hiere(q, 5); }); }
 /* auto de Chibi-Gomi */
 function actAuto(p, c) { // sustituye al movimiento normal
-  p.auto--; p.aim = 'f'; p.cr = false; if (p.auto < 2 && !M.L.vuela && !haySuelo(p.x) && !(M.via && M.via.on)) p.auto = 2; p.inv = Math.max(p.inv, 40);
+  p.auto--; p.aim = 'f'; p.cr = false; if (p.auto < 2 && !M.L.vuela && !M.L.gra0 && !M.L.drag && !haySuelo(p.x) && !(M.via && M.via.on)) p.auto = 2; p.inv = Math.max(p.inv, 40);
   if (p.x <= M.cam + 14 && p.dir < 0 || p.x >= M.cam + W - 16 && p.dir > 0 || M.via && p.mon && (p.x >= M.via.x + M.via.w - 10 && p.dir > 0 || p.x <= M.via.x + 10 && p.dir < 0)) { p.dir *= -1; p.vx = 0; SND.fx('golpe'); M.sac = 4; }
   p.vx += (p.dir * 5.2 - p.vx) * .16; p.fr += .5; M.sac = Math.max(M.sac, 1);
   if (p.auto % 2 === 0) M.fx.push({ x: p.x - p.dir * 34, y: p.y - rnd(4, 12), vx: -p.dir * rnd(.5, 2), vy: rnd(-.6, 0), t: 20, T: 20, bola: rnd(3, 6), c: p.auto % 4 ? '#ffffff' : '#ffb95a', g: 0 }); if (p.auto % 24 === 0) SND.fx('motor');

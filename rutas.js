@@ -84,11 +84,11 @@ function iniRuta(L, ck) {
   if (L.gigante) { const ya = x => ck && x < ck.x + 130; M.tir = L.anu.filter(q => ya(q[0])).length; M.par = L.anu.filter(q => !ya(q[0])).map(([x, t], i) => ({ x, t, a: 24, h: 88 + i * 23 % 34, hp: 26, max: 26 })); M.js.forEach(p => { p.gi = talla(); }); }
 }
 function pasoRuta(L) {
-  if (L.moto) { M.sigue = 0; if (!M.zona && !M.jefe && !M.avisa) { const c = Math.min(L.lar - W, M.cam + L.moto); M.av = c - M.cam; M.cam = c; } M.ex += L.moto - M.av; for (const o of M.ob) if (!o.fijo) o.x += M.av * (o.k === 'dorada' ? 1 : .6); }
+  if (corre()) { const vl = L.moto || L.drag; M.sigue = 0; if (!M.zona && !M.jefe && !M.avisa) { const c = Math.min(L.lar - W, M.cam + vl); M.av = c - M.cam; M.cam = c; } M.ex += vl - M.av; for (const o of M.ob) if (L.drag && flotaD(o)) o.x -= M.av ? 0 : 1.2; else if (!o.fijo) o.x += M.av * (o.k === 'dorada' || L.drag ? 1 : .6); }
   if (L.gigante) { pasoGrito(); M.par = M.par.filter(w => !w.ido); for (const w of M.par) for (const e of M.en) if (!ENE[e.t].v && Math.abs(e.x - w.x) < w.a + 14) e.x = w.x + sgn(e.x - w.x) * (w.a + 14); }
 }
 function balasRuta() { // en la carretera todo viaja con la cámara
-  if (!M.L.moto) return; for (const l of [M.bl, M.be]) for (const b of l) b.x += M.av;
+  if (!corre()) return; for (const l of [M.bl, M.be]) for (const b of l) b.x += M.av; if (M.L.drag) for (const b of M.be) if (b.g && b.vy > 0 && b.k !== 'onda') { const d = dorso(b.x); if (d !== null && b.y > d - 2 && b.y < d + 16) { b.t = 0; chispa(b.x, d, '#ffd0f0', 4, 1.5); } }
   for (const o of M.con) if (!o.ido) for (const b of M.bl) if (b.t > 0 && b.k !== 'portal' && Math.abs(b.x - o.x) < 9 + b.r && b.y > GY - 24) { o.ido = 1; vuelaCono(o); suma(50); if (!b.per) b.t = 0; break; }
 }
 
