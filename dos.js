@@ -1,18 +1,19 @@
-/* Prueba: dos celulares, un nivel. Cada celular corre la partida y solo se mandan los botones. */
+/* Dos celulares, la historia completa. Cada celular corre la partida y solo se mandan los botones. */
 (() => {
-  const $ = i => document.getElementById(i), PRE = 'cl2p-', BITS = [...ACC, 'st', 'ok'];
+  const $ = i => document.getElementById(i), PRE = 'cl2p-', BITS = [...ACC, 'st', 'ok'], VER = 6; // los dos celulares deben traer la misma versión
   const R = window.RED = { on: false, yo: 0, f: 0, mio: {}, suyo: {}, ms: 0, msS: 0, msN: 0, esp: 0, par: 0, desf: 0, hm: {}, hs: {} };
   let ret = 4, tope = 3, rec = 3, ack = 3, rap = null, retO = 4, cO = 9, vel = 1, cub = [9, 9], tCub = 0, holg = 0; // margen de botones, que se ajusta solo según el wifi
-  let peer = null, con = null, elegido = -1, otro = -1, pOk = 0, pSt = 0, ultMs = 0, listoMio = false, latido = 0;
+  let sigo = null, peer = null, con = null, elegido = -1, otro = -1, pOk = 0, pSt = 0, ultMs = 0, listoMio = false, latido = 0;
 
   /* ---------- pantallas ---------- */
   const ver = p => { document.body.dataset.dos = p; document.querySelectorAll('#dos section').forEach(s => { s.hidden = s.id !== 'd-' + p; }); };
   const msj = (t, d, b = 'Volver a empezar') => { $('m-t').textContent = t; $('m-d').textContent = d; $('m-b').textContent = b; ver('msj'); };
   const cierra = () => { R.on = false; AZAR.on = false; SND.musica(null); try { if (con) con.close(); if (peer) peer.destroy(); } catch (e) { } con = peer = null; };
-  const falla = (t, d) => { if (R.acabo || !peer && !R.on) return; cierra(); msj(t, d); };
+  const falla = (t, d) => { if (R.acabo || !peer && !R.on) return; const n = R.on && M && !['cont', 'final'].includes(J.est) ? M.n : 0; cierra(); msj(t, n ? d + ` Su avance quedó guardado en el nivel ${n + 1}.` : d, n ? 'Volver a unirse' : undefined); };
   const liga = location.hash.match(/^#s=([a-z0-9]{10})(?:&p=([0-3]))?$/) || [], sala = liga[1], ocupa = liga[2] === undefined ? -1 : +liga[2];
   HID.forEach((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<img src="retratos/${h}.png" alt=""><span></span>`; b.children[1].textContent = HEROES[h].n; if (i === ocupa) { b.disabled = true; b.children[1].textContent = 'Lo eligió tu amigo'; } b.onclick = () => { SND.abre(); elegido = i; listoMio = true; document.querySelectorAll('#d-per button').forEach((q, k) => { q.dataset.on = k === i ? 1 : ''; }); setTimeout(() => sala ? entra() : crea(), 120); }; $('p-l').append(b); });
   $('p-t').textContent = sala ? 'Tu amigo te espera' : 'Jugar con un amigo';
+  if (!sala && (sigo = leeAvance(true))) $('s-m').textContent = `La última vez llegaron al nivel ${sigo.n + 1} de ${NIV.length}.`; $('s-s').onclick = () => ver('per'); $('s-n').onclick = () => { sigo = null; ver('per'); };
   $('p-v').onclick = () => { location.href = './'; }; $('m-b').onclick = () => { location.href = location.pathname; }; $('q-b').onclick = $('m-b').onclick;
 
   /* ---------- unir los dos celulares ---------- */
@@ -28,7 +29,7 @@
   }
   function entra() { ver('esp'); $('e-m').textContent = 'Uniendo los celulares…'; R.yo = 1; peer = new Peer(OP); peer.on('error', error); peer.on('open', () => { une(peer.connect(PRE + sala, { reliable: false, serialization: 'json' })); lento(); }); }
   function une(c) {
-    con = c; c.on('open', () => { try { rap = c.peerConnection.createDataChannel('b', { negotiated: true, id: 77, ordered: false, maxRetransmits: 0 }); rap.onmessage = e => { try { botones(JSON.parse(e.data)); } catch (x) { } }; } catch (e) { rap = null; } c.send({ k: 'hola', p: elegido }); }); c.on('data', llega);
+    con = c; c.on('open', () => { try { rap = c.peerConnection.createDataChannel('b', { negotiated: true, id: 77, ordered: false, maxRetransmits: 0 }); rap.onmessage = e => { try { botones(JSON.parse(e.data)); } catch (x) { } }; } catch (e) { rap = null; } c.send({ k: 'hola', p: elegido, v: VER }); }); c.on('data', llega);
     c.on('close', () => { if (c === con) falla('Tu amigo salió', 'Se cortó la conexión entre los celulares.'); }); c.on('error', () => { if (c === con) falla('Se cortó la conexión', 'Inténtenlo otra vez.'); });
   }
   const manda = m => { if (con && con.open) con.send(m); };
@@ -43,18 +44,18 @@
     else if (m.k === 'h') { R.hs[m.f] = m.h; compara(m.f); }
     else if (m.k === 'pi') manda({ k: 'po', t: m.t });
     else if (m.k === 'po') { R.ms = performance.now() - m.t; R.msS += R.ms; R.msN++; }
-    else if (m.k === 'hola') { if (R.on || !(m.p >= 0 && m.p < HID.length)) return; otro = m.p | 0; if (!R.yo) { const s = crypto.getRandomValues(new Uint32Array(1))[0] | 0; manda({ k: 'va', s, a: elegido, b: otro }); empiezaRed(s, elegido, otro); } }
-    else if (m.k === 'va') { if (R.yo && !R.on && HID[m.a] && HID[m.b]) empiezaRed(m.s | 0, m.a, m.b); }
+    else if (m.k === 'hola') { if (m.v !== VER) return falla('Falta actualizar un celular', 'Cierren el juego en los dos y vuelvan a abrirlo.'); if (R.on || !(m.p >= 0 && m.p < HID.length)) return; otro = m.p | 0; if (!R.yo) { const s = crypto.getRandomValues(new Uint32Array(1))[0] | 0; manda({ k: 'va', s, a: elegido, b: otro, d: sigo }); empiezaRed(s, elegido, otro, sigo); } }
+    else if (m.k === 'va') { if (R.yo && !R.on && HID[m.a] && HID[m.b]) empiezaRed(m.s | 0, m.a, m.b, m.d ? revisaAvance(m.d, true) : null); }
     else if (m.k === 'desf') desfase();
     else if (m.k === 'adios') falla('Tu amigo salió', 'Terminó la partida.');
   }
 
   /* ---------- la partida ---------- */
   const mundoFijo = f => { const v = { ...V, z: V.z }; Object.assign(V, { p: false, w: W, h: H, x: 0, oy: 0 }); AZAR.on = true; try { f(); } finally { AZAR.on = false; Object.assign(V, v); } };
-  function empiezaRed(s, a, b) {
+  function empiezaRed(s, a, b, d) {
     Object.assign(R, { on: true, f: 0, mio: {}, suyo: {}, esp: 0, trab: 0, lento: 0 }); ret = retO = 4; tope = rec = ack = 3; cO = 9; cub = [9, 9]; vel = 1; holg = 0; for (let i = 0; i < 4; i++) R.mio[i] = R.suyo[i] = 0; AZAR.s = s; latido = performance.now();
     J.red = 1; try { history.pushState({ juego: 1 }, ''); } catch (e) { } try { navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { }
-    mundoFijo(() => { J.duo = true; J.sel = [a, b]; J.listo = [1, 1]; J.modo = 'h'; J.dif = 1; empieza(); J.est = 'carta'; J.t = 0; for (const m of memo) for (const k in m) delete m[k]; }); acu = 0; pOk = pSt = 0; alista(); ver('jue');
+    mundoFijo(() => { J.duo = true; J.sel = [a, b]; J.listo = [1, 1]; J.modo = 'h'; J.dif = 1; if (d) sigueAvance({ ...d, sel: [a, b] }); else empieza(); J.est = 'carta'; J.t = 0; for (const m of memo) for (const k in m) delete m[k]; }); acu = 0; pOk = pSt = 0; ver('jue');
   }
   const mandoOri = mando, bitsYa = [0, 0];
   const lee = () => { let v = 0; const d = J.duo; J.duo = false; const m = { ...memo[0] }, o = mandoOri(0); Object.assign(memo[0], m); J.duo = d; ACC.forEach((a, i) => { if (o[a]) v |= 1 << i; }); if (o.st || pSt) v |= 1 << 8; if (pOk || NUE.Enter || NUE.NumpadEnter) v |= 1 << 9; pOk = pSt = 0; for (const k in NUE) delete NUE[k]; return v; };
@@ -80,7 +81,7 @@
     const ok = (a[0] | a[1]) >> 9 & 1, sa2 = J.est !== 'juego' && J.est !== 'pausa' && (a[1] & ~ant[1]) & (1 << ACC.indexOf('sa') | 1 << ACC.indexOf('fu')), st2 = (a[1] & ~ant[1]) >> 8 & 1; if (J.est === 'juego') { if ((a[0] & ~ant[0]) >> 8 & 1) R.quien = 0; else if (st2) R.quien = 1; }
     mundoFijo(() => { if (ok && J.est !== 'juego' || sa2) NUE.Enter = 1; if (st2) pausaOri(); pulsoOri(); });
     delete R.mio[f - 240]; delete R.suyo[f]; R.f++; if (R.f % 60 === 0 && M) { const h = huella(); R.hm[R.f] = h; manda({ k: 'h', f: R.f, h }); compara(R.f); }
-    if (M && M.n > 0 || !M) { const t = Math.round(R.msS / Math.max(1, R.msN)); R.acabo = true; for (let i = 1; i < 24; i++) setTimeout(mandaB, i * 50); R.on = false; SND.musica(null); setTimeout(cierra, 1500); msj('¡Nivel terminado!', `${J.pts} puntos entre los dos. Señal: ${t} ms en promedio. Trabones: ${R.par}, ${(R.trab / 1000).toFixed(1)} s en total${R.lento > 60 ? '. A este celular le costó trabajo' : ''}.`, 'Jugar otra vez'); }
+    if (R.f % 60 === 0 && M && J.est === 'final') R.fin = 1; if (!M) { R.acabo = true; for (let i = 1; i < 24; i++) setTimeout(mandaB, i * 50); R.on = false; SND.musica(null); setTimeout(cierra, 1500); msj(R.fin ? '¡Terminaron el juego!' : 'Se acabó la partida', `${J.pts} puntos entre los dos.`, 'Jugar otra vez'); }
     return true;
   }
   function ajusta(t) { // cada medio segundo: más margen si llegan justos, menos si sobra; y quien va adelante afloja tantito
@@ -88,7 +89,7 @@
     const ade = cO < 9 && mia < 9 ? (retO - mia - (ret - cO)) / 2 : 0; vel = ade > 1.5 ? .95 : ade > .6 ? .98 : 1;
   }
   /* deja listos los dibujos desde la presentación, para que no den tirones a media partida */
-  let cola = []; const alista = () => { cola = []; const L = Object.keys(HFR); for (const i of J.sel) for (const a of HAI) for (const p of L) for (let f = 0; f < (p === 'run' ? 8 : p === 'idle' ? 2 : 1); f++) cola.push(() => hero(HID[i], p, f, a)); for (const t of Object.keys(BICHO).slice(0, 12)) for (let f = 0; f < 4; f++) cola.push(() => bicho(t, f)); };
+  let cola = [], deM = null; const alista = () => { cola = []; deM = M; const L = Object.keys(HFR); for (const i of J.sel) for (const a of HAI) for (const p of L) for (let f = 0; f < (p === 'run' ? 8 : p === 'idle' ? 2 : 1); f++) cola.push(() => hero(HID[i], p, f, a)); for (const t of new Set([...M.cola.map(q => q.t), ...M.zo.flatMap(z => z[1])].filter(t => BICHO[t]))) for (let f = 0; f < 4; f++) cola.push(() => bicho(t, f)); };
   const captura = () => { const n = R.f + ret; if (tope < n) { const v = lee(); while (tope < n) R.mio[++tope] = v; } };
   let ultB = 0, ruta = '';
   const senal = t => { if (t - ultMs < 1000) return; ultMs = t; manda({ k: 'pi', t: performance.now() }); $('senal').textContent = R.msN ? 'Señal: ' + Math.round(R.ms) + ' ms' + ruta : 'Señal: …'; if (!ruta && R.msN > 2) { ruta = ' '; try { con.peerConnection.getStats().then(s => { s.forEach(q => { if (q.type === 'candidate-pair' && q.nominated && q.state === 'succeeded') { const l = s.get(q.localCandidateId), o = s.get(q.remoteCandidateId); ruta = [l, o].some(c => c && c.candidateType === 'relay') ? ' · indirecta' : ' · directa'; } }); }); } catch (e) { } } };
@@ -99,10 +100,11 @@
     if (n === 5) acu = 0; if (R.on && t - ultB > 12) { ultB = t; mandaB(); senal(t); ajusta(t); }
     if (falta) { if (!R.esp) R.esp = t; } else if (n && R.esp) { const e = t - R.esp; if (e > 60) { R.par++; R.trab += e; } R.esp = 0; }
     const largo = R.esp && t - R.esp > 600; $('aviso').hidden = !largo; if (R.on && largo && performance.now() - latido > 30000) return falla('Se perdió a tu amigo', 'Pasaron 30 segundos sin señal del otro celular.');
-    if (n && R.on) { pinta(); V.tj = null; if (J.est === 'carta') for (let i = 0; i < 2 && cola.length; i++) try { cola.pop()(); } catch (e) { } }
+    if (n && R.on) { pinta(); V.tj = null; if (M && deM !== M) alista(); if (J.est === 'carta') for (let i = 0; i < 2 && cola.length; i++) try { cola.pop()(); } catch (e) { } }
   };
   vis.addEventListener('pointerdown', e => { if (!R.on) return; const r = vis.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * V.w, y = (e.clientY - r.top) / r.height * V.h, b = V.b; e.stopImmediatePropagation(); SND.abre(); if (b && x >= b[0] - 6 && x <= b[0] + b[2] + 6 && y >= b[1] - 3 && y <= b[1] + b[3] + 5) return atras(); if (J.est !== 'juego') pOk = 1; }, true);
   addEventListener('popstate', () => { if (R.on) try { history.pushState({ juego: 1 }, ''); } catch (e) { } }); // el gesto de regresar de Android no saca de la partida
+  document.addEventListener('visibilitychange', () => { if (R.on && !document.hidden) try { navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { } });
   addEventListener('pagehide', () => manda({ k: 'adios' }));
-  ver('per');
+  ver(sigo ? 'seg' : 'per');
 })();

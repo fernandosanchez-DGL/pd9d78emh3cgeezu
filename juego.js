@@ -592,7 +592,7 @@ function menu() { // un paso de menús
   else if (J.est === 'cont') { if (ok && J.t > 50) { if (J.modo === 'r' && J.gana) { abreModo(); J.opm = 1; M = null; SND.musica('titulo'); } else empieza(); } else if (J.t > 1800) { sueltaReto(); J.modo = 'h'; J.est = 'titulo'; J.t = 0; M = null; } }
   else if (J.est === 'final') {
     const f = J.fin[0], u = J.fin.length === 1; if (f.k === 'cruce') pasoCruce(J.t);
-    if ((ok && J.t > (u ? 60 : 20)) || (!u && J.t > f.d + (f.k === 'cred' ? V.h - H : 0))) { if (u) { J.est = 'titulo'; M = null; fT = null; } else { J.fin.shift(); if (J.fin.length === 1) { fT = FONDOS[0](); M.fondo = fT; } SND.fx('ok'); } J.t = 0; }
+    if ((ok && J.t > (u ? 60 : 20)) || (!u && J.t > f.d + (f.k === 'cred' ? (window.RED && RED.on ? 130 : V.h - H) : 0))) { if (u) { J.est = 'titulo'; M = null; fT = null; } else { J.fin.shift(); if (J.fin.length === 1) { fT = FONDOS[0](); M.fondo = fT; } SND.fx('ok'); } J.t = 0; }
   }
 }
 function pinta() {
@@ -629,7 +629,7 @@ const sueltaPal = () => { pid = null; pal.style.removeProperty('--dx'); pal.styl
 document.querySelectorAll('[data-a]').forEach(b => { b.addEventListener('pointerdown', e => { e.preventDefault(); SND.abre(); clearTimeout(b.fin); b.t0 = performance.now(); TOQUE[b.dataset.a] = 1; }); for (const k of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(k, () => { clearTimeout(b.fin); b.fin = setTimeout(() => { TOQUE[b.dataset.a] = 0; }, Math.max(0, 50 - performance.now() + (b.t0 || 0))); }); });
 /* iPhone: dos toques seguidos o dos dedos no deben acercar la página */
 let ultT = 0, ultB = null; document.addEventListener('touchend', e => {
-  const q = e.target, n = performance.now(), dos = n - ultT < 450; ultT = n; if (!e.cancelable || !q.closest || q.closest('#tarjeta,#edad')) return; const b = q.closest('.bot button');
+  const q = e.target, n = performance.now(), dos = n - ultT < 450; ultT = n; if (!e.cancelable || !q.closest || q.closest('#tarjeta,#edad,#dos')) return; const b = q.closest('.bot button');
   const ig = b === ultB; ultB = b; if (b) { if (dos) { e.preventDefault(); if (ig) b.click(); } } else if (dos || q.closest('#juego,#tactil')) e.preventDefault();
 }, { passive: false });
 for (const k of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(k, e => { if (!(e.target.closest && e.target.closest('#tarjeta'))) e.preventDefault(); }, { passive: false });

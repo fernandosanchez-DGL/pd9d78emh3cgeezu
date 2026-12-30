@@ -231,7 +231,8 @@ function pintaTip() { // cómo se maneja, solo al empezar
 const CLAVEA = 'palla-avance';
 function guardaAvance() { if (J.modo !== 'h') return; try { localStorage.setItem(CLAVEA, JSON.stringify({ id: M.L.id, dif: J.dif, duo: J.duo, sel: J.sel, pts: J.pts, res: J.res || 0, ra: [...(J.ra || [])], js: M.js.map(p => ({ vidas: p.vidas, arma: p.arma, mun: p.mun, esp: p.esp })) })); } catch (e) { } }
 function borraAvance() { if (J.modo !== 'h') return; try { localStorage.removeItem(CLAVEA); } catch (e) { } }
-function leeAvance(duo) { try { const d = JSON.parse(localStorage.getItem(CLAVEA)); if (!d || !!d.duo !== !!duo || !DIFS[d.dif] || !d.sel.every(s => HID[s])) return null; const n = NIV.findIndex(L => L.id === d.id); if (n < 1 || !d.js.every(p => p.vidas >= 0 && (!p.arma || ARMAS[p.arma]))) return null; d.n = n; return d; } catch (e) { return null; } }
+const leeAvance = duo => { try { return revisaAvance(JSON.parse(localStorage.getItem(CLAVEA)), duo); } catch (e) { return null; } };
+function revisaAvance(d, duo) { try { if (!d || !!d.duo !== !!duo || !DIFS[d.dif] || !d.sel.every(s => HID[s])) return null; const n = NIV.findIndex(L => L.id === d.id); if (n < 1 || !d.js.every(p => p.vidas >= 0 && (!p.arma || ARMAS[p.arma]))) return null; d.n = n; return d; } catch (e) { return null; } }
 function sigueAvance(d) { J.dif = d.dif; J.duo = !!d.duo; J.sel = d.sel; J.pts = +d.pts || 0; J.k = {}; J.res = +d.res || 0; J.ra = new Set(d.ra); J.int = 0; J.intN = -1; J.racha = 0; M = { js: d.js }; cargaNivel(d.n); J.est = 'carta'; J.t = 0; SND.fx('ok'); }
 function eligeSigue(i) { if (!i) return sigueAvance(J.av); J.est = 'dif'; J.t = 0; SND.fx('ok'); mando(0); if (J.duo) mando(1); }
 function sigue() {

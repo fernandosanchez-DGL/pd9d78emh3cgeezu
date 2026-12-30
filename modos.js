@@ -130,8 +130,8 @@ function textoFin() {
   if (J.modo === 'r') return J.gana ? ['¡LOGRADO!', ['RACHA DE ' + dias(rachaR()), 'MAÑANA HAY UN RETO DISTINTO', o('CONTINUAR')]] : ['CASI, CASI', [J.reto.l[0] + (J.reto.k === 'jefe' || J.reto.k === 'nivel' ? '' : ': ' + progR()), 'PUEDES INTENTARLO LAS VECES QUE QUIERAS', o('INTENTARLO OTRA VEZ')]];
   return ['SIN VIDAS', ['LLEGASTE AL NIVEL ' + (M.n + 1) + ' CON ' + J.pts + ' PUNTOS', 'TODOS LOS NIVELES SE REINICIAN', o('EMPEZAR EN EL NIVEL 1')]];
 }
-const sePresume = () => J.est === 'cont' ? J.modo !== 'r' || J.gana : J.est === 'final' && J.fin.length === 1;
-function botonPresume(x, y, w, h, ox = 0, oy = 0) { V.tj = [x + ox, y + oy, w, h]; rr(g, x - 1, y - 1, w + 2, h + 2, PAL.tinta); rr(g, x, y, w, h, '#1f9a3a'); rr(g, x, y, w, 2, '#7CFF3A'); txt(g, TACTIL ? 'PRESUMIR' : 'L: PRESUMIR', x + w / 2, y + (h >> 1) - 3, '#ffffff', { a: 'c' }); }
+const sePresume = () => !(window.RED && RED.on) && (J.est === 'cont' ? J.modo !== 'r' || J.gana : J.est === 'final' && J.fin.length === 1);
+function botonPresume(x, y, w, h, ox = 0, oy = 0) { if (window.RED && RED.on) return; V.tj = [x + ox, y + oy, w, h]; rr(g, x - 1, y - 1, w + 2, h + 2, PAL.tinta); rr(g, x, y, w, h, '#1f9a3a'); rr(g, x, y, w, 2, '#7CFF3A'); txt(g, TACTIL ? 'PRESUMIR' : 'L: PRESUMIR', x + w / 2, y + (h >> 1) - 3, '#ffffff', { a: 'c' }); }
 
 /* ---------- tarjeta para presumir ---------- */
 function dibujaTarjeta() {

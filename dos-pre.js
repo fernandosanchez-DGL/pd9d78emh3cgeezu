@@ -9,6 +9,6 @@
   const R = window.AZAR = { s: 1, on: false }; // azar compartido solo mientras avanza la partida
   Math.random = () => { if (!R.on) return nat(); let t = R.s = R.s + 0x6D2B79F5 | 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   let real = null; try { real = window.localStorage; } catch (e) { }
-  const D = { 'palla-tuto': '1' }, edad = 'palla-edad'; // no toca el avance ni los logros del juego
-  Object.defineProperty(window, 'localStorage', { value: { getItem: k => { if (k === edad) try { return real.getItem(k); } catch (e) { return null; } return k in D ? D[k] : null; }, setItem: (k, v) => { if (k === edad) { try { real.setItem(k, v); } catch (e) { } } else D[k] = String(v); }, removeItem: k => { delete D[k]; } } });
+  const D = { 'palla-tuto': '1' }, FIJO = { 'palla-edad': 'palla-edad', 'palla-avance': 'palla-dos' }; // el avance de dos se guarda aparte; no toca el de un jugador ni los logros
+  Object.defineProperty(window, 'localStorage', { value: { getItem: k => { if (k in FIJO) try { return real.getItem(FIJO[k]); } catch (e) { return null; } return k in D ? D[k] : null; }, setItem: (k, v) => { if (k in FIJO) { try { real.setItem(FIJO[k], v); } catch (e) { } } else D[k] = String(v); }, removeItem: k => { if (k in FIJO) { try { real.removeItem(FIJO[k]); } catch (e) { } } else delete D[k]; } } });
 })();
