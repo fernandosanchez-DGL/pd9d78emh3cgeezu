@@ -2,7 +2,9 @@
 const vis = document.getElementById('juego'), g = vis.getContext('2d'); vis.width = W; vis.height = H; g.imageSmoothingEnabled = false;
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], lim = (v, a, b) => Math.max(a, Math.min(b, v)), sgn = v => v < 0 ? -1 : 1;
 
-const TACTIL = matchMedia('(pointer: coarse)').matches;
+/* celular: lo que diga el navegador, o pantalla chica con toque; y si alguien toca, también cuenta */
+const chica = n => Math.min(screen.width, screen.height) <= n; let TACTIL = matchMedia('(pointer: coarse)').matches || chica(540) && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window);
+addEventListener('touchstart', () => { if (!TACTIL && chica(900)) { TACTIL = true; medV = 0; } }, { passive: true, capture: true });
 /* ---------- vista: horizontal 480×270 o vertical (celular) ---------- */
 const V = { w: W, h: H, x: 0, oy: 0, p: false, z: [] }, marco = document.getElementById('marco');
 let medV = 0, cw = 0, ch = 0; addEventListener('resize', () => { medV = 0; });
@@ -16,7 +18,7 @@ function vista() {
   if (p !== V.p || vis.width !== w || vis.height !== h || medV === 30) {
     const nue = p !== V.p || vis.width !== w || vis.height !== h, b = document.body, an = Math.floor(Math.min(cw - (cw < 375 ? 20 : 36), (ch - 280) * 340 / 316));
     if (nue) { V.p = p; V.w = vis.width = w; V.h = vis.height = h; g.imageSmoothingEnabled = false; if (!p) V.x = 0; }
-    b.dataset.v = p ? 'p' : 'h'; vis.style.aspectRatio = w + '/' + h; vis.style.width = p ? an + 'px' : ''; vis.style.height = p ? Math.round(an * 316 / 340) + 'px' : ''; marco.style.setProperty('--bx', cw < 375 ? '6px' : '12px');
+    b.dataset.v = p ? 'p' : TACTIL ? 'h' : 'd'; vis.style.aspectRatio = w + '/' + h; vis.style.width = p ? an + 'px' : ''; vis.style.height = p ? Math.round(an * 316 / 340) + 'px' : ''; marco.style.setProperty('--bx', cw < 375 ? '6px' : '12px');
   }
 }
 const LOGO = {}; for (const [k, f] of [['h', 'logo-pixel.png'], ['v', 'logo-v-pixel.png']]) { LOGO[k] = new Image(); LOGO[k].src = f; }

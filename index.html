@@ -32,11 +32,7 @@ kbd{font:inherit;color:var(--tinta);background:var(--lima);padding:0 6px;box-sha
 #acc button:active{filter:brightness(1.25)}
 @media(pointer:coarse){#tactil{display:flex}#ayuda{display:none}#juego{width:100%}
  body:not([data-est=juego]) #tactil{opacity:.45}}
-@media(pointer:coarse) and (orientation:landscape){#marco{position:relative;padding:0;gap:0}#juego{width:min(100vw,calc(100dvh*16/9));box-shadow:none}
- #tactil{position:absolute;inset:auto 0 0 0;padding:0 max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));opacity:.72;pointer-events:none}#tactil>*{pointer-events:auto}
- body:not([data-est=juego]) #tactil{display:none}
- #barra{position:absolute;top:4px;left:0;right:0;margin:0}.bot button{min-height:44px;opacity:.75;font-size:13px}body[data-est=juego] #b-son,body[data-est=juego] #b-ful,body[data-est=logros]:not([data-v=p]) #b-son,body[data-est=logros]:not([data-v=p]) #b-ful{display:none}
- body:not([data-est=juego]) #barra{left:4px;right:auto;width:78px}body:not([data-est=juego]) .bot button{width:78px;padding:4px;opacity:1;line-height:1.1}body:not([data-est=juego]):not([data-est=pausa]) #b-pau{display:none}}
+body[data-v=h] #ayuda,body[data-v=p] #ayuda{display:none}
 #edad{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding:20px;background:var(--noche);text-align:center;overflow:auto}
 body[data-edad] #edad{display:grid}body[data-edad] #marco{visibility:hidden}
 #edad div{max-width:420px}#edad img{width:200px;height:auto;image-rendering:pixelated}#edad h1{margin:18px 0 6px;font-size:28px;line-height:1.15;color:var(--lima)}#edad p{margin:0 0 20px}
@@ -86,11 +82,14 @@ body[data-v=p] #rejilla{display:block;position:absolute;left:24px;bottom:16px;wi
 @media(max-width:374px){body[data-v=p] #tactil{padding:4px 8px 0}body[data-v=p] #acc{zoom:.92}body[data-v=p] #palanca{width:134px;height:134px}body[data-v=p] #palanca i{width:114px;height:114px}body[data-v=p] #barra{padding:0 18px 4px 66px}body[data-v=p] #rejilla{left:14px}}
 @media(min-width:400px) and (min-height:740px){body[data-v=p] #acc{zoom:1.1}body[data-v=p] #palanca{width:160px;height:160px}body[data-v=p] #palanca i{width:138px;height:138px}}
 /* celular acostado: consola con los controles a los lados, sin tapar el juego */
-@media(pointer:coarse) and (orientation:landscape){
+ body[data-v=h]{overflow:hidden}body[data-v=h] #marco{padding:0;gap:0}body[data-v=h] #barra{position:absolute;margin:0}
+ body[data-v=h] .bot button{min-height:44px;font-size:13px}body[data-v=h]:not([data-est=juego]) .bot button{padding:4px;line-height:1.1}
+ body[data-v=h]:is([data-est=juego],[data-est=logros]) :is(#b-son,#b-ful),body[data-v=h]:not([data-est=juego]):not([data-est=pausa]) #b-pau{display:none}
  body[data-v=h]{--pn:116px;--casco:#7434b8;--sombra:#4a1a80;--luz:#a868ea}
  body[data-v=h]{background:var(--casco)}body[data-v=h] #marco{background:var(--casco);overflow:hidden;min-height:0;height:100%;height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
  body[data-v=h] #juego{width:max(min(400px,100%),min(100dvh*16/9 - 14px,100% - var(--pn)*2 - 16px));box-shadow:0 0 0 6px var(--tinta),0 0 0 8px var(--luz)}
- body[data-v=h] #tactil{display:flex;inset:0;padding:0;opacity:1;align-items:flex-end}
+ body[data-v=h] #tactil>*,body[data-v=h] #izq>#palanca{pointer-events:auto}
+ body[data-v=h] #tactil{position:absolute;pointer-events:none;display:flex;top:0;right:0;bottom:0;left:0;padding:0;opacity:1;align-items:flex-end}
  body[data-v=h]:not([data-est=juego]) #barra{left:0;width:var(--pn);top:6px}body[data-v=h]:not([data-est=juego]) .bot button{width:76px}body[data-v=h][data-est=pausa] #b-ful{display:none}body[data-v=h][data-est=pausa] #b-pau .largo{display:none}body[data-v=h][data-est=pausa] #b-pau .corto{display:inline}
  body[data-v=h] #palanca{position:absolute;left:3px;bottom:44px;width:114px;height:114px;border-radius:24px;background:#6529a4;box-shadow:inset 0 0 0 3px var(--luz),inset 0 5px 0 3px var(--sombra)}
  body[data-v=h] #palanca i{width:98px;height:98px;border-radius:0;background:none;box-shadow:none;transform:perspective(300px) rotateY(calc(var(--dx,0)*16deg)) rotateX(calc(var(--dy,0)*-16deg))}
@@ -110,10 +109,9 @@ body[data-v=p] #rejilla{display:block;position:absolute;left:24px;bottom:16px;wi
  body[data-v=h][data-est=juego] #b-pau{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:72px;min-height:48px;padding:12px 4px 0;background:none;box-shadow:none;opacity:1;color:#fff}
  body[data-v=h][data-est=juego] #b-pau::before{content:'';width:46px;height:12px;border-radius:7px;background:var(--tinta);box-shadow:0 0 0 3px #5f279c,inset 0 2px 0 #54308a;transform:rotate(-28deg)}
  body[data-v=h] #marca{display:block;position:absolute;right:6px;top:8px;width:104px;height:74px}
-}
-@media(pointer:coarse) and (orientation:landscape) and (min-width:840px){body[data-v=h]{--pn:130px}body[data-v=h] :is(#palanca,#acc){zoom:1.12}}
-@media(pointer:coarse) and (orientation:landscape) and (min-width:1000px){body[data-v=h]{--pn:156px}body[data-v=h] :is(#palanca,#acc){zoom:1.34}}
-@media(pointer:coarse) and (orientation:landscape) and (max-width:640px){body[data-v=h]{--pn:84px}body[data-v=h] :is(#palanca,#acc){zoom:.86;opacity:.9}body[data-v=h] #tactil #marca{width:74px;right:4px;height:56px}}
+@media(min-width:840px){body[data-v=h]{--pn:130px}body[data-v=h] :is(#palanca,#acc){zoom:1.12}}
+@media(min-width:1000px){body[data-v=h]{--pn:156px}body[data-v=h] :is(#palanca,#acc){zoom:1.34}}
+@media(max-width:640px){body[data-v=h]{--pn:84px}body[data-v=h] :is(#palanca,#acc){zoom:.86;opacity:.9}body[data-v=h] #tactil #marca{width:74px;right:4px;height:56px}}
 /* tarjeta para presumir */
 #tarjeta{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:rgba(27,6,51,.94);touch-action:auto}
 #tarjeta img,#tarjeta canvas{min-height:0;flex:0 1 auto;max-width:min(100%,460px);max-height:calc(100dvh - 130px);object-fit:contain;image-rendering:pixelated;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}#tarjeta p{margin:0;min-height:22px;font-size:15px;text-align:center}
@@ -137,19 +135,19 @@ body #tarjeta .bot button.bot,body #tarjeta .bot button{display:block;width:auto
   </div>
   <div id="rejilla" aria-hidden="true"></div>
 </main>
-<script src="arte.js"></script>
-<script src="audio.js"></script>
-<script src="sorpresas.js"></script>
-<script src="malavibra.js"></script>
-<script src="especiales.js"></script>
-<script src="logros.js"></script>
-<script src="vehiculos.js"></script>
-<script src="rutas.js"></script>
-<script src="cielos.js"></script>
-<script src="metro.js"></script>
-<script src="jefes.js"></script>
-<script src="tutorial.js"></script>
-<script src="modos.js"></script>
-<script src="juego.js"></script>
+<script src="arte.js?v=22"></script>
+<script src="audio.js?v=22"></script>
+<script src="sorpresas.js?v=22"></script>
+<script src="malavibra.js?v=22"></script>
+<script src="especiales.js?v=22"></script>
+<script src="logros.js?v=22"></script>
+<script src="vehiculos.js?v=22"></script>
+<script src="rutas.js?v=22"></script>
+<script src="cielos.js?v=22"></script>
+<script src="metro.js?v=22"></script>
+<script src="jefes.js?v=22"></script>
+<script src="tutorial.js?v=22"></script>
+<script src="modos.js?v=22"></script>
+<script src="juego.js?v=22"></script>
 </body>
 </html>
