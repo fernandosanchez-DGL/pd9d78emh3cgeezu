@@ -1,7 +1,7 @@
 /* Práctica de unos 30 segundos: seis pasos, cada uno espera a que lo hagas. Se puede saltar. */
 const TUT = { n: 'PRÁCTICA', lar: 99999, suelo: [[0, 99999]], pl: [], ob: [], zo: [] };
 let vistoT = false; try { vistoT = localStorage.getItem('palla-tuto') === '1'; } catch (e) { }
-const TECLA = () => TACTIL ? ['CON LA CRUZ', 'CON EL BOTÓN A', 'CON EL BOTÓN B', 'CRUZ HACIA ARRIBA Y BOTÓN B', 'CON EL BOTÓN BRÓCOLI', 'CON EL BOTÓN MAGIA']
+const TECLA = () => TACTIL ? ['CON LA PALANCA', 'CON EL BOTÓN A', 'CON EL BOTÓN B', 'PALANCA HACIA ARRIBA Y BOTÓN B', 'CON EL BOTÓN X', 'CON EL BOTÓN Y']
   : J.duo ? ['J1: A Y D    J2: FLECHAS', 'J1: G    J2: O', 'J1: F    J2: I', 'J1: W Y F    J2: FLECHA ARRIBA E I', 'J1: T    J2: U', 'J1: H    J2: P'] : ['CON LAS FLECHAS', 'CON LA TECLA K', 'CON LA TECLA J', 'FLECHA ARRIBA Y J', 'CON LA TECLA I', 'CON LA TECLA L'];
 const PASOS = [['CAMINA', 'pal'], ['SALTA', 'sa'], ['DISPARA', 'fu'], ['DISPARA HACIA ARRIBA', 'fu pal'], ['LANZA UN BRÓCOLI', 'gr'], ['USA TU ESPECIAL', 'es']];
 function iniTuto(menu) { // menu: se abrió desde la portada, así que regresa ahí

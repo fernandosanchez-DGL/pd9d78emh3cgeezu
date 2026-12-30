@@ -433,7 +433,7 @@ function dificultadP() {
     const im = bicho(D.b, a && !REDUCE ? (J.t / 7 | 0) % 4 : 0), e = Math.min(1, 54 / im.width, 52 / im.height); g.drawImage(im, Math.round(x + 32 - im.width * e / 2), Math.round(y + 56 - im.height * e), Math.round(im.width * e), Math.round(im.height * e));
     txt(g, D.n, x + 70, y + 5, D.c, { e: 2 }); txt(g, 'VIDAS ' + D.vi, x + w - 6, y + 4, PAL.cian, { a: 'd' }); txt(g, 'PUNTOS X' + D.pts, x + w - 6, y + 14, PAL.cian, { a: 'd' }); D.d.forEach((l, k) => txt(g, l, x + 70, y + 26 + k * 11, a ? '#ffffff' : '#d8c0f0'));
   });
-  botonAtras(6, 231, '< ATRÁS', 62, 19); txt(g, 'TOCA UNA, O CRUZ Y BOTÓN A', 170, 238, '#ffffff', { a: 'c' });
+  botonAtras(6, 231, '< ATRÁS', 62, 19); txt(g, 'TOCA UNA, O PALANCA Y BOTÓN A', 170, 238, '#ffffff', { a: 'c' });
 }
 function seleccionP() { // un personaje a la vez
   cuadros(); const c = V.w / 2, i = J.sel[0], h = HID[i], D = HEROES[h], x = 32, w = 206, y = 30; txt(g, 'ELIGE PERSONAJE', c, 7, PAL.mag, { a: 'c', e: 2, g: PAL.lim }); V.z = [[0, 26, 28, 200], [V.w - 28, 26, 28, 200], [x, y, w, 194]];
@@ -639,5 +639,4 @@ bSon.onclick = () => { SND.abre(); botonSon(); bSon.blur(); }; bPau.onclick = ()
 document.getElementById('b-ini').onclick = e => { SND.abre(); alInicio(); e.currentTarget.blur(); };
 bFul.onclick = async () => { bFul.blur(); try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.getElementById('marco').requestFullscreen(); } catch (e) { bFul.textContent = 'No disponible aquí'; } };
 document.addEventListener('fullscreenchange', () => { bFul.textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa'; });
-for (const [a, k] of [['gr', 'broco'], ['es', 'esp']]) document.querySelector(`[data-a=${a}] b`).append(obj(k));
 requestAnimationFrame(cuadro);
