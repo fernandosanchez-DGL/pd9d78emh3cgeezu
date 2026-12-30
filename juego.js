@@ -406,13 +406,16 @@ function marcador() {
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches; let fT = null;
 const cieloP = oy => { g.drawImage(M.fondo[0][1], 0, 0, 1, 1, 0, 0, V.w, oy + 1); if (M.id !== 3 && M.id < 5) for (let i = 0; i < 40; i++) rr(g, i * 83 % V.w, i * 47 % (oy + 20), i % 6 ? 1 : 2, i % 6 ? 1 : 2, i % 4 ? '#ffffff' : PAL.cian); };
 const cuadros = () => { rr(g, 0, 0, V.w, V.h, '#2A0B4A'); for (let j = 0; j * 32 < V.h; j++) for (let i = 0; i < 17; i++) if ((i + j) % 2) rr(g, i * 32 - (REDUCE ? 0 : J.t / 3 % 64), j * 32, 32, 32, '#36105c'); };
+/* en celular, dos jugadores se juega con dos teléfonos (dos.html); solo donde esa página existe */
+const DOSCEL = () => TACTIL && /(^|\.)github\.io$|^localhost$/.test(location.hostname);
+function botonJ(x, y, w, h, i) { const a = J.op === i; rr(g, x, y, w, h, a ? (J.t % 50 < 36 ? PAL.mag : '#a8148c') : '#54208a'); txt(g, i ? '2 JUGADORES' : '1 JUGADOR', Math.round(x + w / 2), y + (h >> 1) - 3, '#ffffff', { a: 'c' }); }
 function botonesP(x, y, w, h) { V.z = []; let X = x; [['LOGROS ' + LOG.l.length + '/' + LOGROS.length, 2, .43], ['ROPA', 4, .2], ['CÓMO JUGAR', 3, .37]].forEach(([t, k, p], i) => { const a = J.op === k, q = Math.floor(w * p) - 2; V.z.push([X, y, q, h]); V.zk = [2, 4, 3]; rr(g, X, y, q, h, a ? '#8a45d0' : '#54208a'); if (a) rr(g, X, y, q, 2, PAL.lima); txt(g, t, X + q / 2, y + (h >> 1) - 4, ['#ffe98a', PAL.cian, '#ffffff'][i], { a: 'c' }); X += q + 2; }); }
 function tituloP() {
   if (!fT) fT = FONDOS[0](); const s = M, oy = -27, c = V.w / 2; M = { fondo: fT, t: J.t }; g.save(); g.translate(0, oy); fondos(REDUCE ? 200 : J.t * .5); g.restore(); M = s;
   for (let x = -(REDUCE ? 0 : J.t % 64); x < V.w; x += 64) g.drawImage(SUELO[0], x, oy + GY + 4);
   HID.forEach((h, i) => { const im = hero(h, REDUCE ? 'idle' : 'run', REDUCE ? 0 : (J.t / 5 + i * 2 | 0) % 8, i === 2 ? 'fu' : 'f'); g.drawImage(im, Math.round(c - 97 + i * 62 - HB.cx), oy + GY + 5 - HB.gy); });
   ponLogo('h', c, 3); const y = 108 + (REDUCE ? 0 : Math.round(Math.sin(J.t / 30))); g.globalAlpha = .6; rr(g, 0, 103, V.w, 25, PAL.tinta); g.globalAlpha = 1; txt(g, 'OPERACIÓN', c - 95, y, '#FF2BD6', { e: 2, g: '#ff9af0' }); txt(g, "PA'LLÁ", c + 25, y, '#7CFF3A', { e: 2, g: '#F6FF3D' });
-  rr(g, 0, 207, V.w, 44, PAL.tinta); rr(g, 0, 207, V.w, 17, J.op < 2 && J.t % 50 < 36 ? PAL.mag : '#a8148c'); txt(g, 'TOCA PARA JUGAR', c, 212, '#ffffff', { a: 'c' }); botonesP(0, 225, V.w, 14); txt(g, 'RÉCORD ' + J.rec, 6, 242, '#ffd0f0'); txt(g, 'MAYORES DE 18 AÑOS', V.w - 6, 242, '#ffd0f0', { a: 'd' });
+  rr(g, 0, 207, V.w, 44, PAL.tinta); if (DOSCEL()) { botonJ(0, 207, c - 1, 17, 0); botonJ(c + 1, 207, c - 1, 17, 1); } else { rr(g, 0, 207, V.w, 17, J.op < 2 && J.t % 50 < 36 ? PAL.mag : '#a8148c'); txt(g, 'TOCA PARA JUGAR', c, 212, '#ffffff', { a: 'c' }); } botonesP(0, 225, V.w, 14); txt(g, 'RÉCORD ' + J.rec, 6, 242, '#ffd0f0'); txt(g, 'MAYORES DE 18 AÑOS', V.w - 6, 242, '#ffd0f0', { a: 'd' });
 }
 /* regresar un paso; en pausa y al continuar, sale al inicio */
 const puedeAtras = () => ['modo', 'reto', 'ropa', 'sigue', 'dif', 'sel', 'logros', 'pausa', 'cont'].includes(J.est) || J.est === 'carta' && M.n === 0;
@@ -452,7 +455,7 @@ function titulo() {
   if (!fT) fT = FONDOS[0](); const s = M; M = { fondo: fT, t: J.t }; fondos(REDUCE ? 200 : J.t * .5); M = s; for (let x = -(J.t * 1 % 64); x < W; x += 64) g.drawImage(SUELO[0], x, GY + 4);
   HID.forEach((h, i) => { const x = 96 + i * 92; const im = hero(h, REDUCE ? 'idle' : 'run', REDUCE ? 0 : (J.t / 5 + i * 2 | 0) % 8, i === 2 ? 'fu' : 'f'); g.drawImage(im, x - HB.cx, GY + 5 - HB.gy); });
   const y = 115 + (REDUCE ? 0 : Math.round(Math.sin(J.t / 30))), z = W / 2 - 95; txt(g, 'OPERACIÓN', z, y, '#FF2BD6', { e: 2, g: '#ff9af0' }); txt(g, "PA'LLÁ", z + 120, y, '#7CFF3A', { e: 2, g: '#F6FF3D' });
-  rr(g, W / 2 - 60, 137, 120, 34, PAL.tinta); rr(g, 0, H - 18, W, 18, PAL.tinta); if (TACTIL) { if (J.t % 50 < 36) txt(g, 'TOCA PARA JUGAR', W / 2, 150, PAL.lim, { a: 'c' }); } else ['1 JUGADOR', '2 JUGADORES'].forEach((t, i) => { const yy = 143 + i * 16, a = J.op === i; if (a) rr(g, W / 2 - 58, yy - 4, 116, 14, '#5a1a8a'); txt(g, (a ? '> ' : '') + t + (a ? ' <' : ''), W / 2, yy, a ? PAL.lim : '#ffffff', { a: 'c' }); });
+  const d2 = DOSCEL(); rr(g, W / 2 - (d2 ? 114 : 60), 137, d2 ? 228 : 120, 34, PAL.tinta); rr(g, 0, H - 18, W, 18, PAL.tinta); if (d2) { botonJ(W / 2 - 112, 139, 111, 30, 0); botonJ(W / 2 + 1, 139, 111, 30, 1); } else if (TACTIL) { if (J.t % 50 < 36) txt(g, 'TOCA PARA JUGAR', W / 2, 150, PAL.lim, { a: 'c' }); } else ['1 JUGADOR', '2 JUGADORES'].forEach((t, i) => { const yy = 143 + i * 16, a = J.op === i; if (a) rr(g, W / 2 - 58, yy - 4, 116, 14, '#5a1a8a'); txt(g, (a ? '> ' : '') + t + (a ? ' <' : ''), W / 2, yy, a ? PAL.lim : '#ffffff', { a: 'c' }); });
   ponLogo('h', W / 2, 3); txt(g, 'RÉCORD ' + J.rec, 8, H - 13, '#ffd0f0'); txt(g, 'PARA MAYORES DE 18 AÑOS', W - 8, H - 13, '#ffd0f0', { a: 'd' }); botonesP(100, H - 18, 222, 18);
 }
 function dificultad() {
@@ -567,8 +570,9 @@ function menu() { // un paso de menús
   if (sePresume() && c1.n.es) return presume();
   const ok = ent || c1.n.fu || c1.n.sa || c1.n.st;
   if (J.est === 'titulo') {
-    if (J.t === 2) SND.musica('titulo'); const m = (c1.n.ab || NUE.ArrowDown ? 1 : 0) - (c1.n.ar || NUE.ArrowUp ? 1 : 0), O = TACTIL ? [0, 2, 4, 3] : [0, 1, 2, 4, 3]; if (m) { J.op = O[(O.indexOf(J.op) + m + O.length) % O.length]; SND.fx('sel'); }
-    if (ok && J.op === 3) { J.duo = false; iniTuto(1); mando(0); }
+    if (J.t === 2) SND.musica('titulo'); const m = (c1.n.ab || NUE.ArrowDown ? 1 : 0) - (c1.n.ar || NUE.ArrowUp ? 1 : 0), O = TACTIL && !DOSCEL() ? [0, 2, 4, 3] : [0, 1, 2, 4, 3]; if (m) { J.op = O[(O.indexOf(J.op) + m + O.length) % O.length]; SND.fx('sel'); }
+    if (ok && J.op === 1 && DOSCEL()) { SND.fx('ok'); J.op = 0; location.href = 'dos.html'; }
+    else if (ok && J.op === 3) { J.duo = false; iniTuto(1); mando(0); }
     else if (ok) { if (J.op === 2) { J.est = 'logros'; J.pag = 0; } else if (J.op === 4) abreRopa(); else { J.duo = J.op === 1; abreModo(); } J.t = 0; SND.fx('ok'); mando(0); mando(1); }
   }
   else if (J.est === 'modo') { const n = MODOS().length, m = (c1.n.ab || NUE.ArrowDown ? 1 : 0) - (c1.n.ar || NUE.ArrowUp ? 1 : 0); if (m) { J.opm = (J.opm + m + n) % n; SND.fx('sel'); } if (J.t > 8 && ok) eligeModo(J.opm); }
@@ -607,7 +611,7 @@ vis.addEventListener('pointerdown', e => {
   SND.abre(); const r = vis.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * V.w, y = (e.clientY - r.top) / r.height * V.h, zona = V.z.findIndex(([a, b, w, h]) => x >= a - 3 && x <= a + w + 3 && y >= b - 3 && y <= b + h + 3);
   if (V.tj && x >= V.tj[0] - 5 && x <= V.tj[0] + V.tj[2] + 5 && y >= V.tj[1] - 3 && y <= V.tj[1] + V.tj[3] + 5) return presume();
   if (V.b && x >= V.b[0] - 6 && x <= V.b[0] + V.b[2] + 6 && y >= V.b[1] - 3 && y <= V.b[1] + V.b[3] + 5) return atras();
-  if (J.est === 'titulo') { if (zona >= 0) { J.op = V.zk[zona]; NUE.Enter = 1; } else { if (y > 135 && y < 173) J.op = y > 155 ? 1 : 0; if (TACTIL) J.op = 0; if (y > 135 && y < 173 || TACTIL) NUE.Enter = 1; } }
+  if (J.est === 'titulo') { if (zona >= 0) { J.op = V.zk[zona]; NUE.Enter = 1; } else { if (y > 135 && y < 173) J.op = y > 155 ? 1 : 0; if (TACTIL) J.op = DOSCEL() && x > V.w / 2 && (V.p ? y > 202 && y < 225 : y > 133 && y < 175 && x < V.w / 2 + 118) ? 1 : 0; if (y > 135 && y < 173 || TACTIL) NUE.Enter = 1; } }
   else if (J.est === 'modo') { if (zona >= 0 && J.t > 8) eligeModo(zona); }
   else if (J.est === 'reto') { if (J.t > 8) empieza(); }
   else if (J.est === 'ropa') tocaRopa(zona);

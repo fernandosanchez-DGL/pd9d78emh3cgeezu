@@ -12,7 +12,7 @@
   const sala = (location.hash.match(/^#s=([a-z0-9]{10})$/) || [])[1];
   HID.forEach((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<img src="retratos/${h}.png" alt=""><span></span>`; b.children[1].textContent = HEROES[h].n; b.onclick = () => { SND.abre(); elegido = i; listoMio = true; document.querySelectorAll('#d-per button').forEach((q, k) => { q.dataset.on = k === i ? 1 : ''; }); setTimeout(() => sala ? entra() : crea(), 120); }; $('p-l').append(b); });
   $('p-t').textContent = sala ? 'Tu amigo te espera' : 'Jugar con un amigo';
-  $('m-b').onclick = () => { location.href = location.pathname; }; $('q-b').onclick = $('m-b').onclick;
+  $('p-v').onclick = () => { location.href = './'; }; $('m-b').onclick = () => { location.href = location.pathname; }; $('q-b').onclick = $('m-b').onclick;
 
   /* ---------- unir los dos celulares ---------- */
   const OP = window.DOS_OP || {};
