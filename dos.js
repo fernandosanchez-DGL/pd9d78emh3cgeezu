@@ -1,6 +1,6 @@
 /* Dos celulares, la historia completa. Cada celular corre la partida y solo se mandan los botones. */
 (() => {
-  const $ = i => document.getElementById(i), PRE = 'cl2p-', BITS = [...ACC, 'st', 'ok'], VER = 8; // los dos celulares deben traer la misma versión
+  const $ = i => document.getElementById(i), PRE = 'cl2p-', BITS = [...ACC, 'st', 'ok'], VER = 9; // los dos celulares deben traer la misma versión
   const R = window.RED = { on: false, yo: 0, f: 0, mio: {}, suyo: {}, ms: 0, msS: 0, msN: 0, esp: 0, par: 0, desf: 0, hm: {}, hs: {} };
   let ret = 4, tope = 3, rec = 3, ack = 3, rap = null, retO = 4, cO = 9, vel = 1, cub = [9, 9], tCub = 0, holg = 0; // margen de botones, que se ajusta solo según el wifi
   let toq = [], sigo = null, peer = null, con = null, elegido = -1, otro = -1, pOk = 0, pSt = 0, ultMs = 0, listoMio = false, latido = 0;
