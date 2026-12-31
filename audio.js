@@ -19,6 +19,7 @@ const SND = (() => {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur); s.connect(q); q.connect(g); g.connect(out || mas); s.start(t, Math.random() * .8); s.stop(t + dur + .02);
   }
   const FX = {
+    moneda: t => { tono(t, 988, .06, 'square', .07); tono(t + .06, 1319, .16, 'square', .07); },
     goma: t => tono(t, 720, .07, 'square', .1, 260), pelota: t => { tono(t, 260, .12, 'triangle', .35, 110); soplo(t, .05, .1, 'highpass', 2000); }, estrella: t => { tono(t, 900, .12, 'triangle', .16, 1500); tono(t, 1350, .1, 'sine', .08, 1900); }, luna: t => tono(t, 520, .16, 'sine', .22, 880),
     rafaga: t => { tono(t, 900, .05, 'square', .09, 300); soplo(t, .04, .12, 'highpass', 3000); }, chile: t => soplo(t, .12, .16, 'bandpass', 900, 300), rockola: t => { tono(t, 180, .22, 'sawtooth', .2, 90); tono(t, 270, .2, 'square', .08, 135); }, cohete: t => soplo(t, .3, .24, 'bandpass', 500, 2400),
     resorte: t => { tono(t, 180, .22, 'triangle', .3, 720); tono(t + .05, 360, .16, 'square', .06, 980); }, riel: t => soplo(t, .04, .1, 'bandpass', 2600), ola: t => soplo(t, 1.1, .32, 'lowpass', 400, 1800),

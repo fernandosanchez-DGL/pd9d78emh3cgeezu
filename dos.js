@@ -1,9 +1,9 @@
 /* Dos celulares, la historia completa. Cada celular corre la partida y solo se mandan los botones. */
 (() => {
-  const $ = i => document.getElementById(i), PRE = 'cl2p-', BITS = [...ACC, 'st', 'ok'], VER = 7; // los dos celulares deben traer la misma versión
+  const $ = i => document.getElementById(i), PRE = 'cl2p-', BITS = [...ACC, 'st', 'ok'], VER = 8; // los dos celulares deben traer la misma versión
   const R = window.RED = { on: false, yo: 0, f: 0, mio: {}, suyo: {}, ms: 0, msS: 0, msN: 0, esp: 0, par: 0, desf: 0, hm: {}, hs: {} };
   let ret = 4, tope = 3, rec = 3, ack = 3, rap = null, retO = 4, cO = 9, vel = 1, cub = [9, 9], tCub = 0, holg = 0; // margen de botones, que se ajusta solo según el wifi
-  let sigo = null, peer = null, con = null, elegido = -1, otro = -1, pOk = 0, pSt = 0, ultMs = 0, listoMio = false, latido = 0;
+  let toq = [], sigo = null, peer = null, con = null, elegido = -1, otro = -1, pOk = 0, pSt = 0, ultMs = 0, listoMio = false, latido = 0;
 
   /* ---------- pantallas ---------- */
   const ver = p => { document.body.dataset.dos = p; document.querySelectorAll('#dos section').forEach(s => { s.hidden = s.id !== 'd-' + p; }); };
@@ -58,7 +58,7 @@
     mundoFijo(() => { J.duo = true; J.sel = [a, b]; J.listo = [1, 1]; J.modo = 'h'; J.dif = 1; if (d) sigueAvance({ ...d, sel: [a, b] }); else empieza(); J.est = 'carta'; J.t = 0; for (const m of memo) for (const k in m) delete m[k]; }); acu = 0; pOk = pSt = 0; ver('jue');
   }
   const mandoOri = mando, bitsYa = [0, 0];
-  const lee = () => { let v = 0; const d = J.duo; J.duo = false; const m = { ...memo[0] }, o = mandoOri(0); Object.assign(memo[0], m); J.duo = d; ACC.forEach((a, i) => { if (o[a]) v |= 1 << i; }); if (o.st || pSt) v |= 1 << 8; if (pOk || NUE.Enter || NUE.NumpadEnter) v |= 1 << 9; pOk = pSt = 0; for (const k in NUE) delete NUE[k]; return v; };
+  const lee = () => { let v = 0; const d = J.duo; J.duo = false; const m = { ...memo[0] }, o = mandoOri(0); Object.assign(memo[0], m); J.duo = d; ACC.forEach((a, i) => { if (o[a]) v |= 1 << i; }); if (o.st || pSt) v |= 1 << 8; if (pOk || NUE.Enter || NUE.NumpadEnter) v |= 1 << 9; if (toq.length) v |= toq.shift(); pOk = pSt = 0; for (const k in NUE) delete NUE[k]; return v; };
   mando = i => { if (!R.on) return mandoOri(i); const o = {}, ant = memo[i]; BITS.slice(0, 9).forEach((a, k) => { o[a] = !!(bitsYa[i] >> k & 1); }); o.n = {}; for (const a of BITS.slice(0, 9)) { o.n[a] = o[a] && !ant[a]; ant[a] = o[a]; } return o; };
   const pausaOri = pausa; pausa = f => { if (!R.on || AZAR.on) return pausaOri(f); if (f !== true) pSt = 1; }; // al pausar, se pausa en los dos
   const atrasOri = atras; atras = () => { if (!R.on || AZAR.on) return atrasOri(); manda({ k: 'adios' }); setTimeout(() => { cierra(); msj('Saliste de la partida', 'Tu amigo también regresó al inicio.'); }, 150); };
@@ -70,9 +70,9 @@
     return txtOri(q, t, x, enMar && V.p && y === 9 ? 31 : y, c, o);
   }; marcador = () => { enMar = true; try { marOri(); } finally { enMar = false; } if (!R.on) return;
     M.js.forEach((p, i) => { const mio = i === R.yo, x = i ? V.w - 146 : 6; rr(g, x + 1, 31, 32, 9, PAL.tinta); txtOri(g, mio ? 'TÚ' : 'AMIGO', x + 17, 32, mio ? PAL.lima : PAL.cian, { a: 'c' }); });
-    const mi = M.js[R.yo]; if (mi.fuera) { const t = mi.vidas > 0 ? 'YA REGRESAS' : 'VES A TU AMIGO', y = V.oy + 62; rr(g, V.w / 2 - 54, y - 5, 108, 17, PAL.tinta); txtOri(g, t, V.w / 2, y, PAL.lima, { a: 'c' }); } };
+    const mi = M.js[R.yo]; if (mi.fuera) { const t = mi.vidas > 0 ? 'YA REGRESAS' : (J.mon | 0) >= REVIVE ? 'TU AMIGO YA PUEDE REVIVIRTE' : `FALTAN ${REVIVE - (J.mon | 0)} MONEDAS PARA REVIVIRTE`, y = V.oy + 62, w = t.length * 6 + 14; rr(g, V.w / 2 - w / 2, y - 5, w, 17, PAL.tinta); txtOri(g, t, V.w / 2, y, PAL.lima, { a: 'c' }); } };
   const corOri = pintaCorte; pintaCorte = () => { corOri(); const c = M.corte; if (R.on && c) { const y = V.p ? V.oy + 160 : 162; rr(g, V.w / 2 - 62, y - 5, 124, 17, PAL.tinta); txtOri(g, c.p.i === R.yo ? 'TU MAGIA' : 'MAGIA DE TU AMIGO', V.w / 2, y, c.p.i === R.yo ? PAL.lima : PAL.cian, { a: 'c' }); } }; // en vertical, los puntos no se enciman con el jugador 1
-  const huella = () => { let h = AZAR.s | 0; const c = v => { h = Math.imul(h ^ Math.round(v * 1000), 16777619); }; M.js.forEach(p => { c(p.x); c(p.y); c(p.hp); c(p.vidas); }); c(M.cam); c(J.pts); c(M.en.length); M.en.forEach(e => { c(e.x); c(e.y); }); c(M.be.length); return h; };
+  const huella = () => { let h = AZAR.s | 0; const c = v => { h = Math.imul(h ^ Math.round(v * 1000), 16777619); }; M.js.forEach(p => { c(p.x); c(p.y); c(p.hp); c(p.vidas); }); c(M.cam); c(J.pts); c(J.mon | 0); c((M.mo || []).length); c(M.en.length); M.en.forEach(e => { c(e.x); c(e.y); }); c(M.be.length); return h; };
   const compara = f => { if (f in R.hm && f in R.hs) { if (R.hm[f] !== R.hs[f]) R.desf++; delete R.hm[f]; delete R.hs[f]; if (R.desf > 2) { manda({ k: 'desf' }); setTimeout(desfase, 150); } } };
   function desfase() { falla('Las partidas se desfasaron', 'Los dos celulares dejaron de ver lo mismo. Empiecen otra vez.'); }
   const pulsoOri = tic;
@@ -102,7 +102,7 @@
     const largo = R.esp && t - R.esp > 600; $('aviso').hidden = !largo; if (R.on && largo && performance.now() - latido > 30000) return falla('Se perdió a tu amigo', 'Pasaron 30 segundos sin señal del otro celular.');
     if (n && R.on) { pinta(); V.tj = null; if (M && deM !== M) alista(); if (J.est === 'carta') for (let i = 0; i < 2 && cola.length; i++) try { cola.pop()(); } catch (e) { } }
   };
-  vis.addEventListener('pointerdown', e => { if (!R.on) return; const r = vis.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * V.w, y = (e.clientY - r.top) / r.height * V.h, b = V.b; e.stopImmediatePropagation(); SND.abre(); if (b && x >= b[0] - 6 && x <= b[0] + b[2] + 6 && y >= b[1] - 3 && y <= b[1] + b[3] + 5) return atras(); if (J.est !== 'juego') pOk = 1; }, true);
+  vis.addEventListener('pointerdown', e => { if (!R.on) return; const r = vis.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * V.w, y = (e.clientY - r.top) / r.height * V.h, b = V.b; e.stopImmediatePropagation(); SND.abre(); if (b && x >= b[0] - 6 && x <= b[0] + b[2] + 6 && y >= b[1] - 3 && y <= b[1] + b[3] + 5) return atras(); if (puedeSeguir()) { const z = V.z.findIndex(([a, c, w, h]) => x >= a - 3 && x <= a + w + 3 && y >= c - 3 && y <= c + h + 3); if (z >= 0 && J.t > 50 && !toq.length) toq = z === J.ops ? [1 << 9] : [1 << ACC.indexOf('ab'), 0, 0, 1 << 9]; return; } if (J.est !== 'juego') pOk = 1; }, true);
   addEventListener('popstate', () => { if (R.on) try { history.pushState({ juego: 1 }, ''); } catch (e) { } }); // el gesto de regresar de Android no saca de la partida
   document.addEventListener('visibilitychange', () => { if (R.on && !document.hidden) try { navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { } });
   addEventListener('pagehide', () => manda({ k: 'adios' }));

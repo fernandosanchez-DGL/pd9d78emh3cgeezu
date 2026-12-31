@@ -63,7 +63,7 @@ function retoDe(n) {
   if (T === 5) { const k = r(3); return { ...b, k: 'nivel', niv: k, vidas: 2, l: ['TERMINA ESTE NIVEL', NIV[k].c || NIV[k].n, conV(2)] }; }
   return { ...b, k: 'aguanta', seg: 45, vidas: 1, l: ['AGUANTA 45 SEGUNDOS', 'CON SOLO 3 CORAZONES', conV(1)] };
 }
-function limpiaPartida() { J.pts = 0; J.k = {}; J.res = 0; J.int = 0; J.intN = -1; J.racha = 0; J.ra = new Set(); J.gana = 0; J.nuevo = 0; M = null; J.t = 0; SND.fx('ok'); }
+function limpiaPartida() { J.pts = J.mon = 0; J.k = {}; J.res = 0; J.int = 0; J.intN = -1; J.racha = 0; J.ra = new Set(); J.gana = 0; J.nuevo = 0; M = null; J.t = 0; SND.fx('ok'); }
 function iniReto() {
   const R = J.reto; limpiaPartida(); J.ar = null; if (R.k === 'jefe') cargaNivel(R.niv, { x: NIV[R.niv].lar - W, zi: 99 }); else if (R.k === 'nivel') cargaNivel(R.niv); else { J.ar = { reto: R, ola: 5, t: 0, por: [] }; cargaArena(R.esc); }
   for (const p of M.js) { p.vidas = R.vidas; if (R.sin) p.esp = 0; if (R.k === 'aguanta') p.H.hp = p.hp = 3; } M.reT = 170; J.est = 'juego'; SND.musica('n' + M.id);
@@ -128,7 +128,7 @@ const textoHud = () => J.modo === 's' && J.ar ? 'OLEADA ' + Math.max(1, J.ar.ola
 function textoFin() {
   const o = t => TACTIL ? 'TOCA PARA ' + t : 'ENTER PARA ' + t; if (J.modo === 's') return ['OLEADA ' + Math.max(1, J.ar.ola), [J.pts + ' PUNTOS', J.nuevo ? '¡NUEVA MARCA PERSONAL!' : 'TU MEJOR OLEADA: ' + SF.o, o('INTENTARLO OTRA VEZ')]];
   if (J.modo === 'r') return J.gana ? ['¡LOGRADO!', ['RACHA DE ' + dias(rachaR()), 'MAÑANA HAY UN RETO DISTINTO', o('CONTINUAR')]] : ['CASI, CASI', [J.reto.l[0] + (J.reto.k === 'jefe' || J.reto.k === 'nivel' ? '' : ': ' + progR()), 'PUEDES INTENTARLO LAS VECES QUE QUIERAS', o('INTENTARLO OTRA VEZ')]];
-  return ['SIN VIDAS', ['LLEGASTE AL NIVEL ' + (M.n + 1) + ' CON ' + J.pts + ' PUNTOS', 'TODOS LOS NIVELES SE REINICIAN', o('EMPEZAR EN EL NIVEL 1')]];
+  return ['SIN VIDAS', ['LLEGASTE AL NIVEL ' + (M.n + 1) + ' CON ' + J.pts + ' PUNTOS', ...(puedeSeguir() ? [] : [`CON ${CONTINUA} MONEDAS PUEDES CONTINUAR, TIENES ${J.mon || 0}`, o('EMPEZAR EN EL NIVEL 1')])]];
 }
 const sePresume = () => !(window.RED && RED.on) && (J.est === 'cont' ? J.modo !== 'r' || J.gana : J.est === 'final' && J.fin.length === 1);
 function botonPresume(x, y, w, h, ox = 0, oy = 0) { if (window.RED && RED.on) return; V.tj = [x + ox, y + oy, w, h]; rr(g, x - 1, y - 1, w + 2, h + 2, PAL.tinta); rr(g, x, y, w, h, '#1f9a3a'); rr(g, x, y, w, 2, '#7CFF3A'); txt(g, TACTIL ? 'PRESUMIR' : 'L: PRESUMIR', x + w / 2, y + (h >> 1) - 3, '#ffffff', { a: 'c' }); }
