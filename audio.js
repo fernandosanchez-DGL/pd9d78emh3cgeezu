@@ -1,4 +1,4 @@
-/* Sonido y música originales, sintetizados al momento (sin archivos) */
+/* Sonido y música originales. Las canciones y los efectos vienen en musica/; si no cargan, se sintetizan al momento */
 const SND = (() => {
   let ac, mas, mus, ruido, mudo = false, sig = 0, paso = 0, tema = null, reloj = null;
   const hz = n => 440 * Math.pow(2, (n - 69) / 12);
@@ -8,7 +8,7 @@ const SND = (() => {
     ac = new A(); mas = ac.createGain(); mas.gain.value = mudo ? 0 : .85; const c = ac.createDynamicsCompressor(); mas.connect(c); c.connect(ac.destination);
     mus = ac.createGain(); mus.gain.value = .55; mus.connect(mas);
     const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; ruido = b;
-    sig = ac.currentTime + .05; reloj = setInterval(avanza, 30);
+    sig = ac.currentTime + .05; reloj = setInterval(avanza, 30); cargaEfectos(); if (pide) { const k = pide; pide = null; musica(k); }
   }
   function tono(t, f, dur, tipo, vol, f2, out) {
     const o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
@@ -34,8 +34,22 @@ const SND = (() => {
     esp: t => { [0, .05, .1, .15].forEach((d, i) => tono(t + d, hz(64 + i * 7), .3, 'sawtooth', .1)); soplo(t, .5, .25, 'bandpass', 300, 3000); }, sel: t => tono(t, 660, .06, 'square', .1, 880), ok: t => { tono(t, 660, .08, 'square', .12); tono(t + .08, 990, .16, 'square', .12); },
     alerta: t => [0, .4, .8].forEach(d => tono(t + d, 330, .32, 'sawtooth', .16, 494)), sello: t => { tono(t, 90, .3, 'square', .4, 40); soplo(t, .2, .4, 'lowpass', 700, 100); }, disparo: t => tono(t, 380, .1, 'triangle', .14, 180), muerte: t => [0, .12, .24, .36].forEach((d, i) => tono(t + d, hz(67 - i * 5), .2, 'square', .14))
   };
-  const ult = {};
-  function fx(k) { if (!ac || mudo) return; const n = ac.currentTime; if (ult[k] && n - ult[k] < .035) return; ult[k] = n; FX[k] && FX[k](n); }
+  /* efectos grabados: una sola tira; cada nombre tiene una o más tomas [inicio, duración] */
+  const TOMAS = {"salto_dana":[[0.2,0.212]],"salto_pug":[[0.472,0.15],[0.682,0.15]],"salto_gomini":[[0.892,0.34],[1.292,0.34]],"salto_copi":[[1.692,0.24]],"salto":[[1.992,0.15]],"goma":[[2.202,0.1],[2.362,0.1],[2.522,0.1]],"pelota":[[2.682,0.16],[2.902,0.16]],"estrella":[[3.122,0.264],[3.446,0.264]],"luna":[[3.77,0.2],[4.03,0.2]],"rafaga":[[4.29,0.09],[4.44,0.09],[4.59,0.09]],"chile":[[4.74,0.16],[4.96,0.16]],"rockola":[[5.18,0.34],[5.58,0.34],[5.98,0.34]],"cohete":[[6.38,0.45]],"lanza":[[6.89,0.42],[7.37,0.42]],"bota":[[7.85,0.16]],"vacio":[[8.07,0.34]],"broco":[[8.47,0.66],[9.19,0.6]],"golpe":[[9.85,0.09],[10.0,0.09],[10.15,0.09]],"pop":[[10.3,0.14],[10.5,0.14],[10.7,0.14]],"risa_pop":[[10.9,0.17],[11.13,0.2],[11.39,0.4],[11.85,0.34],[12.25,0.26],[12.57,0.24]],"boom":[[12.87,0.65],[13.58,0.65]],"bajo":[[14.29,0.42]],"sello":[[14.77,0.3],[15.13,0.3]],"disparo":[[15.49,0.13],[15.68,0.13]],"dolor_dana":[[15.87,0.24],[16.17,0.2]],"dolor_pug":[[16.43,0.13],[16.62,0.25]],"dolor_gomini":[[16.93,0.26],[17.25,0.22]],"dolor_copi":[[17.53,0.24],[17.83,0.26]],"dolor":[[18.15,0.26]],"toma":[[18.47,0.47]],"vida":[[19.0,0.725]],"moneda":[[19.785,0.36]],"sel":[[20.205,0.09]],"ok":[[20.355,0.456]],"alerta":[[20.871,0.86]],"esp":[[21.791,1.03]],"logro":[[22.8809,0.88]],"muerte":[[23.8209,1.56]],"carga":[[25.4409,0.4]],"rayo":[[25.9009,1.0]],"portal":[[26.9609,0.6]],"motor":[[27.6209,0.55]],"resorte":[[28.2309,0.42]],"riel":[[28.7109,0.07]],"ola":[[28.8409,1.4]]};
+  const V = '?v=38', PAR = { lanza: 'salto', broco: 'bajo', bota: 'pelota', vacio: 'sel' }, baja = f => fetch('musica/' + f + '.mp3' + V).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }), abreB = b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no));
+  let banco = null, corre = 0, crudo = location.protocol === 'file:' ? null : baja('efectos').catch(() => null), vivos = 0; const ult = {}, toma1 = {};
+  function cargaEfectos() { if (crudo) crudo.then(b => b && abreB(b)).then(b => { if (!b) return; const d = b.getChannelData(0), n = b.sampleRate * .19; let i = 0; while (i < n && Math.abs(d[i]) < .4) i++; if (i >= n) return; corre = i / b.sampleRate - .1; banco = b; }).catch(() => { }); }
+  function suelta(k, n, vol) { // una toma distinta de la anterior, con el tono apenas movido
+    const L = TOMAS[k]; let i = Math.random() * L.length | 0; if (L.length > 1 && i === toma1[k]) i = (i + 1) % L.length; toma1[k] = i;
+    const s = ac.createBufferSource(), q = ac.createGain(); s.buffer = banco; s.playbackRate.value = .97 + Math.random() * .06; q.gain.value = vol; s.connect(q); q.connect(mas); vivos++; s.onended = () => { vivos--; }; s.start(n, L[i][0] + corre, L[i][1]);
+  }
+  function fx(k) {
+    if (!ac || mudo) return; const n = ac.currentTime, a = n - (ult[k] === undefined ? -9 : ult[k]); if (a < .035) return; ult[k] = n;
+    if (!banco) { const f = FX[k] || FX[PAR[k]] || FX[k.split('_')[0]]; if (f) f(n); return; }
+    if (vivos > 22) return; let c = TOMAS[k] ? k : TOMAS[k.split('_')[0]] ? k.split('_')[0] : null; if (!c) return;
+    if (c === 'pop' && n - (ult.risa || -9) > 1.4 && Math.random() < .3) { ult.risa = n; c = 'risa_pop'; }
+    suelta(c, n, a < .14 ? .6 : .95);
+  }
 
   /* Música: cada compás son 16 pasos. n = nota de la escala (0 a 14), '.' silencio */
   const DOR = [0, 2, 3, 5, 7, 9, 10], MEN = [0, 2, 3, 5, 7, 8, 11], MIX = [0, 2, 4, 5, 7, 9, 10];
@@ -70,5 +84,27 @@ furia: { bpm: 176, r: 50, e: MEN, ac: [0, 5, 0, 6], mel: ['7.7.6.7.9.7.6.4.', '9
       sig += d; paso++;
     }
   }
-  return { abre, fx, musica(k) { const n = T[k] || null; if (n !== tema) { tema = n; paso = 0; if (ac) sig = ac.currentTime + .08; } }, mudo(v) { if (v !== undefined) { mudo = v; if (mas) mas.gain.value = v ? 0 : .85; } return mudo; }, pausa(v) { if (ac) v ? ac.suspend() : ac.resume(); } };
+
+  /* Canciones grabadas: cada archivo trae un cuarto de segundo de más en cada punta para que la vuelta no se note */
+  const DURA = {"n0":64.0,"n1":69.56522,"n2":85.71429,"n3":96.0,"n4":81.35594,"n5":71.64179,"n6":63.15789,"n7":88.88889,"n8":96.0,"n9":60.0,"titulo":96.0,"jefe":60.0,"furia":61.2766,"fin":85.71429}, PRE = .25, FANF = 5.5; T.victoria = T.fin;
+  let pide = null, suena = null, cola = null, turno = 0, ant = null; const listas = {}; let orden = [];
+  function trae(k) { if (location.protocol === 'file:') return Promise.reject(0); orden = orden.filter(q => q !== k).concat(k); while (orden.length > 3) delete listas[orden.shift()]; return listas[k] = listas[k] || baja(k).then(abreB).catch(e => { delete listas[k]; throw e; }); }
+  const alista = k => { if (ac) trae(k).catch(() => { }); };
+  function calla() { turno++; tema = null; cola = null; if (!suena) return; const n = ac.currentTime, { s, q, k, t0 } = suena; ant = DURA[k] ? { k, pos: (n - t0) % DURA[k] } : null; q.gain.setValueAtTime(q.gain.value, n); q.gain.linearRampToValueAtTime(0, n + .12); s.stop(n + .15); suena = null; }
+  const sintetiza = k => { tema = T[k] || null; paso = 0; sig = ac.currentTime + .08; };
+  function arranca(k, pos) {
+    const yo = ++turno, espera = setTimeout(() => { if (yo === turno) { turno++; sintetiza(k); } }, 7000); // sin señal: suena la versión sencilla
+    trae(k).then(b => {
+      clearTimeout(espera); if (yo !== turno) return; const s = ac.createBufferSource(), q = ac.createGain(), n = ac.currentTime + .02; s.buffer = b; q.gain.value = k === 'victoria' ? 1.15 : .85; s.connect(q); q.connect(mus);
+      if (DURA[k]) { s.loop = true; s.loopStart = PRE; s.loopEnd = PRE + DURA[k]; } s.start(n, PRE + pos); suena = { s, q, k, t0: n - pos };
+      if (k === 'victoria') setTimeout(() => { if (suena && suena.s === s) { suena = null; const c = cola; cola = null; if (c) arranca(c, 0); } }, FANF * 1000);
+      if (k === 'jefe') alista('furia'); if (k === 'furia' || k === 'jefe') alista('victoria');
+    }).catch(() => { clearTimeout(espera); if (yo === turno) sintetiza(k); });
+  }
+  function musica(k, sigue) {
+    if (!T[k]) k = null; if (k === pide) return; const de = pide; pide = k; if (!ac) return;
+    if (k && suena && suena.k === 'victoria') { cola = k; alista(k); return; } // la fanfarria termina antes de que entre lo que sigue
+    const v = ant; calla(); if (!k) { if (de && de[0] === 'n') alista('jefe'); return; } arranca(k, sigue && v && v.k === k ? v.pos : 0);
+  }
+  return { abre, fx, musica, mudo(v) { if (v !== undefined) { mudo = v; if (mas) mas.gain.value = v ? 0 : .85; } return mudo; }, pausa(v) { if (ac) v ? ac.suspend() : ac.resume(); }, estado: () => ({ pide, k: suena && suena.k, pos: suena && ac.currentTime - suena.t0, tema: tema && Object.keys(T).find(q => T[q] === tema), cola, banco: !!banco, corre, vivos }) };
 })();

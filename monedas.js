@@ -35,7 +35,7 @@ function pasoMonedas() {
   else if (!b.no) { b.no = 90; const f = REVIVE - J.mon; letra(b.x, b.y - 24, f === 1 ? 'FALTA 1 MONEDA' : 'FALTAN ' + f + ' MONEDAS', PAL.lim); SND.fx('sel'); }
 }
 function continuaAqui() { // nada se reinicia: ni el nivel, ni el jefe
-  J.mon -= CONTINUA; M.be = []; M.burb = null; for (const p of M.js) { p.vidas = 2; p.fuera = 1; } J.est = 'juego'; J.t = 0; guardaAvance(); SND.fx('ok'); SND.musica(M.jefe ? 'jefe' : M.avisa > 0 ? null : 'n' + M.id);
+  J.mon -= CONTINUA; M.be = []; M.burb = null; for (const p of M.js) { p.vidas = 2; p.fuera = 1; } J.est = 'juego'; J.t = 0; guardaAvance(); SND.fx('ok'); SND.musica(M.jefe ? M.jefe.bk ? 'furia' : 'jefe' : M.avisa > 0 ? null : 'n' + M.id);
 }
 function monedaP(x, y, t, s = 1) { const w = [10, 8, 3, 8][t & 3] * s, h = 11 * s; x = Math.round(x); y = Math.round(y - h / 2); const X = Math.round(x - w / 2); rr(g, X - 1, y + 1, w + 2, h - 2, PAL.tinta); rr(g, X + 1, y - 1, Math.max(1, w - 2), h + 2, PAL.tinta); rr(g, X, y + 1, w, h - 2, '#ffc21a'); rr(g, X + 1, y, Math.max(1, w - 2), h, '#ffc21a'); if (w > 4) { rr(g, X + 2, y + 2, w - 4, h - 4, '#ffe98a'); rr(g, x - 1, y + 3, 2, h - 6, '#c98a00'); } }
 function pintaMonedas(cam) {

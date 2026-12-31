@@ -22,7 +22,11 @@ function vista() {
   }
 }
 const LOGO = {}; for (const [k, f] of [['h', 'logo-pixel.png'], ['v', 'logo-v-pixel.png']]) { LOGO[k] = new Image(); LOGO[k].src = f; }
-const ponLogo = (k, cx, y) => { const i = LOGO[k]; if (i.naturalWidth) g.drawImage(i, Math.round(cx - i.naturalWidth / 2), y); };
+const ponLogo = (k, cx, y) => { const i = LOGO[k], w = i.naturalWidth, h = i.naturalHeight; if (!w) return; const x = Math.round(cx - w / 2); if (REDUCE) { g.drawImage(i, x, y); return; }
+  const c = i.lz || (i.lz = Object.assign(document.createElement('canvas'), { width: w, height: h })), q = c.getContext('2d'), t = J.t, f = t % 260; y += Math.round(Math.sin(t / 34)); // flota apenas y, cada tanto, le cruza un brillo
+  q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.clearRect(0, 0, w, h); q.drawImage(i, 0, 0); if (f < 74) { q.globalCompositeOperation = 'source-atop'; const X = f / 74 * (w + h + 40) - 20; for (const [d, a, n] of [[0, .8, 9], [-13, .4, 4], [14, .3, 3]]) { q.globalAlpha = a; q.fillStyle = '#fff6d8'; for (let r = 0; r < h; r += 2) q.fillRect(Math.round(X + d - r), r, n, 2); } } g.drawImage(c, x, y);
+  for (const [px, py, d] of [[.01, .12, 0], [.94, .19, 88], [.97, .52, 176]]) { const e = (t + 260 - d) % 260 - 60; if (e >= 0 && e < 26) { const r = e < 13 ? e >> 2 : 26 - e >> 2, X = Math.round(x + w * px), Y = Math.round(y + h * py); rr(g, X - r, Y, r * 2 + 1, 1, '#ffffff'); rr(g, X, Y - r, 1, r * 2 + 1, '#ffffff'); if (r > 1) rr(g, X - 1, Y - 1, 3, 3, '#fff6d8'); } }
+};
 const placa = (x, y) => { const w = M.L.sub.length * 6 + 10; g.globalAlpha = .8; rr(g, Math.round(x - w / 2), y - 3, w, 14, '#1a0630'); g.globalAlpha = 1; };
 function encuadra() { // en vertical se ve un tramo de 340 que sigue al jugador y al jefe
   if (!V.p) return; const a = M.js.filter(q => !q.fuera), p = a[0]; if (!p) return; const x = p.x - M.cam, e = M.jefe; let t = x - V.w * (p.dir > 0 ? .3 : .7);
@@ -146,7 +150,7 @@ function mata(e) {
 const suelta = (x, y, k) => M.ob.push({ k: k || azarPremio(), x, y, vy: -3, t: 0 });
 function lastima(p, d = 1, dx = 0) {
   if (enZona(p)) return; if (p.rob > 0) return golpeRob(p, d, dx);
-  if (p.inv > 0 || p.esc > 0 || p.fuera || M.fin || p.act > 0 || p.auto > 0) return; p.hp -= d; J.racha = 0; if (M.jefe && M.jefe.act) M.golpeJefe = 1; p.inv = DF().inv; p.dol = 18; p.vy = -3; p.vx = dx * 2; M.sac = 4; SND.fx('dolor'); chispa(p.x, p.y - 22, ['#ff2b6a', '#ffffff'], 10);
+  if (p.inv > 0 || p.esc > 0 || p.fuera || M.fin || p.act > 0 || p.auto > 0) return; p.hp -= d; J.racha = 0; if (M.jefe && M.jefe.act) M.golpeJefe = 1; p.inv = DF().inv; p.dol = 18; p.vy = -3; p.vx = dx * 2; M.sac = 4; SND.fx('dolor_' + p.id); chispa(p.x, p.y - 22, ['#ff2b6a', '#ffffff'], 10);
   if (p.hp <= 0) { M.limpio = false; p.vidas--; p.fuera = 90; explota(p.x, p.y - 18, 18, ['#ffffff', PAL.cian, PAL.mag]); SND.fx('muerte'); }
 }
 function dispara(p) {
@@ -183,7 +187,7 @@ function actJ(p) {
   else if (p.act > 0) { p.act--; p.vx = 0; p.cr = false; p.aim = 'f'; const x0 = p.x + p.dir * 14, y = p.y - 32; if (p.act === 64) { SND.fx('rayo'); M.flash = 4; } M.sac = p.act > 64 ? 1 : 3; if (p.act <= 64 && p.act % 5 === 0) objetivos().forEach(e => { const [a, b, w, h] = caja(e); if (enPant(e) && (p.dir > 0 ? a + w > x0 : a < x0) && b < y + 13 && b + h > y - 13) { hiere(e, 1.7); chispa(lim(p.x + p.dir * W, a, a + w), lim(y, b, b + h), ['#ffffff', '#5fe2ff', '#c77aff'], 5, 3.5); } }); M.be = M.be.filter(b => !(Math.abs(b.y - y) < 14 && (b.x - x0) * p.dir > 0)); }
   else { p.vx += (dx * p.H.vel * (p.cr ? 0 : p.tur > 0 ? 1.3 : 1) - p.vx) * (p.suelo ? .4 : .22); if (dx) p.dir = dx; p.aim = c.ar ? (dx && !p.cr ? 'fu' : 'u') : c.ab && !p.suelo ? (dx ? 'fd' : 'd') : 'f'; }
   if (c.n.sa) p.buf = 7; p.buf--; p.coy = p.suelo ? 6 : p.coy - 1;
-  if (p.buf > 0 && p.coy > 0) { p.buf = p.coy = 0; if (c.ab && p.y < GY - 2 && !p.mon) { p.baja = 12; p.suelo = false; p.y += 2; } else { p.vy = -p.H.sal; p.suelo = false; SND.fx('salto'); p.est = 7; polvo(p.x, p.y, 3); } }
+  if (p.buf > 0 && p.coy > 0) { p.buf = p.coy = 0; if (c.ab && p.y < GY - 2 && !p.mon) { p.baja = 12; p.suelo = false; p.y += 2; } else { p.vy = -p.H.sal; p.suelo = false; SND.fx('salto_' + p.id); p.est = 7; polvo(p.x, p.y, 3); } }
   if (!c.sa && p.vy < -2.4 && !p.act && !p.auto && !(p.reb-- > 0)) p.vy *= .82;
   if (c.fu && p.cd <= 0 && !p.act && !p.auto) { dispara(p); p.rec = 4; } if (c.n.gr) lanzaBroco(p); if (c.n.es) especial(p); p.rec--; p.baja--;
   p.x = lim(p.x + p.vx, M.cam + 12, M.cam + W - 14); if (p.mon && M.via.on) p.x = lim(p.x, M.via.x + 9, M.via.x + M.via.w - 9); else if (M.via && !M.via.on && !M.via.fin) p.x = Math.min(p.x, M.via.x + M.via.w - 9); if (!p.act) p.vy = Math.min(7, p.vy + .32); else p.vy = 0;
@@ -326,7 +330,7 @@ function paso() {
   for (const o of M.ob) { o.t++; if (!o.fijo && (M.L.vuela || M.L.gra0)) { o.vy *= .9; o.y += o.vy; if (o.t > 900 || o.x < M.cam - 40) o.ido = 1; } else if (!o.fijo) { o.vy = Math.min(4, o.vy + .15); const y1 = o.y + o.vy, f = piso(o.x, o.y, y1, o.vy); o.y = f !== null ? f : y1; if (f !== null) o.vy = 0; if (o.t > 900 || o.y > H + 30) o.ido = 1; } }
   for (const q of M.fx) { q.t--; if (!q.on) { q.vy += q.g; q.x += q.vx; q.y += q.vy; } } M.tx.forEach(q => { q.t--; q.y -= .5; });
   M.en = M.en.filter(q => !q.muerto); M.bl = M.bl.filter(q => q.t > 0 && q.x > M.cam - 40 && q.x < M.cam + W + 40 && q.y > (q.gr ? -400 : -30) && q.y < H + 20); M.be = M.be.filter(q => q.t > 0 && q.y < H + 20 && q.x > M.cam - 40 && q.x < M.cam + W + 60); M.ob = M.ob.filter(q => !q.ido); M.fx = M.fx.filter(q => q.t > 0); M.tx = M.tx.filter(q => q.t > 0);
-  if (M.fin) { M.fin++; const e = M.jefe; if (M.fin < 130) { if (M.fin % 7 === 0) explota(e.x + rnd(-50, 50), (e.m !== undefined ? e.caja()[1] : 100) + rnd(110), 26, [PAL.lima, PAL.mag, PAL.nar, '#ffffff']); } else if (M.fin === 130) { M.flash = 14; explota(e.x, e.y - 40, 60); e.ido = 1; SND.musica('fin'); } if (M.fin > 200 && finModo()) { } else if (M.fin > 330) { guarda(); if (M.n < NIV.length - 1) { J.est = 'carta'; J.t = 0; cargaNivel(M.n + 1); M.js.forEach(p => { p.vidas = Math.max(p.vidas, Math.min(p.vidas + 1, DF().vi + 2)); }); guardaAvance(); SND.musica('titulo'); } else { borraAvance(); iniFinal(); } } }
+  if (M.fin) { M.fin++; const e = M.jefe; if (M.fin < 130) { if (M.fin % 7 === 0) explota(e.x + rnd(-50, 50), (e.m !== undefined ? e.caja()[1] : 100) + rnd(110), 26, [PAL.lima, PAL.mag, PAL.nar, '#ffffff']); } else if (M.fin === 130) { M.flash = 14; explota(e.x, e.y - 40, 60); e.ido = 1; SND.musica('victoria'); } if (M.fin > 200 && finModo()) { } else if (M.fin > 330) { guarda(); if (M.n < NIV.length - 1) { J.est = 'carta'; J.t = 0; cargaNivel(M.n + 1); M.js.forEach(p => { p.vidas = Math.max(p.vidas, Math.min(p.vidas + 1, DF().vi + 2)); }); guardaAvance(); SND.musica('titulo'); } else { borraAvance(); iniFinal(); } } }
 }
 function guarda() { if (J.modo === 's') return guardaSF(); if (J.modo === 'r') return; if (J.pts > J.rec) { J.rec = J.pts; try { localStorage.setItem('palla-record', J.rec); } catch (e) { } } }
 
@@ -565,7 +569,7 @@ function empieza() { if (!vistoT) return iniTuto(); if (J.modo === 'r') return i
 function alInicio() { // a media partida pide confirmar
   if (J.est === 'titulo') { J.op = 0; NUE.Enter = 1; } else if (J.est === 'carta' || J.est === 'juego' && !M.tut || J.est === 'pausa' && !J.sal && !M.tut) { J.est = 'pausa'; J.sal = 1; SND.musica(null); SND.fx('sel'); } else { sueltaReto(); J.modo = 'h'; J.est = 'titulo'; J.t = 0; J.sal = 0; J.listo = [0, 0]; M = null; fT = null; SND.fx('ok'); }
 }
-function pausa(f) { J.sal = 0; if (J.est === 'juego') { J.est = 'pausa'; SND.musica(null); } else if (J.est === 'pausa' && !f) { J.est = 'juego'; SND.musica(M.jefe && !M.fin ? 'jefe' : 'n' + M.id); } }
+function pausa(f) { J.sal = 0; if (J.est === 'juego') { J.est = 'pausa'; SND.musica(null); } else if (J.est === 'pausa' && !f) { J.est = 'juego'; SND.musica(M.fin ? M.fin < 130 ? null : 'victoria' : M.jefe ? M.jefe.bk ? 'furia' : 'jefe' : M.avisa > 0 ? null : 'n' + M.id, true); } }
 function menu() { // un paso de menús
   if (cajaT) return; J.t++; const ent = NUE.Enter || NUE.NumpadEnter, c1 = mando(0), c2 = J.duo ? mando(1) : null; if (NUE.Backspace || NUE.Escape && J.est !== 'pausa' && J.est !== 'cont' || TACTIL && c1.n.fu && ['modo', 'reto', 'ropa', 'sigue', 'dif', 'sel', 'logros'].includes(J.est)) return atras(); // en la consola, B regresa
   if (sePresume() && c1.n.es) return presume();

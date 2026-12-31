@@ -39,6 +39,7 @@ body[data-v=h] #ayuda,body[data-v=p] #ayuda{display:none}
 body[data-edad] #edad{display:grid}body[data-edad] #marco{visibility:hidden}
 #edad div{max-width:420px}#edad img{width:200px;height:auto;image-rendering:pixelated}#edad h1{margin:18px 0 6px;font-size:28px;line-height:1.15;color:var(--lima)}#edad p{margin:0 0 20px}
 #edad#edad .bot button{justify-content:center;gap:0;line-height:1.2;width:auto;min-height:48px;padding:0 20px;font-size:17px;opacity:1}#edad#edad .bot #e-si{color:var(--tinta);background:var(--lima);box-shadow:0 3px 0 #2f8a14}#edad#edad .bot #e-si:hover{background:#a4ff78}
+@media(prefers-reduced-motion:no-preference){#edad img{animation:flota 3.4s ease-in-out infinite}@keyframes flota{50%{transform:translateY(-5px)}}}
 @media(max-height:400px){#edad div{max-width:600px}#edad img{width:110px}#edad h1{margin-top:6px;font-size:22px}#edad p{margin-bottom:10px}}
 /* práctica: resalta el botón que toca usar */
 @keyframes late{50%{outline-offset:9px}}
@@ -157,10 +158,10 @@ body[data-v=p] #senal{top:calc(2px + env(safe-area-inset-top));bottom:auto;left:
 </main>
 <script src="dos-pre.js?v=2"></script>
 <script src="arte.js?v=22"></script>
-<script src="audio.js?v=36"></script>
+<script src="audio.js?v=38"></script>
 <script src="sorpresas.js?v=22"></script>
 <script src="malavibra.js?v=22"></script>
-<script src="especiales.js?v=24"></script>
+<script src="especiales.js?v=38"></script>
 <script src="logros.js?v=22"></script>
 <script src="vehiculos.js?v=36"></script>
 <script src="rutas.js?v=22"></script>
@@ -169,8 +170,8 @@ body[data-v=p] #senal{top:calc(2px + env(safe-area-inset-top));bottom:auto;left:
 <script src="jefes.js?v=35"></script>
 <script src="tutorial.js?v=29"></script>
 <script src="modos.js?v=36"></script>
-<script src="monedas.js?v=37"></script>
-<script src="juego.js?v=36"></script>
+<script src="monedas.js?v=38"></script>
+<script src="juego.js?v=38"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="peerjs.min.js?v=1"></script>
 <script src="dos.js?v=9"></script>

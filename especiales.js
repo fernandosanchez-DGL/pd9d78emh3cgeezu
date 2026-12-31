@@ -72,19 +72,19 @@ function pintaAuto(x, y, d, conductor) {
 /* granada: brócoli explosivo */
 const GRA0 = 5, GRAMAX = 9, RADIO = 48;
 function lanzaBroco(p) {
-  if (p.act > 0 || p.auto > 0 || p.cdg > 0) return; if (!(p.gra > 0)) { p.cdg = 20; SND.fx('sel'); letra(p.x, p.y - 50, 'SIN BRÓCOLIS', '#ffd0f0'); return; }
-  p.gra--; p.cdg = 22; p.lan = 12; SND.fx('salto'); const ar = p.aim === 'u' || p.aim === 'fu', ab = p.cr || p.aim === 'd' || p.aim === 'fd';
+  if (p.act > 0 || p.auto > 0 || p.cdg > 0) return; if (!(p.gra > 0)) { p.cdg = 20; SND.fx('vacio'); letra(p.x, p.y - 50, 'SIN BRÓCOLIS', '#ffd0f0'); return; }
+  p.gra--; p.cdg = 22; p.lan = 12; SND.fx('lanza'); const ar = p.aim === 'u' || p.aim === 'fu', ab = p.cr || p.aim === 'd' || p.aim === 'fd';
   M.bl.push({ k: 'broco', x: p.x + p.dir * 8, y: p.y - (p.cr ? 18 : 34), vx: p.dir * (p.aim === 'u' ? 1.2 : ar ? 3 : 3.9) + p.vx * .35, vy: ar ? -6.4 : ab ? -1 : -4.3, g: .22, d: 2, r: 7, t: 110, rb: 2, p });
 }
 function explotaBroco(b) {
-  const V3 = ['#7CFF3A', '#4fae22', '#d4ff3a']; explota(b.x, b.y, 40, [...V3, '#ffffff']); SND.fx('bajo'); M.sac = Math.max(M.sac, 8); onda(b.x, b.y, RADIO + 14, '#7CFF3A', 16); onda(b.x, b.y, RADIO + 34, '#d4ff3a', 22);
+  const V3 = ['#7CFF3A', '#4fae22', '#d4ff3a']; explota(b.x, b.y, 40, [...V3, '#ffffff']); SND.fx('broco'); M.sac = Math.max(M.sac, 8); onda(b.x, b.y, RADIO + 14, '#7CFF3A', 16); onda(b.x, b.y, RADIO + 34, '#d4ff3a', 22);
   for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; M.fx.push({ x: b.x, y: b.y - 6, vx: Math.cos(a) * rnd(2, 4), vy: Math.sin(a) * rnd(2, 4) - 2, t: 38, T: 38, flo: 1, c: V3[i % 2], s: 4, g: .18 }); }
   const cerca2 = (x, y, w, h) => Math.hypot(lim(b.x, x, x + w) - b.x, lim(b.y, y, y + h) - b.y) < RADIO;
   const vivos = M.en.filter(e => !e.muerto).length; objetivos().forEach(e => { if (enPant(e) && !e.muerto && cerca2(...caja(e))) hiere(e, 7); }); if (vivos - M.en.filter(e => !e.muerto).length >= 3) logro('broco'); M.be = M.be.filter(q => Math.hypot(q.x - b.x, q.y - b.y) > RADIO);
   for (const o of M.ob) if (dura(o) && cerca2(o.x - 13, o.y - 26, 26, 26)) { o.hp = 0; abre(o, b.p); }
 }
 function brocoPiso(b, y0) { // rebota también en plataformas
-  if (b.vy <= 0) return; const f = piso(b.x, y0 + 7, b.y + 7, b.vy, false); if (f === null) return; b.y = f - 7; b.vy *= -.5; b.vx *= .7; if (--b.rb <= 0) b.t = 0; else SND.fx('pelota');
+  if (b.vy <= 0) return; const f = piso(b.x, y0 + 7, b.y + 7, b.vy, false); if (f === null) return; b.y = f - 7; b.vy *= -.5; b.vx *= .7; if (--b.rb <= 0) b.t = 0; else SND.fx('bota');
 }
 function pintaBroco(b, x, y) { g.save(); g.translate(x, y); g.rotate(REDUCE ? 0 : b.t * .22 * -sgn(b.vx)); g.drawImage(obj('broco'), -11, -11, 22, 22); g.restore(); const c = M.t & 2 ? '#ffffff' : PAL.nar; rr(g, x - 1, y - 16, 3, 3, c); if (M.t % 2 === 0) M.fx.push({ x: b.x, y: b.y - 10, vx: 0, vy: -.3, t: 12, c: M.t & 2 ? '#ffd24a' : '#e8d4f8', s: 2, g: 0 }); }
 function pintaFlor(x, y, c) { x = Math.round(x); y = Math.round(y); rr(g, x - 3, y - 3, 7, 5, PAL.tinta); rr(g, x - 1, y + 1, 3, 4, PAL.tinta); rr(g, x - 2, y - 2, 5, 3, c); rr(g, x, y + 1, 1, 3, '#d4ff8a'); }
