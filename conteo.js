@@ -1,6 +1,6 @@
 /* Conteo anónimo: mira la partida desde fuera (no toca las reglas) y manda avisos cortos a una hoja de cálculo. Sin nombre, correo ni ubicación */
 const CONTEO = (() => {
-  const URL_HOJA = window.CONTEO_URL || '', PERS = { dana: 'niki', pug: 'pugcheco', gomini: 'gomini', copi: 'chibi-gomi' }, MOD = { h: 'historia', r: 'reto', s: 'sinfin' };
+  const URL_HOJA = window.CONTEO_URL || 'https://script.google.com/macros/s/AKfycbxY5y-lxz5bJjU4ACYYXuuqqTRwkJBONBtLx0MLTzPZo6oan9Hy550g6Eneu7O4QmEnSA/exec', PERS = { dana: 'niki', pug: 'pugcheco', gomini: 'gomini', copi: 'chibi-gomi' }, MOD = { h: 'historia', r: 'reto', s: 'sinfin' };
   if (!URL_HOJA || navigator.webdriver && !window.CONTEO_PRUEBA) return null;
   const nuevo = () => { const b = crypto.getRandomValues(new Uint8Array(8)); return [...b].map(x => x.toString(16).padStart(2, '0')).join(''); };
   let id; try { id = localStorage.getItem('palla-id'); if (!/^[0-9a-f]{16}$/.test(id || '')) localStorage.setItem('palla-id', id = nuevo()); } catch (e) { id = nuevo(); }

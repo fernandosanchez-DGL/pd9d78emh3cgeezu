@@ -36,7 +36,7 @@ kbd{font:inherit;color:var(--tinta);background:var(--lima);padding:0 6px;box-sha
 body[data-v=h] #ayuda,body[data-v=p] #ayuda{display:none}
 #edad{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding:20px;background:var(--noche);text-align:center;overflow:auto}
 body[data-edad] #edad{display:grid}body[data-edad] #marco{visibility:hidden}
-#edad div{max-width:420px}#edad img{width:200px;height:auto;image-rendering:pixelated}#edad h1{margin:18px 0 6px;font-size:28px;line-height:1.15;color:var(--lima)}#edad p{margin:0 0 20px}
+#edad div{max-width:420px}#edad img{width:200px;height:auto;image-rendering:pixelated}#edad h1{margin:18px 0 6px;font-size:28px;line-height:1.15;color:var(--lima)}#edad p{margin:0 0 20px}#edad #e-c{margin:-8px 0 20px;font-size:14px;line-height:1.4;color:#e6d4f7}
 #edad#edad .bot button{justify-content:center;gap:0;line-height:1.2;width:auto;min-height:48px;padding:0 20px;font-size:17px;opacity:1}#edad#edad .bot #e-si{color:var(--tinta);background:var(--lima);box-shadow:0 3px 0 #2f8a14}#edad#edad .bot #e-si:hover{background:#a4ff78}
 @media(prefers-reduced-motion:no-preference){#edad img{animation:flota 3.4s ease-in-out infinite}@keyframes flota{50%{transform:translateY(-5px)}}}
 @media(max-height:400px){#edad div{max-width:600px}#edad img{width:110px}#edad h1{margin-top:6px;font-size:22px}#edad p{margin-bottom:10px}}
@@ -120,11 +120,11 @@ body #tarjeta .bot button.bot,body #tarjeta .bot button{display:block;width:auto
 </style>
 </head>
 <body data-est="titulo" data-edad="1">
-<div id="edad" role="dialog" aria-modal="true" aria-labelledby="e-t"><div><img src="logo-pixel.png" width="150" height="100" alt="California Leaf"><h1 id="e-t">¿Eres mayor de 18 años?</h1><p id="e-p">Este juego es solo para adultos.</p><div class="bot"><button id="e-si" type="button">Sí, a jugar</button><button id="e-no" type="button">No</button></div></div></div>
+<div id="edad" role="dialog" aria-modal="true" aria-labelledby="e-t"><div><img src="logo-pixel.png" width="150" height="100" alt="California Leaf"><h1 id="e-t">¿Eres mayor de 18 años?</h1><p id="e-p">Este juego es solo para adultos.</p><p id="e-c">Contamos las partidas de forma anónima para mejorar el juego. No guardamos tu nombre ni tu correo.</p><div class="bot"><button id="e-si" type="button">Sí, a jugar</button><button id="e-no" type="button">No</button></div></div></div>
 <script>
 (() => { const b = document.body, q = i => document.getElementById(i), ok = () => { delete b.dataset.edad; }; if (location.hash === '#edad-ok') ok(); /* la tienda ya preguntó */ try { if (localStorage.getItem('palla-edad') === '1') ok(); } catch (e) { }
   q('e-si').onclick = () => { try { localStorage.setItem('palla-edad', '1'); } catch (e) { } ok(); };
-  q('e-no').onclick = () => { q('e-t').textContent = 'Gracias por decirlo'; q('e-p').textContent = 'Te esperamos cuando cumplas 18.'; q('e-no').parentNode.remove(); }; })();
+  q('e-no').onclick = () => { q('e-t').textContent = 'Gracias por decirlo'; q('e-p').textContent = 'Te esperamos cuando cumplas 18.'; q('e-c').remove(); q('e-no').parentNode.remove(); }; })();
 </script>
 <main id="marco">
   <div id="bisel"><p id="tira" aria-hidden="true">Operación Pa'llá</p><canvas id="juego" role="img" aria-label="Operación Pa'llá, de California Leaf, juego arcade de acción lateral"></canvas></div>
@@ -150,6 +150,6 @@ body #tarjeta .bot button.bot,body #tarjeta .bot button{display:block;width:auto
 <script src="modos.js?v=36"></script>
 <script src="monedas.js?v=38"></script>
 <script src="juego.js?v=38"></script>
-<script src="conteo.js?v=39"></script>
+<script src="conteo.js?v=40"></script>
 </body>
 </html>
